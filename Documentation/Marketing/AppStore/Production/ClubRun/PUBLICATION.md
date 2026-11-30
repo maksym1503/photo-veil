@@ -1,5 +1,7 @@
 # Club Run publication — November 30, 2026
 
+> **Preparation snapshot.** The state below records the initial November 30 preparation and blockers. The owner subsequently authorized the 40-minute native CI budget and continued release. See [PR #8](https://github.com/maksym1503/photo-veil/pull/8) for the latest protected-check, signing, Apple submission and live-publication handoff. Design approval remains final.
+
 **Design approved; all five assets uploaded, processed, attached and ordered in version 1.1.1. Not yet submitted or publicly live.**
 
 App: **Blur, Watermark & Metadata** · Bundle `com.maksym1503.veil` · ASC `6822230720`.
