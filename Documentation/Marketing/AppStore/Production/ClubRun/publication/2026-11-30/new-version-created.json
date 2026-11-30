@@ -1,0 +1,19 @@
+{
+  "id": "e9f72612-b2ec-4005-9418-f0e62b326f9b",
+  "versionString": "1.1.1",
+  "platform": "IOS",
+  "state": "PREPARE_FOR_SUBMISSION",
+  "metadataCopy": {
+    "sourceVersion": "1.1",
+    "sourceVersionId": "b5740f44-75ba-40d4-9f83-5aed1f8c98d8",
+    "selectedFields": [
+      "description",
+      "keywords",
+      "marketingUrl",
+      "promotionalText",
+      "supportUrl"
+    ],
+    "copiedLocales": 1,
+    "copiedFieldUpdates": 4
+  }
+}

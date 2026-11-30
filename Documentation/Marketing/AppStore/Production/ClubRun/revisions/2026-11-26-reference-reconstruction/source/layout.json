@@ -1,0 +1,125 @@
+{
+  "hero_patch": [
+    694,
+    1040,
+    1527,
+    2081
+  ],
+  "devices": [
+    {
+      "capture": "club-02-plate",
+      "x": 1470,
+      "y": 650,
+      "width": 1000,
+      "rotation": -2
+    },
+    {
+      "capture": "club-03-watermark",
+      "x": 2765,
+      "y": 140,
+      "width": 1010,
+      "rotation": 2
+    },
+    {
+      "capture": "club-04-metadata",
+      "x": 4095,
+      "y": 180,
+      "width": 1010,
+      "rotation": -2
+    },
+    {
+      "capture": "club-05-review",
+      "x": 5415,
+      "y": 690,
+      "width": 1000,
+      "rotation": 1
+    }
+  ],
+  "titles": [
+    {
+      "x": 135,
+      "y": 125,
+      "width": 1120,
+      "lines": [
+        [
+          "Blur the",
+          205,
+          "#fff9f2"
+        ],
+        [
+          "face.",
+          330,
+          "#f72f9b"
+        ]
+      ]
+    },
+    {
+      "x": 1455,
+      "y": 125,
+      "width": 1120,
+      "lines": [
+        [
+          "Hide the",
+          205,
+          "#fff9f2"
+        ],
+        [
+          "plate.",
+          310,
+          "#02dfed"
+        ]
+      ]
+    },
+    {
+      "x": 2760,
+      "y": 2350,
+      "width": 1160,
+      "lines": [
+        [
+          "Add a",
+          195,
+          "#fff9f2"
+        ],
+        [
+          "watermark.",
+          255,
+          "#f72f9b"
+        ]
+      ]
+    },
+    {
+      "x": 4080,
+      "y": 2350,
+      "width": 1175,
+      "lines": [
+        [
+          "Remove",
+          195,
+          "#fff9f2"
+        ],
+        [
+          "location data.",
+          230,
+          "#02dfed"
+        ]
+      ]
+    },
+    {
+      "x": 5400,
+      "y": 125,
+      "width": 1120,
+      "lines": [
+        [
+          "Review.",
+          205,
+          "#fff9f2"
+        ],
+        [
+          "Then share.",
+          260,
+          "#f72f9b"
+        ]
+      ]
+    }
+  ]
+}

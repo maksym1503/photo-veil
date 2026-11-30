@@ -2,6 +2,8 @@
 
 A privacy photo editor built around blur/redaction, metadata control and watermarks, with on-device Vision/Core Image/Core Text processing and native iPhone controls. Core editing, Share, Save to Photos and local Private Gallery work without an account. Optional Apple/Google accounts and processed-output cloud sync require real owner setup; signing in does not enable uploads.
 
+**Current App Store artwork:** [Club Run, owner-approved for publication November 30, 2026](Documentation/Marketing/AppStore/Production/ClubRun/APPROVAL.md). [Publication status](Documentation/Marketing/AppStore/Production/ClubRun/PUBLICATION.md) records Apple/GitHub state separately from design approval.
+
 ## Build
 
 Open `PhotoVeil.xcodeproj`, select `PhotoVeil` and an iPhone Simulator. The default build needs no backend configuration. Existing local signing settings stay local. Bundle: `com.maksym1503.veil`; `veil://` remains the launch scheme. iOS 17+.

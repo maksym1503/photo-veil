@@ -1,3 +1,5 @@
+> **Historical screenshot design.** Superseded for App Store screenshots by [Club Run](../../Production/ClubRun/APPROVAL.md), approved November 30, 2026. Historical records below remain intact.
+
 # Editorial Calm — final reviewed checkpoint
 
 Owner-approved direction: Editorial Calm and Quiet Lattice. This revision targets

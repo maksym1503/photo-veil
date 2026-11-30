@@ -1,0 +1,62 @@
+[
+  {
+    "order": 1,
+    "fileName": "01-blur-the-face.png",
+    "appScreenshotId": "6331ef04-da3b-41e7-99b1-1437445316df",
+    "sourceMD5": "8ec00cdd50ee0f2c0e9d40f8ef66dd0a",
+    "sourceMD5Verified": true,
+    "assetDeliveryState": "COMPLETE",
+    "deliveredDimensions": [
+      1320,
+      2868
+    ]
+  },
+  {
+    "order": 2,
+    "fileName": "02-hide-the-plate.png",
+    "appScreenshotId": "33ccf3d0-70f3-48ba-85ce-bc4e63ece89d",
+    "sourceMD5": "c15ed3ffbd49c956efc5e0ad22a9dc71",
+    "sourceMD5Verified": true,
+    "assetDeliveryState": "COMPLETE",
+    "deliveredDimensions": [
+      1320,
+      2868
+    ]
+  },
+  {
+    "order": 3,
+    "fileName": "03-add-a-watermark.png",
+    "appScreenshotId": "b4da97dc-359b-471f-ad60-8398364533c9",
+    "sourceMD5": "95c9f6779023f5435a48d774ef33f8fc",
+    "sourceMD5Verified": true,
+    "assetDeliveryState": "COMPLETE",
+    "deliveredDimensions": [
+      1320,
+      2868
+    ]
+  },
+  {
+    "order": 4,
+    "fileName": "04-remove-location-data.png",
+    "appScreenshotId": "0c1e16c4-58cd-4b28-a1eb-9bae45fa6882",
+    "sourceMD5": "e471481052ea31cb68cfa7f4d2429572",
+    "sourceMD5Verified": true,
+    "assetDeliveryState": "COMPLETE",
+    "deliveredDimensions": [
+      1320,
+      2868
+    ]
+  },
+  {
+    "order": 5,
+    "fileName": "05-review-then-share.png",
+    "appScreenshotId": "c5cd0a95-be5a-4e54-9110-d95eb429ebcc",
+    "sourceMD5": "b0f6aa3e2e5365957468db6b714aed81",
+    "sourceMD5Verified": true,
+    "assetDeliveryState": "COMPLETE",
+    "deliveredDimensions": [
+      1320,
+      2868
+    ]
+  }
+]

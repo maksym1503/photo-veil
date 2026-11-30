@@ -1,0 +1,80 @@
+{
+  "master": {
+    "size": [
+      6600,
+      2868
+    ],
+    "mode": "RGB",
+    "profile": "sRGB"
+  },
+  "panels": [
+    {
+      "file": "en-US/01-blur-the-face.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "exact_master_crop": true,
+      "sha256": "ad05831d8345ce7cf4ed50881a8da6ce7098fd204bdb4e810744c416524625aa"
+    },
+    {
+      "file": "en-US/02-hide-the-plate.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "exact_master_crop": true,
+      "sha256": "a6edbc5c9ec7cf317547da87643ce2504ff81e9eab77145faf3f06c35d03485e"
+    },
+    {
+      "file": "en-US/03-add-a-watermark.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "exact_master_crop": true,
+      "sha256": "3453f6176bb11a0a6045ffce8d30970e1cd7315e6f5f2ef9576b10aaebe21d74"
+    },
+    {
+      "file": "en-US/04-remove-location-data.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "exact_master_crop": true,
+      "sha256": "02c7ac969badb8b1c600e7a8b6c4196de94e1f5cae49275c070771a2cc523049"
+    },
+    {
+      "file": "en-US/05-review-then-share.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "exact_master_crop": true,
+      "sha256": "30f078bcc5e2f99582697c44fb688863104d180d5e29948fb7fe1043dd101759"
+    }
+  ],
+  "capture_dimensions": {
+    "club-04-metadata.png": [
+      1206,
+      2622
+    ],
+    "club-01-face.png": [
+      1206,
+      2622
+    ],
+    "club-05-review.png": [
+      1206,
+      2622
+    ],
+    "club-03-watermark.png": [
+      1206,
+      2622
+    ],
+    "club-02-plate.png": [
+      1206,
+      2622
+    ]
+  },
+  "joins": "All five panels are exact crops of one continuous master; four crop boundaries verified."
+}

@@ -1,3 +1,5 @@
+> **Historical screenshot design.** Superseded for App Store screenshots by the [owner-approved Club Run revision](../Production/ClubRun/APPROVAL.md). Existing Quiet Lattice application behavior and historical engineering evidence are unchanged.
+
 # Vail next-release visual review — round-one archive
 
 Status: historical round-one concepts. Maksym selected **A — Editorial Calm** and

@@ -1,0 +1,17 @@
+{
+  "summary": {
+    "errors": 1,
+    "warnings": 8,
+    "infos": 2,
+    "blocking": 1
+  },
+  "blocking": [
+    {
+      "id": "build.required.missing",
+      "severity": "error",
+      "message": "no build attached to app store version",
+      "remediation": "Select a build for this version in App Store Connect",
+      "resourceType": "build"
+    }
+  ]
+}

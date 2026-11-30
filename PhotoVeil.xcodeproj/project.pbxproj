@@ -341,7 +341,7 @@
 				<key>ASSETCATALOG_COMPILER_APPICON_NAME</key>
 				<string>PhotoVeilIcon</string>
 				<key>CURRENT_PROJECT_VERSION</key>
-				<string>9</string>
+				<string>10</string>
 				<key>GENERATE_INFOPLIST_FILE</key>
 				<string>NO</string>
 				<key>INFOPLIST_FILE</key>
@@ -361,7 +361,7 @@
 				<key>TARGETED_DEVICE_FAMILY</key>
 				<string>1</string>
 				<key>MARKETING_VERSION</key>
-				<string>1.1</string>
+				<string>1.1.1</string>
 				<key>ALWAYS_SEARCH_USER_PATHS</key>
 				<string>NO</string>
 				<key>SWIFT_ACTIVE_COMPILATION_CONDITIONS</key>
@@ -768,7 +768,7 @@
 				<key>ASSETCATALOG_COMPILER_APPICON_NAME</key>
 				<string>PhotoVeilIcon</string>
 				<key>CURRENT_PROJECT_VERSION</key>
-				<string>9</string>
+				<string>10</string>
 				<key>GENERATE_INFOPLIST_FILE</key>
 				<string>NO</string>
 				<key>INFOPLIST_FILE</key>
@@ -788,7 +788,7 @@
 				<key>TARGETED_DEVICE_FAMILY</key>
 				<string>1</string>
 				<key>MARKETING_VERSION</key>
-				<string>1.1</string>
+				<string>1.1.1</string>
 				<key>ALWAYS_SEARCH_USER_PATHS</key>
 				<string>NO</string>
 				<key>EXCLUDED_SOURCE_FILE_NAMES</key>

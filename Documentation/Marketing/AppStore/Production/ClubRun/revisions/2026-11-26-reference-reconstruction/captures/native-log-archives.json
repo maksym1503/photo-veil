@@ -1,0 +1,12 @@
+{
+  "native-driver-refinement.log": {
+    "archive": "native-driver-refinement.log.gz",
+    "rawSHA256": "b2de911da7b7aa33cd80db050ab823752f486ac513f00cd68f60191c4a3af036",
+    "rawBytes": 106488
+  },
+  "native-journey.log": {
+    "archive": "native-journey.log.gz",
+    "rawSHA256": "7e6f9bfb28f0364a6042f27ea2ba737a0b9ddf4fa9fe4dea14cc944383c57dcd",
+    "rawBytes": 844401
+  }
+}

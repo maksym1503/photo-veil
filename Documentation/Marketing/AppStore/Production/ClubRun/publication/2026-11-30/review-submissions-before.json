@@ -1,0 +1,55 @@
+{
+  "data": [
+    {
+      "type": "reviewSubmissions",
+      "id": "382c4e33-ea43-4379-a995-4e461ef2bfd9",
+      "attributes": {
+        "platform": "IOS",
+        "state": "COMPLETE",
+        "submittedDate": "2026-11-15T21:00:31.25Z"
+      },
+      "relationships": {
+        "items": {
+          "data": null,
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/reviewSubmissions/382c4e33-ea43-4379-a995-4e461ef2bfd9/relationships/items",
+            "related": "https://api.appstoreconnect.apple.com/v1/reviewSubmissions/382c4e33-ea43-4379-a995-4e461ef2bfd9/items"
+          }
+        }
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/reviewSubmissions/382c4e33-ea43-4379-a995-4e461ef2bfd9"
+      }
+    },
+    {
+      "type": "reviewSubmissions",
+      "id": "e4273c34-de0d-42f9-8686-ae0e2c8b8212",
+      "attributes": {
+        "platform": "IOS",
+        "state": "COMPLETE",
+        "submittedDate": "2026-10-28T12:29:55.591Z"
+      },
+      "relationships": {
+        "items": {
+          "data": null,
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/reviewSubmissions/e4273c34-de0d-42f9-8686-ae0e2c8b8212/relationships/items",
+            "related": "https://api.appstoreconnect.apple.com/v1/reviewSubmissions/e4273c34-de0d-42f9-8686-ae0e2c8b8212/items"
+          }
+        }
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/reviewSubmissions/e4273c34-de0d-42f9-8686-ae0e2c8b8212"
+      }
+    }
+  ],
+  "links": {
+    "self": "https://api.appstoreconnect.apple.com/v1/apps/6822230720/reviewSubmissions"
+  },
+  "meta": {
+    "paging": {
+      "total": 2,
+      "limit": 50
+    }
+  }
+}
