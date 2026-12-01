@@ -1,0 +1,8 @@
+{
+  "imagesLoaded": true,
+  "searchControl": true,
+  "phoneControl": true,
+  "comparisonControl": true,
+  "productControl": true,
+  "mobileNoPageOverflow": true
+}

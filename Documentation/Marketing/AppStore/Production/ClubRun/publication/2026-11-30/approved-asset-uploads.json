@@ -1,0 +1,72 @@
+[
+  {
+    "imageId": "7c400019-6a2f-8ac0-8012-5315a67e0421",
+    "category": "APP_SCREENSHOTS_AND_PREVIEWS",
+    "libraryId": "6822230720",
+    "fileName": "01-blur-the-face.png",
+    "fileSize": 5155732,
+    "referenceName": "Club Run approved 2026-11-30 \u2014 01 Blur the face",
+    "uploaded": true,
+    "ready": true,
+    "state": "PREPARE_FOR_SUBMISSION",
+    "specId": "bd402f1a-26ee-5b83-9dd7-972c60c43d47",
+    "width": 1320,
+    "height": 2868
+  },
+  {
+    "imageId": "f6800019-6a2f-8ac0-8023-d3dc0fd8c81c",
+    "category": "APP_SCREENSHOTS_AND_PREVIEWS",
+    "libraryId": "6822230720",
+    "fileName": "02-hide-the-plate.png",
+    "fileSize": 4505619,
+    "referenceName": "Club Run approved 2026-11-30 \u2014 02-hide-the-plate",
+    "uploaded": true,
+    "ready": true,
+    "state": "PREPARE_FOR_SUBMISSION",
+    "specId": "bd402f1a-26ee-5b83-9dd7-972c60c43d47",
+    "width": 1320,
+    "height": 2868
+  },
+  {
+    "imageId": "74000019-6a2f-8ac0-8034-0b5dba3fa2ea",
+    "category": "APP_SCREENSHOTS_AND_PREVIEWS",
+    "libraryId": "6822230720",
+    "fileName": "03-add-a-watermark.png",
+    "fileSize": 3989915,
+    "referenceName": "Club Run approved 2026-11-30 \u2014 03-add-a-watermark",
+    "uploaded": true,
+    "ready": true,
+    "state": "PREPARE_FOR_SUBMISSION",
+    "specId": "bd402f1a-26ee-5b83-9dd7-972c60c43d47",
+    "width": 1320,
+    "height": 2868
+  },
+  {
+    "imageId": "d3c00019-6a2f-8ac0-803b-9d2cabfbd2e2",
+    "category": "APP_SCREENSHOTS_AND_PREVIEWS",
+    "libraryId": "6822230720",
+    "fileName": "04-remove-location-data.png",
+    "fileSize": 4064455,
+    "referenceName": "Club Run approved 2026-11-30 \u2014 04-remove-location-data",
+    "uploaded": true,
+    "ready": true,
+    "state": "PREPARE_FOR_SUBMISSION",
+    "specId": "bd402f1a-26ee-5b83-9dd7-972c60c43d47",
+    "width": 1320,
+    "height": 2868
+  },
+  {
+    "imageId": "77c00019-6a2f-8ac0-800b-bebee58910bc",
+    "category": "APP_SCREENSHOTS_AND_PREVIEWS",
+    "libraryId": "6822230720",
+    "fileName": "05-review-then-share.png",
+    "fileSize": 3617360,
+    "referenceName": "Club Run approved 2026-11-30 \u2014 05-review-then-share",
+    "uploaded": true,
+    "ready": true,
+    "state": "PREPARE_FOR_SUBMISSION",
+    "specId": "bd402f1a-26ee-5b83-9dd7-972c60c43d47",
+    "width": 1320,
+    "height": 2868
+  }
+]

@@ -1,0 +1,305 @@
+{
+  "data": [
+    {
+      "type": "appAssetLibraryPlacements",
+      "id": "f6800019-6a2f-8ac0-8f15-5f315dc1a8f7",
+      "attributes": {
+        "createdDate": "2026-11-30T14:59:10.204341Z",
+        "lastModifiedDate": "2026-11-30T14:59:10.204341Z",
+        "placementType": "APP_SCREENSHOT",
+        "mediaType": "IMAGE",
+        "placementGroup": "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE",
+        "state": "ACTIVE",
+        "stateDetails": null
+      },
+      "relationships": {
+        "image": {
+          "data": {
+            "type": "appAssetLibraryImages",
+            "id": "7c400019-6a2f-8ac0-8012-5315a67e0421"
+          }
+        },
+        "video": {
+          "data": null
+        }
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryPlacements/f6800019-6a2f-8ac0-8f15-5f315dc1a8f7"
+      }
+    },
+    {
+      "type": "appAssetLibraryPlacements",
+      "id": "ffc00019-6a2f-8ac0-8f1c-4a4f8408c300",
+      "attributes": {
+        "createdDate": "2026-11-30T14:59:57.674335Z",
+        "lastModifiedDate": "2026-11-30T14:59:57.674335Z",
+        "placementType": "APP_SCREENSHOT",
+        "mediaType": "IMAGE",
+        "placementGroup": "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE",
+        "state": "ACTIVE",
+        "stateDetails": null
+      },
+      "relationships": {
+        "image": {
+          "data": {
+            "type": "appAssetLibraryImages",
+            "id": "f6800019-6a2f-8ac0-8023-d3dc0fd8c81c"
+          }
+        },
+        "video": {
+          "data": null
+        }
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryPlacements/ffc00019-6a2f-8ac0-8f1c-4a4f8408c300"
+      }
+    },
+    {
+      "type": "appAssetLibraryPlacements",
+      "id": "09800019-6a2f-8ac0-8f24-eefb4cfd99c4",
+      "attributes": {
+        "createdDate": "2026-11-30T14:59:58.42632Z",
+        "lastModifiedDate": "2026-11-30T14:59:58.42632Z",
+        "placementType": "APP_SCREENSHOT",
+        "mediaType": "IMAGE",
+        "placementGroup": "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE",
+        "state": "ACTIVE",
+        "stateDetails": null
+      },
+      "relationships": {
+        "image": {
+          "data": {
+            "type": "appAssetLibraryImages",
+            "id": "74000019-6a2f-8ac0-8034-0b5dba3fa2ea"
+          }
+        },
+        "video": {
+          "data": null
+        }
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryPlacements/09800019-6a2f-8ac0-8f24-eefb4cfd99c4"
+      }
+    },
+    {
+      "type": "appAssetLibraryPlacements",
+      "id": "46400019-6a2f-8ac0-8f19-c8e82464da7f",
+      "attributes": {
+        "createdDate": "2026-11-30T14:59:59.268393Z",
+        "lastModifiedDate": "2026-11-30T14:59:59.268393Z",
+        "placementType": "APP_SCREENSHOT",
+        "mediaType": "IMAGE",
+        "placementGroup": "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE",
+        "state": "ACTIVE",
+        "stateDetails": null
+      },
+      "relationships": {
+        "image": {
+          "data": {
+            "type": "appAssetLibraryImages",
+            "id": "d3c00019-6a2f-8ac0-803b-9d2cabfbd2e2"
+          }
+        },
+        "video": {
+          "data": null
+        }
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryPlacements/46400019-6a2f-8ac0-8f19-c8e82464da7f"
+      }
+    },
+    {
+      "type": "appAssetLibraryPlacements",
+      "id": "e4800019-6a2f-8ac0-8f3d-e6b177685b99",
+      "attributes": {
+        "createdDate": "2026-11-30T14:59:59.947978Z",
+        "lastModifiedDate": "2026-11-30T14:59:59.947978Z",
+        "placementType": "APP_SCREENSHOT",
+        "mediaType": "IMAGE",
+        "placementGroup": "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE",
+        "state": "ACTIVE",
+        "stateDetails": null
+      },
+      "relationships": {
+        "image": {
+          "data": {
+            "type": "appAssetLibraryImages",
+            "id": "77c00019-6a2f-8ac0-800b-bebee58910bc"
+          }
+        },
+        "video": {
+          "data": null
+        }
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryPlacements/e4800019-6a2f-8ac0-8f3d-e6b177685b99"
+      }
+    }
+  ],
+  "included": [
+    {
+      "type": "appAssetLibraryImages",
+      "id": "77c00019-6a2f-8ac0-800b-bebee58910bc",
+      "attributes": {
+        "specId": "bd402f1a-26ee-5b83-9dd7-972c60c43d47",
+        "fileName": "05-review-then-share.png",
+        "createdDate": "2026-11-30T14:56:31.887264Z",
+        "lastModifiedDate": "2026-11-30T14:56:36.545397Z",
+        "fileSize": 3617360,
+        "state": "PREPARE_FOR_SUBMISSION",
+        "category": "APP_SCREENSHOTS_AND_PREVIEWS",
+        "imageAsset": {
+          "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/c8JfHlE4cq1dkbT-ZVa1NQ/{w}x{h}bb.{f}",
+          "width": 1320,
+          "height": 2868
+        },
+        "stateDetails": null,
+        "referenceName": "Club Run approved 2026-11-30 \u2014 05-review-then-share"
+      },
+      "relationships": {
+        "placements": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/77c00019-6a2f-8ac0-800b-bebee58910bc/relationships/placements",
+            "related": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/77c00019-6a2f-8ac0-800b-bebee58910bc/placements"
+          }
+        }
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/77c00019-6a2f-8ac0-800b-bebee58910bc"
+      }
+    },
+    {
+      "type": "appAssetLibraryImages",
+      "id": "d3c00019-6a2f-8ac0-803b-9d2cabfbd2e2",
+      "attributes": {
+        "specId": "bd402f1a-26ee-5b83-9dd7-972c60c43d47",
+        "fileName": "04-remove-location-data.png",
+        "createdDate": "2026-11-30T14:56:25.284397Z",
+        "lastModifiedDate": "2026-11-30T14:56:29.454882Z",
+        "fileSize": 4064455,
+        "state": "PREPARE_FOR_SUBMISSION",
+        "category": "APP_SCREENSHOTS_AND_PREVIEWS",
+        "imageAsset": {
+          "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/WaP99oMvzonIo0tM8VIl6A/{w}x{h}bb.{f}",
+          "width": 1320,
+          "height": 2868
+        },
+        "stateDetails": null,
+        "referenceName": "Club Run approved 2026-11-30 \u2014 04-remove-location-data"
+      },
+      "relationships": {
+        "placements": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/d3c00019-6a2f-8ac0-803b-9d2cabfbd2e2/relationships/placements",
+            "related": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/d3c00019-6a2f-8ac0-803b-9d2cabfbd2e2/placements"
+          }
+        }
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/d3c00019-6a2f-8ac0-803b-9d2cabfbd2e2"
+      }
+    },
+    {
+      "type": "appAssetLibraryImages",
+      "id": "74000019-6a2f-8ac0-8034-0b5dba3fa2ea",
+      "attributes": {
+        "specId": "bd402f1a-26ee-5b83-9dd7-972c60c43d47",
+        "fileName": "03-add-a-watermark.png",
+        "createdDate": "2026-11-30T14:56:18.499347Z",
+        "lastModifiedDate": "2026-11-30T14:56:23.028049Z",
+        "fileSize": 3989915,
+        "state": "PREPARE_FOR_SUBMISSION",
+        "category": "APP_SCREENSHOTS_AND_PREVIEWS",
+        "imageAsset": {
+          "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/izqx2E5T7MvMqj9S5xCzpw/{w}x{h}bb.{f}",
+          "width": 1320,
+          "height": 2868
+        },
+        "stateDetails": null,
+        "referenceName": "Club Run approved 2026-11-30 \u2014 03-add-a-watermark"
+      },
+      "relationships": {
+        "placements": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/74000019-6a2f-8ac0-8034-0b5dba3fa2ea/relationships/placements",
+            "related": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/74000019-6a2f-8ac0-8034-0b5dba3fa2ea/placements"
+          }
+        }
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/74000019-6a2f-8ac0-8034-0b5dba3fa2ea"
+      }
+    },
+    {
+      "type": "appAssetLibraryImages",
+      "id": "f6800019-6a2f-8ac0-8023-d3dc0fd8c81c",
+      "attributes": {
+        "specId": "bd402f1a-26ee-5b83-9dd7-972c60c43d47",
+        "fileName": "02-hide-the-plate.png",
+        "createdDate": "2026-11-30T14:56:11.436974Z",
+        "lastModifiedDate": "2026-11-30T14:56:16.008565Z",
+        "fileSize": 4505619,
+        "state": "PREPARE_FOR_SUBMISSION",
+        "category": "APP_SCREENSHOTS_AND_PREVIEWS",
+        "imageAsset": {
+          "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/U-9hfKECuMXILBFSvO4NXA/{w}x{h}bb.{f}",
+          "width": 1320,
+          "height": 2868
+        },
+        "stateDetails": null,
+        "referenceName": "Club Run approved 2026-11-30 \u2014 02-hide-the-plate"
+      },
+      "relationships": {
+        "placements": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/f6800019-6a2f-8ac0-8023-d3dc0fd8c81c/relationships/placements",
+            "related": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/f6800019-6a2f-8ac0-8023-d3dc0fd8c81c/placements"
+          }
+        }
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/f6800019-6a2f-8ac0-8023-d3dc0fd8c81c"
+      }
+    },
+    {
+      "type": "appAssetLibraryImages",
+      "id": "7c400019-6a2f-8ac0-8012-5315a67e0421",
+      "attributes": {
+        "specId": "bd402f1a-26ee-5b83-9dd7-972c60c43d47",
+        "fileName": "01-blur-the-face.png",
+        "createdDate": "2026-11-30T14:52:50.049656Z",
+        "lastModifiedDate": "2026-11-30T14:52:56.150837Z",
+        "fileSize": 5155732,
+        "state": "PREPARE_FOR_SUBMISSION",
+        "category": "APP_SCREENSHOTS_AND_PREVIEWS",
+        "imageAsset": {
+          "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/4XtMmlfERmzW3tNrUZsEUg/{w}x{h}bb.{f}",
+          "width": 1320,
+          "height": 2868
+        },
+        "stateDetails": null,
+        "referenceName": "Club Run approved 2026-11-30 \u2014 01 Blur the face"
+      },
+      "relationships": {
+        "placements": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/7c400019-6a2f-8ac0-8012-5315a67e0421/relationships/placements",
+            "related": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/7c400019-6a2f-8ac0-8012-5315a67e0421/placements"
+          }
+        }
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/7c400019-6a2f-8ac0-8012-5315a67e0421"
+      }
+    }
+  ],
+  "links": {
+    "self": "https://api.appstoreconnect.apple.com/v1/appStoreVersionLocalizations/78061646-d885-4bac-b4af-7235dd6015e8/placements?include=image%2Cvideo&sort=placementGroupPosition&limit=200"
+  },
+  "meta": {
+    "paging": {
+      "total": 5,
+      "limit": 200
+    }
+  }
+}

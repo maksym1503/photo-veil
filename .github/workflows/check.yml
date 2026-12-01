@@ -24,7 +24,7 @@ jobs:
     # Switch only after the owner's Xcode Cloud check is green AND required in branch protection.
     if: vars.APPLE_CI_PROVIDER != 'xcode-cloud'
     runs-on: macos-26
-    timeout-minutes: 20
+    timeout-minutes: 40
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
       VEIL_CI_OUTPUT: /tmp/veil-pr

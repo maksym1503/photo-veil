@@ -1,0 +1,305 @@
+{
+  "data": [
+    {
+      "type": "appAssetLibraryPlacements",
+      "id": "6e800019-6a2f-8ac0-8f1e-cb3188bfbcdc",
+      "attributes": {
+        "createdDate": "2026-11-15T20:40:49.587088Z",
+        "lastModifiedDate": "2026-11-15T20:40:53.063557Z",
+        "placementType": "APP_SCREENSHOT",
+        "mediaType": "IMAGE",
+        "placementGroup": "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE",
+        "state": "ACTIVE",
+        "stateDetails": null
+      },
+      "relationships": {
+        "image": {
+          "data": {
+            "type": "appAssetLibraryImages",
+            "id": "9c000019-6a2f-8ac0-801d-52126a02c19f"
+          }
+        },
+        "video": {
+          "data": null
+        }
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryPlacements/6e800019-6a2f-8ac0-8f1e-cb3188bfbcdc"
+      }
+    },
+    {
+      "type": "appAssetLibraryPlacements",
+      "id": "f1800019-6a2f-8ac0-8f27-72125c0ed562",
+      "attributes": {
+        "createdDate": "2026-11-15T20:40:49.658897Z",
+        "lastModifiedDate": "2026-11-15T20:40:53.337921Z",
+        "placementType": "APP_SCREENSHOT",
+        "mediaType": "IMAGE",
+        "placementGroup": "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE",
+        "state": "ACTIVE",
+        "stateDetails": null
+      },
+      "relationships": {
+        "image": {
+          "data": {
+            "type": "appAssetLibraryImages",
+            "id": "0a400019-6a2f-8ac0-8013-399f065d72bb"
+          }
+        },
+        "video": {
+          "data": null
+        }
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryPlacements/f1800019-6a2f-8ac0-8f27-72125c0ed562"
+      }
+    },
+    {
+      "type": "appAssetLibraryPlacements",
+      "id": "46000019-6a2f-8ac0-8f05-ec447a3e7808",
+      "attributes": {
+        "createdDate": "2026-11-15T20:40:49.728755Z",
+        "lastModifiedDate": "2026-11-15T20:40:53.949937Z",
+        "placementType": "APP_SCREENSHOT",
+        "mediaType": "IMAGE",
+        "placementGroup": "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE",
+        "state": "ACTIVE",
+        "stateDetails": null
+      },
+      "relationships": {
+        "image": {
+          "data": {
+            "type": "appAssetLibraryImages",
+            "id": "c6400019-6a2f-8ac0-8017-85d5c2a8bb98"
+          }
+        },
+        "video": {
+          "data": null
+        }
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryPlacements/46000019-6a2f-8ac0-8f05-ec447a3e7808"
+      }
+    },
+    {
+      "type": "appAssetLibraryPlacements",
+      "id": "0c800019-6a2f-8ac0-8f3b-8802a3559554",
+      "attributes": {
+        "createdDate": "2026-11-15T20:40:49.741033Z",
+        "lastModifiedDate": "2026-11-15T20:40:56.931456Z",
+        "placementType": "APP_SCREENSHOT",
+        "mediaType": "IMAGE",
+        "placementGroup": "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE",
+        "state": "ACTIVE",
+        "stateDetails": null
+      },
+      "relationships": {
+        "image": {
+          "data": {
+            "type": "appAssetLibraryImages",
+            "id": "33000019-6a2f-8ac0-8017-816741c2c871"
+          }
+        },
+        "video": {
+          "data": null
+        }
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryPlacements/0c800019-6a2f-8ac0-8f3b-8802a3559554"
+      }
+    },
+    {
+      "type": "appAssetLibraryPlacements",
+      "id": "57800019-6a2f-8ac0-8f12-aeb48d446a1a",
+      "attributes": {
+        "createdDate": "2026-11-15T20:40:55.302998Z",
+        "lastModifiedDate": "2026-11-15T20:40:58.935926Z",
+        "placementType": "APP_SCREENSHOT",
+        "mediaType": "IMAGE",
+        "placementGroup": "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE",
+        "state": "ACTIVE",
+        "stateDetails": null
+      },
+      "relationships": {
+        "image": {
+          "data": {
+            "type": "appAssetLibraryImages",
+            "id": "88800019-6a2f-8ac0-8028-809a442b795d"
+          }
+        },
+        "video": {
+          "data": null
+        }
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryPlacements/57800019-6a2f-8ac0-8f12-aeb48d446a1a"
+      }
+    }
+  ],
+  "included": [
+    {
+      "type": "appAssetLibraryImages",
+      "id": "88800019-6a2f-8ac0-8028-809a442b795d",
+      "attributes": {
+        "specId": "bd402f1a-26ee-5b83-9dd7-972c60c43d47",
+        "fileName": "05-share.jpg",
+        "createdDate": "2026-11-15T20:40:55.302117Z",
+        "lastModifiedDate": "2026-11-16T20:15:19.711561Z",
+        "fileSize": 474411,
+        "state": "APPROVED",
+        "category": "APP_SCREENSHOTS_AND_PREVIEWS",
+        "imageAsset": {
+          "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/566uraDOunpQyCGNLvJtow/{w}x{h}bb.{f}",
+          "width": 1320,
+          "height": 2868
+        },
+        "stateDetails": null,
+        "referenceName": "05-share.jpg"
+      },
+      "relationships": {
+        "placements": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/88800019-6a2f-8ac0-8028-809a442b795d/relationships/placements",
+            "related": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/88800019-6a2f-8ac0-8028-809a442b795d/placements"
+          }
+        }
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/88800019-6a2f-8ac0-8028-809a442b795d"
+      }
+    },
+    {
+      "type": "appAssetLibraryImages",
+      "id": "33000019-6a2f-8ac0-8017-816741c2c871",
+      "attributes": {
+        "specId": "bd402f1a-26ee-5b83-9dd7-972c60c43d47",
+        "fileName": "03-location.jpg",
+        "createdDate": "2026-11-15T20:40:49.740223Z",
+        "lastModifiedDate": "2026-11-16T20:15:19.711561Z",
+        "fileSize": 847772,
+        "state": "APPROVED",
+        "category": "APP_SCREENSHOTS_AND_PREVIEWS",
+        "imageAsset": {
+          "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/0ldGGMp9lFwLFR7tVvBrLg/{w}x{h}bb.{f}",
+          "width": 1320,
+          "height": 2868
+        },
+        "stateDetails": null,
+        "referenceName": "03-location.jpg"
+      },
+      "relationships": {
+        "placements": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/33000019-6a2f-8ac0-8017-816741c2c871/relationships/placements",
+            "related": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/33000019-6a2f-8ac0-8017-816741c2c871/placements"
+          }
+        }
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/33000019-6a2f-8ac0-8017-816741c2c871"
+      }
+    },
+    {
+      "type": "appAssetLibraryImages",
+      "id": "c6400019-6a2f-8ac0-8017-85d5c2a8bb98",
+      "attributes": {
+        "specId": "bd402f1a-26ee-5b83-9dd7-972c60c43d47",
+        "fileName": "04-documents.jpg",
+        "createdDate": "2026-11-15T20:40:49.727926Z",
+        "lastModifiedDate": "2026-11-16T20:15:19.711561Z",
+        "fileSize": 778731,
+        "state": "APPROVED",
+        "category": "APP_SCREENSHOTS_AND_PREVIEWS",
+        "imageAsset": {
+          "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/pV1oKK33ueGw_7MdUp4yIw/{w}x{h}bb.{f}",
+          "width": 1320,
+          "height": 2868
+        },
+        "stateDetails": null,
+        "referenceName": "04-documents.jpg"
+      },
+      "relationships": {
+        "placements": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/c6400019-6a2f-8ac0-8017-85d5c2a8bb98/relationships/placements",
+            "related": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/c6400019-6a2f-8ac0-8017-85d5c2a8bb98/placements"
+          }
+        }
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/c6400019-6a2f-8ac0-8017-85d5c2a8bb98"
+      }
+    },
+    {
+      "type": "appAssetLibraryImages",
+      "id": "0a400019-6a2f-8ac0-8013-399f065d72bb",
+      "attributes": {
+        "specId": "bd402f1a-26ee-5b83-9dd7-972c60c43d47",
+        "fileName": "01-faces.jpg",
+        "createdDate": "2026-11-15T20:40:49.658079Z",
+        "lastModifiedDate": "2026-11-16T20:15:19.711561Z",
+        "fileSize": 681900,
+        "state": "APPROVED",
+        "category": "APP_SCREENSHOTS_AND_PREVIEWS",
+        "imageAsset": {
+          "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/nM_WRHPbkX5GrN9C8sQYIw/{w}x{h}bb.{f}",
+          "width": 1320,
+          "height": 2868
+        },
+        "stateDetails": null,
+        "referenceName": "01-faces.jpg"
+      },
+      "relationships": {
+        "placements": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/0a400019-6a2f-8ac0-8013-399f065d72bb/relationships/placements",
+            "related": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/0a400019-6a2f-8ac0-8013-399f065d72bb/placements"
+          }
+        }
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/0a400019-6a2f-8ac0-8013-399f065d72bb"
+      }
+    },
+    {
+      "type": "appAssetLibraryImages",
+      "id": "9c000019-6a2f-8ac0-801d-52126a02c19f",
+      "attributes": {
+        "specId": "bd402f1a-26ee-5b83-9dd7-972c60c43d47",
+        "fileName": "02-plates.jpg",
+        "createdDate": "2026-11-15T20:40:49.585311Z",
+        "lastModifiedDate": "2026-11-16T20:15:19.711561Z",
+        "fileSize": 545891,
+        "state": "APPROVED",
+        "category": "APP_SCREENSHOTS_AND_PREVIEWS",
+        "imageAsset": {
+          "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/jIhoTDvPrPoeYl7cuaQWTQ/{w}x{h}bb.{f}",
+          "width": 1320,
+          "height": 2868
+        },
+        "stateDetails": null,
+        "referenceName": "02-plates.jpg"
+      },
+      "relationships": {
+        "placements": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/9c000019-6a2f-8ac0-801d-52126a02c19f/relationships/placements",
+            "related": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/9c000019-6a2f-8ac0-801d-52126a02c19f/placements"
+          }
+        }
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appAssetLibraryImages/9c000019-6a2f-8ac0-801d-52126a02c19f"
+      }
+    }
+  ],
+  "links": {
+    "self": "https://api.appstoreconnect.apple.com/v1/appStoreVersionLocalizations/7c808312-7d16-46d1-a160-dada0e7f7118/placements?include=image%2Cvideo&limit=200"
+  },
+  "meta": {
+    "paging": {
+      "total": 5,
+      "limit": 200
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "standalone_archive_rebuild": {
+    "en-US/01-blur-the-face.png": "pixel-identical",
+    "en-US/02-hide-the-plate.png": "pixel-identical",
+    "en-US/03-add-a-watermark.png": "pixel-identical",
+    "en-US/04-remove-location-data.png": "pixel-identical",
+    "en-US/05-review-then-share.png": "pixel-identical",
+    "panorama.png": "pixel-identical",
+    "panorama-preview.png": "pixel-identical",
+    "storefront.png": "pixel-identical",
+    "reference-versus-final.png": "pixel-identical"
+  },
+  "archive_crc": {
+    "screenshots.zip": "passed",
+    "working-art.zip": "passed"
+  }
+}
