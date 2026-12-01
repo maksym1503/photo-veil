@@ -1,0 +1,75 @@
+{
+  "widths": [
+    1440,
+    390
+  ],
+  "screens": [
+    {
+      "screen": "overview",
+      "desktopOverflow": false
+    },
+    {
+      "screen": "calendar",
+      "desktopOverflow": false
+    },
+    {
+      "screen": "studio",
+      "desktopOverflow": false
+    },
+    {
+      "screen": "analytics",
+      "desktopOverflow": false
+    },
+    {
+      "screen": "audience",
+      "desktopOverflow": false
+    },
+    {
+      "screen": "strategy",
+      "desktopOverflow": false
+    },
+    {
+      "screen": "settings",
+      "desktopOverflow": false
+    },
+    {
+      "screen": "overview",
+      "mobileOverflow": false
+    },
+    {
+      "screen": "calendar",
+      "mobileOverflow": false
+    },
+    {
+      "screen": "studio",
+      "mobileOverflow": false
+    },
+    {
+      "screen": "analytics",
+      "mobileOverflow": false
+    },
+    {
+      "screen": "audience",
+      "mobileOverflow": false
+    },
+    {
+      "screen": "strategy",
+      "mobileOverflow": false
+    },
+    {
+      "screen": "settings",
+      "mobileOverflow": false
+    }
+  ],
+  "checks": [
+    "98 seeded drafts visible",
+    "authenticated blob artwork preview",
+    "editor live preview",
+    "edit API request",
+    "bearer on every API request",
+    "no token in web storage",
+    "disconnect clears token/state/blob cache",
+    "no runtime exceptions"
+  ],
+  "fixture": "Review calendar seeded into a temporary local browser API harness; no real provider or network writes"
+}

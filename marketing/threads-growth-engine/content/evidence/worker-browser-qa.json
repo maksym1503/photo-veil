@@ -1,0 +1,144 @@
+{
+  "target": "http://localhost:8787",
+  "layer": "actual Worker/D1 and browser; no fetch fixture or provider credentials",
+  "screens": [
+    {
+      "screen": "overview",
+      "width": 1440,
+      "noOverflow": true,
+      "rendered": true
+    },
+    {
+      "screen": "calendar",
+      "width": 1440,
+      "noOverflow": true,
+      "rendered": true
+    },
+    {
+      "screen": "studio",
+      "width": 1440,
+      "noOverflow": true,
+      "rendered": true
+    },
+    {
+      "screen": "analytics",
+      "width": 1440,
+      "noOverflow": true,
+      "rendered": true
+    },
+    {
+      "screen": "audience",
+      "width": 1440,
+      "noOverflow": true,
+      "rendered": true
+    },
+    {
+      "screen": "strategy",
+      "width": 1440,
+      "noOverflow": true,
+      "rendered": true
+    },
+    {
+      "screen": "settings",
+      "width": 1440,
+      "noOverflow": true,
+      "rendered": true
+    },
+    {
+      "screen": "overview",
+      "width": 390,
+      "noOverflow": true,
+      "rendered": true
+    },
+    {
+      "screen": "calendar",
+      "width": 390,
+      "noOverflow": true,
+      "rendered": true
+    },
+    {
+      "screen": "studio",
+      "width": 390,
+      "noOverflow": true,
+      "rendered": true
+    },
+    {
+      "screen": "analytics",
+      "width": 390,
+      "noOverflow": true,
+      "rendered": true
+    },
+    {
+      "screen": "audience",
+      "width": 390,
+      "noOverflow": true,
+      "rendered": true
+    },
+    {
+      "screen": "strategy",
+      "width": 390,
+      "noOverflow": true,
+      "rendered": true
+    },
+    {
+      "screen": "settings",
+      "width": 390,
+      "noOverflow": true,
+      "rendered": true
+    }
+  ],
+  "checks": [
+    "CSP no violations",
+    "no JavaScript exceptions",
+    "real authenticated media blob image loaded",
+    "UI edit/approve sent expected_revision and returned200",
+    "approval restored to draft via real UI",
+    "pause visible",
+    "effective automatic approval shown without always-off claim",
+    "no credentials in web storage",
+    "disconnect cleared memory and blob cache"
+  ],
+  "runtimeExceptions": 0,
+  "cspViolations": 0,
+  "calls": [
+    {
+      "url": "/api/posts/veil-20261202-05",
+      "method": "POST",
+      "action": "edit",
+      "hasRevision": true,
+      "status": 200
+    },
+    {
+      "url": "/api/state",
+      "method": "GET",
+      "hasRevision": false,
+      "status": 200
+    },
+    {
+      "url": "/api/posts/veil-20261202-05",
+      "method": "POST",
+      "action": "approve",
+      "hasRevision": true,
+      "status": 200
+    },
+    {
+      "url": "/api/state",
+      "method": "GET",
+      "hasRevision": false,
+      "status": 200
+    },
+    {
+      "url": "/api/posts/veil-20261202-05",
+      "method": "POST",
+      "action": "edit",
+      "hasRevision": true,
+      "status": 200
+    },
+    {
+      "url": "/api/state",
+      "method": "GET",
+      "hasRevision": false,
+      "status": 200
+    }
+  ]
+}

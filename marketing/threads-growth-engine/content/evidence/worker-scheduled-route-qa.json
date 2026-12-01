@@ -1,0 +1,20 @@
+{
+  "target": "http://localhost:8787/cdn-cgi/local/scheduled",
+  "status": 200,
+  "body": "ok",
+  "interpretation": "Actual Wrangler documented scheduled handler endpoint; local runtime paused. Legacy /__scheduled returned404 and was a test-path mismatch.",
+  "stateAfterScheduledHandler": {
+    "mode": "REVIEW",
+    "paused": true,
+    "posts": 98,
+    "statuses": {
+      "draft": 98
+    },
+    "remotePostCount": 0,
+    "snapshots": 0,
+    "reports": 0,
+    "aiUsageRecords": 0,
+    "liveConfigured": false,
+    "autonomousPolicyActive": false
+  }
+}

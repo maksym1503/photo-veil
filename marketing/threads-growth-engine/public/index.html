@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Veil · Threads studio</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a href="#overview" class="brand"
+        ><span class="brand-icon">v</span> veil<span class="brand-caption"
+          >GROWTH STUDIO</span
+        ></a
+      >
+      <p class="nav-label">WORKSPACE</p>
+      <nav aria-label="Main navigation" id="nav"></nav>
+      <div class="sidebar-bottom">
+        <span class="avatar">V</span>
+        <div>
+          <strong>Veil / Threads</strong><small>Editorial workspace</small>
+        </div>
+        <span class="status-dot"></span>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header>
+        <div class="breadcrumb">
+          Workspace <span>/</span> <strong id="crumb">Overview</strong>
+        </div>
+        <div class="header-actions">
+          <span class="mode"><i></i>Review mode</span
+          ><button class="button subtle" id="connect">Connect workspace</button>
+        </div>
+      </header>
+      <main id="main" tabindex="-1"></main>
+      <footer>
+        Veil Growth Studio <span>Thoughtful content. Measured growth.</span
+        ><span id="sync-label">Not connected</span>
+      </footer>
+    </div>
+    <div class="toast" role="status" id="toast" hidden></div>
+    <dialog id="auth">
+      <form id="auth-form">
+        <div class="eyebrow">PRIVATE WORKSPACE</div>
+        <h2>Connect your studio</h2>
+        <p>
+          Enter the admin token configured for this Worker. It stays in memory
+          until you refresh or disconnect and is sent only to this origin.
+        </p>
+        <label
+          >Admin token<input
+            id="token"
+            type="password"
+            autocomplete="off"
+            required
+        /></label>
+        <div class="row">
+          <button type="button" class="button subtle" id="close-auth">
+            Cancel</button
+          ><button class="button primary">Connect</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

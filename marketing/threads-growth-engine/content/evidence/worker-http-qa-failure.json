@@ -1,0 +1,201 @@
+[
+  {
+    "check": "Authenticated real state",
+    "passed": true,
+    "details": {
+      "status": 200,
+      "posts": 98,
+      "media": 6
+    }
+  },
+  {
+    "check": "Safe review runtime",
+    "passed": true,
+    "details": {
+      "mode": "REVIEW",
+      "paused": true,
+      "live": false,
+      "ai": false,
+      "policy": null
+    }
+  },
+  {
+    "check": "CSP supports auth blob previews",
+    "passed": true,
+    "details": {
+      "present": true
+    }
+  },
+  {
+    "check": "No-auth asset/API boundary /api/state",
+    "passed": true,
+    "details": {
+      "status": 401,
+      "bytes": 24
+    }
+  },
+  {
+    "check": "No-auth asset/API boundary /media/club-run-face.png",
+    "passed": true,
+    "details": {
+      "status": 401,
+      "bytes": 24
+    }
+  },
+  {
+    "check": "No-auth asset/API boundary /%6dedia/club-run-face.png",
+    "passed": true,
+    "details": {
+      "status": 404,
+      "bytes": 21
+    }
+  },
+  {
+    "check": "No-auth asset/API boundary /media%2Fclub-run-face.png",
+    "passed": true,
+    "details": {
+      "status": 404,
+      "bytes": 21
+    }
+  },
+  {
+    "check": "No-auth asset/API boundary /%256dedia/club-run-face.png",
+    "passed": true,
+    "details": {
+      "status": 404,
+      "bytes": 21
+    }
+  },
+  {
+    "check": "No-auth asset/API boundary /media//club-run-face.png",
+    "passed": true,
+    "details": {
+      "status": 401,
+      "bytes": 24
+    }
+  },
+  {
+    "check": "No-auth asset/API boundary /public/media/club-run-face.png",
+    "passed": true,
+    "details": {
+      "status": 404,
+      "bytes": 21
+    }
+  },
+  {
+    "check": "No-auth asset/API boundary /.dev.vars",
+    "passed": true,
+    "details": {
+      "status": 404,
+      "bytes": 21
+    }
+  },
+  {
+    "check": "Authenticated real artwork",
+    "passed": true,
+    "details": {
+      "status": 200,
+      "bytes": 1527059
+    }
+  },
+  {
+    "check": "No fabricated report",
+    "passed": true,
+    "details": {
+      "status": 200,
+      "report": null
+    }
+  },
+  {
+    "check": "Missing revision rejected",
+    "passed": true,
+    "details": {
+      "status": 409,
+      "error": {
+        "error": "revision_conflict_refresh_required"
+      }
+    }
+  },
+  {
+    "check": "Exact revision approval",
+    "passed": true,
+    "details": {
+      "status": 200
+    }
+  },
+  {
+    "check": "Stored approval hash",
+    "passed": true,
+    "details": {
+      "status": "approved",
+      "hashMatches": true
+    }
+  },
+  {
+    "check": "Revision-aware edit",
+    "passed": true,
+    "details": {
+      "status": 200
+    }
+  },
+  {
+    "check": "Stale approval rejected after edit",
+    "passed": true,
+    "details": {
+      "status": 409,
+      "error": {
+        "error": "revision_conflict_refresh_required"
+      }
+    }
+  },
+  {
+    "check": "Original draft restored",
+    "passed": true,
+    "details": {
+      "status": 200
+    }
+  },
+  {
+    "check": "Restored text, media, logical schedule and draft state",
+    "passed": true,
+    "details": {
+      "status": "draft",
+      "revisionRestored": true,
+      "approvedHash": null
+    }
+  },
+  {
+    "check": "Pause persists",
+    "passed": true,
+    "details": {
+      "status": 200,
+      "pause": true
+    }
+  },
+  {
+    "check": "Real scheduler honors pause",
+    "passed": true,
+    "details": {
+      "status": 200,
+      "result": {
+        "paused": true
+      }
+    }
+  },
+  {
+    "check": "Unconfigured OAuth fails closed",
+    "passed": true,
+    "details": {
+      "status": 503,
+      "error": "oauth_configuration_missing"
+    }
+  },
+  {
+    "check": "Unconfigured AI fails closed",
+    "passed": false,
+    "details": {
+      "status": 200,
+      "error": null
+    }
+  }
+]
