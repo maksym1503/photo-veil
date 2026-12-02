@@ -10,7 +10,8 @@
     "check": "npm run typecheck && npm test",
     "seed": "tsx scripts/seed.ts",
     "migrate:local": "wrangler d1 migrations apply growth --local",
-    "deploy:review": "node scripts/deploy.mjs"
+    "deploy:review": "node scripts/cloud-review.mjs",
+    "benchmark:free": "node scripts/benchmark-free.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261129.1",

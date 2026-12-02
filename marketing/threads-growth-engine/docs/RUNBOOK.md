@@ -1,3 +1,5 @@
+> Growth 2.0 update (December 2): ADR-002 supersedes paid generation/R2/7-post assumptions below. Current operation uses zero-cost guards, static media, 3/day (max5), account-bound approvals and versioned exchange. See SETUP.md, FREE-OPERATIONS.md and GROWTH2-ACCEPTANCE.md. The retained text records v1 behavior/evidence where explicitly historical.
+
 # Operations and recovery
 
 ## Routine review

@@ -1,0 +1,183 @@
+{
+  "target": "http://localhost:8792",
+  "layer": "Actual isolated local Wrangler/D1; no API fixture",
+  "screens": [
+    {
+      "screen": "overview",
+      "width": 1440,
+      "noOverflow": true
+    },
+    {
+      "screen": "calendar",
+      "width": 1440,
+      "noOverflow": true
+    },
+    {
+      "screen": "studio",
+      "width": 1440,
+      "noOverflow": true
+    },
+    {
+      "screen": "analytics",
+      "width": 1440,
+      "noOverflow": true
+    },
+    {
+      "screen": "audience",
+      "width": 1440,
+      "noOverflow": true
+    },
+    {
+      "screen": "strategy",
+      "width": 1440,
+      "noOverflow": true
+    },
+    {
+      "screen": "settings",
+      "width": 1440,
+      "noOverflow": true
+    },
+    {
+      "screen": "exchange",
+      "width": 1440,
+      "noOverflow": true
+    },
+    {
+      "screen": "overview",
+      "width": 390,
+      "noOverflow": true
+    },
+    {
+      "screen": "calendar",
+      "width": 390,
+      "noOverflow": true
+    },
+    {
+      "screen": "studio",
+      "width": 390,
+      "noOverflow": true
+    },
+    {
+      "screen": "analytics",
+      "width": 390,
+      "noOverflow": true
+    },
+    {
+      "screen": "audience",
+      "width": 390,
+      "noOverflow": true
+    },
+    {
+      "screen": "strategy",
+      "width": 390,
+      "noOverflow": true
+    },
+    {
+      "screen": "settings",
+      "width": 390,
+      "noOverflow": true
+    },
+    {
+      "screen": "exchange",
+      "width": 390,
+      "noOverflow": true
+    }
+  ],
+  "checks": [
+    "108unique posts loaded in4sequential calls",
+    "every page same context generation",
+    "client SHA256 matches independent Python five-field hash",
+    "supplied revision compatibility retained",
+    "real browser-derived revision edit200",
+    "stale revision409",
+    "fresh approval409 without confirmed account",
+    "no identity fabricated",
+    "authenticated blob media loaded660px",
+    "no paid generation controls",
+    "memory-only credentials and disconnect cleanup"
+  ],
+  "runtimeExceptions": 0,
+  "cspViolations": 0,
+  "calls": [
+    {
+      "url": "/api/state",
+      "method": "GET",
+      "hasRevision": false,
+      "status": 200,
+      "rawRevisionSupplied": false
+    },
+    {
+      "url": "/api/posts/page?offset=30&generation=0",
+      "method": "GET",
+      "hasRevision": false,
+      "status": 200,
+      "rawRevisionSupplied": false
+    },
+    {
+      "url": "/api/posts/page?offset=60&generation=0",
+      "method": "GET",
+      "hasRevision": false,
+      "status": 200,
+      "rawRevisionSupplied": false
+    },
+    {
+      "url": "/api/posts/page?offset=90&generation=0",
+      "method": "GET",
+      "hasRevision": false,
+      "status": 200,
+      "rawRevisionSupplied": false
+    },
+    {
+      "url": "/api/posts/veil-20261202-05",
+      "method": "POST",
+      "action": "edit",
+      "hasRevision": true,
+      "status": 200,
+      "rawRevisionSupplied": null
+    },
+    {
+      "url": "/api/state",
+      "method": "GET",
+      "hasRevision": false,
+      "status": 200,
+      "rawRevisionSupplied": false
+    },
+    {
+      "url": "/api/posts/page?offset=30&generation=0",
+      "method": "GET",
+      "hasRevision": false,
+      "status": 200,
+      "rawRevisionSupplied": false
+    },
+    {
+      "url": "/api/posts/page?offset=60&generation=0",
+      "method": "GET",
+      "hasRevision": false,
+      "status": 200,
+      "rawRevisionSupplied": false
+    },
+    {
+      "url": "/api/posts/page?offset=90&generation=0",
+      "method": "GET",
+      "hasRevision": false,
+      "status": 200,
+      "rawRevisionSupplied": false
+    },
+    {
+      "url": "/api/posts/veil-20261202-05",
+      "method": "POST",
+      "action": "approve",
+      "hasRevision": true,
+      "status": 409,
+      "rawRevisionSupplied": null
+    },
+    {
+      "url": "/api/posts/veil-20261202-05",
+      "method": "POST",
+      "action": "approve",
+      "hasRevision": true,
+      "status": 409,
+      "rawRevisionSupplied": null
+    }
+  ]
+}

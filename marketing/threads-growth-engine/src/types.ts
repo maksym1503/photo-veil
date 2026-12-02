@@ -1,6 +1,8 @@
 export interface Env {
   DB: D1Database;
-  MEDIA: R2Bucket;
+  MEDIA?: R2Bucket;
+  ZERO_COST?: string;
+  MEDIA_BACKEND?: string;
   ASSETS: Fetcher;
   ADMIN_TOKEN?: string;
   TOKEN_ENCRYPTION_KEY?: string;
@@ -48,6 +50,10 @@ export interface Media {
 }
 export interface Post {
   id: string;
+  account_id?: string | null;
+  original_text?: string | null;
+  source_json?: string;
+  strategy_version?: string;
   text: string;
   category: string;
   topic: string;

@@ -88,6 +88,9 @@ for (const p of drafts) {
     "model",
     "content_hash",
     "quality_json",
+    "original_text",
+    "source_json",
+    "strategy_version",
     "status",
     "approved_hash",
   ];
@@ -114,6 +117,13 @@ for (const p of drafts) {
       humanReviewRequired: true,
       source: "review-calendar-2026-12-01",
     }),
+    p.text,
+    JSON.stringify({
+      kind: "repository",
+      reference: "codex-editorial-seed-v1",
+      author: "Codex session",
+    }),
+    "transition-v1",
     "draft",
     null,
   ];

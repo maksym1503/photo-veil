@@ -1,3 +1,4 @@
+import { zeroCost } from "./accounts";
 import {
   Env,
   Post,
@@ -23,6 +24,7 @@ export interface Policy {
 export async function activePolicy(
   env: Env,
 ): Promise<{ policy: Policy; hash: string } | null> {
+  if (zeroCost(env)) return null;
   if (
     env.MODE !== "LIVE" ||
     env.LIVE_PUBLISHING !== "true" ||

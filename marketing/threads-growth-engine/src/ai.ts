@@ -1,3 +1,4 @@
+import { zeroCost } from "./accounts";
 import { activePolicy, eligible, approveUnderPolicy, Critic } from "./policy";
 import {
   Env,
@@ -31,6 +32,7 @@ export interface Provider {
   ): Promise<Completion>;
 }
 export function provider(env: Env, fetcher: typeof fetch = fetch): Provider {
+  if (zeroCost(env)) throw new Fault("paid_ai_forbidden_zero_cost", 403);
   if (env.LLM_PROVIDER === "openai")
     return {
       async complete(model, system, prompt, maxTokens) {
@@ -107,6 +109,7 @@ export async function paidCompletion(
   prompt: string,
   supplied?: Provider,
 ) {
+  if (zeroCost(env)) throw new Fault("paid_ai_forbidden_zero_cost", 403);
   const s = await settings(env),
     model = s.model || env.LLM_MODEL;
   const reserve = Number(env.AI_REQUEST_RESERVE_MICROS),
@@ -357,7 +360,7 @@ export async function replySuggestion(
 ) {
   if (reply.classification === "spam_or_abuse") return "";
   const s = await settings(env);
-  if (env.AI_ENABLED !== "true" || s.pause)
+  if (zeroCost(env) || env.AI_ENABLED !== "true" || s.pause)
     return SAFE_REPLY[reply.classification] || SAFE_REPLY.genuine_question;
   const out = await paidCompletion(
     env,

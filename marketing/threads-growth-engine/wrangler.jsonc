@@ -15,11 +15,12 @@
       "migrations_dir": "migrations",
     },
   ],
-  "r2_buckets": [
-    { "binding": "MEDIA", "bucket_name": "vail-growth-reviewed-media" },
-  ],
-  "triggers": { "crons": ["* * * * *"] },
-  "observability": { "enabled": true },
+  "triggers": {
+    "crons": ["*/5 * * * *"],
+  },
+  "observability": {
+    "enabled": false,
+  },
   "vars": {
     "MODE": "REVIEW",
     "LIVE_PUBLISHING": "false",
@@ -31,5 +32,7 @@
     "AI_REQUEST_RESERVE_MICROS": "100000",
     "AI_INPUT_MICROS_PER_MILLION": "0",
     "AI_OUTPUT_MICROS_PER_MILLION": "0",
+    "ZERO_COST": "true",
+    "MEDIA_BACKEND": "assets",
   },
 }

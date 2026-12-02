@@ -1,3 +1,4 @@
+import { activeAccount, zeroCost } from "./accounts";
 import {
   Env,
   Post,
@@ -12,6 +13,14 @@ import {
 } from "./types";
 import { Meta } from "./meta";
 import { classifyReply } from "./content";
+const weekdayFormatter = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York",
+  weekday: "long",
+});
+const hourFormatter = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York",
+  hour: "numeric",
+});
 export const METRICS = [
   "views",
   "likes",
@@ -87,15 +96,17 @@ export function learn(
   };
 }
 export async function collectOne(env: Env, api: Meta) {
+  const accountId = zeroCost(env) ? api.userId : null;
   const p = await one<Post>(
     env,
     `SELECT p.* FROM posts p WHERE p.status='published' AND (
  (p.published_at<=? AND p.published_at>=? AND NOT EXISTS(SELECT 1 FROM snapshots s WHERE s.post_id=p.id AND s.window_hours=24)) OR
- (p.published_at<=? AND p.published_at>=? AND NOT EXISTS(SELECT 1 FROM snapshots s WHERE s.post_id=p.id AND s.window_hours=72))) ORDER BY p.published_at LIMIT 1`,
+ (p.published_at<=? AND p.published_at>=? AND NOT EXISTS(SELECT 1 FROM snapshots s WHERE s.post_id=p.id AND s.window_hours=72))) AND p.account_id IS ? ORDER BY p.published_at LIMIT 1`,
     new Date(Date.now() - 24 * 3600000).toISOString(),
     new Date(Date.now() - 48 * 3600000).toISOString(),
     new Date(Date.now() - 72 * 3600000).toISOString(),
     new Date(Date.now() - 96 * 3600000).toISOString(),
+    accountId,
   );
   if (!p?.remote_id) return;
   const age = (Date.now() - Date.parse(p.published_at!)) / 3600000,
@@ -122,17 +133,19 @@ export async function collectOne(env: Env, api: Meta) {
   );
 }
 export async function collectReplies(env: Env, api: Meta) {
+  const accountId = zeroCost(env) ? api.userId : null;
   const posts = await rows<Post>(
     env,
-    "SELECT * FROM posts WHERE status='published' AND published_at>? ORDER BY published_at DESC LIMIT 100",
+    "SELECT * FROM posts WHERE status='published' AND published_at>? AND account_id IS ? ORDER BY published_at DESC LIMIT 35",
     new Date(Date.now() - 7 * 86400000).toISOString(),
+    accountId,
   );
   if (!posts.length) return;
   const p = posts[Math.floor(Date.now() / 600000) % posts.length];
   let after: string | undefined;
-  for (let page = 0; page < 3; page++) {
+  for (let page = 0; page < (zeroCost(env) ? 1 : 3); page++) {
     const data = await api.replies(p.remote_id!, after);
-    for (const r of data.data || []) {
+    for (const r of (data.data || []).slice(0, zeroCost(env) ? 20 : 300)) {
       if (typeof r.id !== "string") continue;
       await run(
         env,
@@ -150,9 +163,11 @@ export async function collectReplies(env: Env, api: Meta) {
   }
 }
 export async function collectAccount(env: Env, api: Meta) {
+  const accountId = zeroCost(env) ? api.userId : null;
   const last = await one<{ observed_at: string }>(
     env,
-    "SELECT observed_at FROM account_snapshots ORDER BY observed_at DESC LIMIT 1",
+    "SELECT observed_at FROM account_snapshots WHERE account_id IS ? ORDER BY observed_at DESC LIMIT 1",
+    accountId,
   );
   if (last && Date.parse(last.observed_at) > Date.now() - 86400000) return;
   const m: Record<string, unknown> = {};
@@ -166,16 +181,20 @@ export async function collectAccount(env: Env, api: Meta) {
   }
   await run(
     env,
-    "INSERT INTO account_snapshots VALUES(?,?,?)",
+    "INSERT INTO account_snapshots(id,observed_at,metrics_json,account_id) VALUES(?,?,?,?)",
     uuid(),
     nowISO(),
     JSON.stringify(m),
+    accountId,
   );
 }
 export async function weekly(env: Env) {
+  const context = await activeAccount(env);
+  const accountId = context.account_id;
   const last = await one<{ created_at: string }>(
     env,
-    "SELECT created_at FROM reports ORDER BY created_at DESC LIMIT 1",
+    "SELECT created_at FROM reports WHERE account_id IS ? ORDER BY created_at DESC LIMIT 1",
+    accountId,
   );
   if (last && Date.parse(last.created_at) > Date.now() - 7 * 86400000) return;
   const s = await settings(env),
@@ -193,8 +212,9 @@ export async function weekly(env: Env) {
       metrics_json: string;
     }>(
       env,
-      "SELECT s.post_id,p.category,p.topic,p.hook,p.hook_type,p.style,p.media_json,p.campaign_link,p.scheduled_at,p.text,s.metrics_json FROM snapshots s JOIN posts p ON p.id=s.post_id WHERE s.window_hours=72 AND s.observed_at>?",
+      "SELECT s.post_id,p.category,p.topic,p.hook,p.hook_type,p.style,p.media_json,p.campaign_link,p.scheduled_at,p.text,s.metrics_json FROM snapshots s JOIN posts p ON p.id=s.post_id WHERE s.window_hours=72 AND s.observed_at>? AND p.account_id IS ?",
       new Date(Date.now() - 28 * 86400000).toISOString(),
+      accountId,
     );
   const result = learn(
     data.map((p) => ({
@@ -203,7 +223,7 @@ export async function weekly(env: Env) {
     })),
     s.mix,
   );
-  if (result.changed) {
+  if (result.changed && !zeroCost(env)) {
     s.mix = result.mix;
     await run(
       env,
@@ -213,11 +233,12 @@ export async function weekly(env: Env) {
   }
   await run(
     env,
-    "INSERT INTO strategy_history VALUES(?,?,?,?)",
+    "INSERT INTO strategy_history(id,at,mix_json,explanation,account_id) VALUES(?,?,?,?,?)",
     uuid(),
     nowISO(),
     JSON.stringify(result.mix),
     result.explanation,
+    accountId,
   );
   const ranked = data
     .map((p) => ({ ...p, score: performance(JSON.parse(p.metrics_json)) }))
@@ -275,10 +296,11 @@ export async function weekly(env: Env) {
   };
   await run(
     env,
-    "INSERT INTO reports VALUES(?,?,?)",
+    "INSERT INTO reports(id,created_at,body_json,account_id) VALUES(?,?,?,?)",
     uuid(),
     nowISO(),
     JSON.stringify(report),
+    accountId,
   );
   return report;
 }

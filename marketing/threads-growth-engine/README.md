@@ -1,10 +1,8 @@
-# Vail Threads growth engine
+# Vail Growth Engine 2.0
 
-Isolated TypeScript service with a seven-screen founder dashboard, 98 review drafts, runtime AI adapters, durable cloud job state, official Threads publishing/measurement, and explainable weekly learning. **The checked-in configuration is paused REVIEW mode. No live posts, provider registration, production deployment, paid calls or iOS changes have been made.**
+The existing Worker/D1 publishing service now supports a **zero additional recurring cost** operating profile. Dot supplies research/copy/strategy through supported GitHub or JSON/Markdown exchange; Cloudflare executes the durable queue; Threads supplies official distribution/feedback. There is no assumed Dot invocation API. Paid generation/critic paths are blocked in this profile, including when keys are accidentally present.
 
-## Try it locally
-
-Requires Node 22.13+ (Node SQLite tests; developed on Node 25.3) and npm. From this directory:
+The system remains **paused REVIEW**, unconnected to Meta and not publicly operational. Cloudflare CLI is logged out in this session; remote free-plan/CPU acceptance and deployment are not claimed. [Setup](docs/SETUP.md) gives the supported login/deploy path. No R2, payment method, paid domain or paid monitoring is required; six reviewed images ship with Worker static assets.
 
 ```sh
 npm ci
@@ -12,29 +10,16 @@ node scripts/local-setup.mjs
 npm run migrate:local
 npm run seed --silent > seed.local.sql
 npx wrangler d1 execute growth --local --file seed.local.sql
+npm run check
 npm run dev
 ```
 
-Open http://localhost:8787. Click **Connect workspace** and copy the local `ADMIN_TOKEN` from ignored `.dev.vars`. It stays in page memory. This loads the actual local D1 calendar, including authenticated visual previews; empty analytics mean no provider data. No Meta/AI account is needed for review. `npm run check` runs TypeScript and deterministic tests. `npm run deploy:review` compiles a local deployment artifact without deploying. Optional `node scripts/media.mjs` puts the six reviewed assets into local R2 for delivery tests.
+Connect the local dashboard with ADMIN_TOKEN from ignored `.dev.vars`. It stays in page memory. Eight screens retain the original overview/calendar/studio/analytics/replies/strategy/settings and add Exchange. Original58 tests remain, supplemented with content/account/cost regressions. Real local Worker state, scheduled callbacks and actual browser checks are distinguished from mocked external providers in the evidence.
 
-## What runs
+Default **3 posts/day**, explicit maximum5. The 98 existing drafts and six visual assets are retained; launch-date preview/rebase assigns unassigned drafts only after the actual Threads identity is reviewed and clears approvals. No seven-post automatic target or overdue burst. The account transition uses technology/photo-sharing topics gradually, maxone promotional link/day by default, no old football post deletion or profile change.
 
-- **Worker / cron:** one-minute durable D1 queue, atomic claims, retry timestamps, processing polls, stale-job handling, review approvals and independent live gates. UTC timestamps, Eastern wall-time planning using IANA DST. New schedules target 10 a.m.–9 p.m. ET with bounded jitter (7/day, configurable 1–10); the initial seed uses the same broad window with varied minutes. Missed slots over two hours old are marked missed instead of bursting after downtime. Published posts are at least 45 minutes apart; current Meta quota is checked.
-- **Studio:** generated alternatives, editing, exact-revision approval, cancellation, rescheduling, registered-media selection and previews. Another tab changing a draft causes a conflict; refresh and review again. Initial drafts remain unapproved. Changes to schedule, text, media or link invalidate approval.
-- **AI:** OpenAI Responses and Anthropic Messages adapters; explicit deployment model and verified price tuple, three candidates per slot, duplicate/similarity/opening/rule checks, bounded output and atomic spending reservations. Human review is the default; the optional separately owner-authorized deployment policy can approve eligible new drafts after a second budgeted critic pass; rule checks assist judgment and do not prove every factual claim. No provider keys are bundled. Automatic generation replenishes tomorrow's calendar when enabled; rejected candidates leave visible gaps for review. An unattended service does not depend on Codex.
-- **Visual engine:** reproducible SVG→PNG educational cards, real approved Club Run app artwork with provenance, registered SHA-256 asset versions and alt text. Images are selected in Studio and verified again for publishing. No fabricated UI or customer photos. All six examples are in `public/media`; templates/builders and source provenance are in `content/`. New marketing media must be locally reviewed, registered, and uploaded; runtime LLM output cannot invent or upload app UI.
-- **Meta:** OAuth state/cookie, long-lived encrypted credentials, expected account identity, refresh/expiry checks, text/image/carousel containers and processing status, publishing quota, replies and insights. Ambiguous irreversible requests are blocked for reconciliation, never blindly retried.
-- **Learning:** individual 24h/72h snapshots, separate acquisition evidence, 72h category scoring with a 500-impression prior, minimum 8 observations/category and 40 overall, capped outlier influence, weekly bounded allocation and retained rationale. Reports show winners/losers, dimensional breakdowns and proposed experiments. Observational correlations are not causal proof. Low sample sizes keep the starting mix.
-- **Replies:** own-post monitoring, six classes and editable suggestions; approval means ready for **manual response**. This version has no automatic reply publishing or unsolicited outreach.
+Imports have strict version/provenance/feature/media/schema checks, digest-based idempotency, account-generation fencing and an audit trail. They cannot carry approval/publication authority. Exports contain real aggregate measurements and disclose unavailable metrics/sample weakness. Dot recommendations remain advisory. Exact-revision/account approval, encrypted OAuth, ambiguity protection, safe retries, bounded carousel processing, 24/72h measurements, smoothing and emergency pause are retained.
 
-## Read and review
+Read [ADR-002](docs/ADR-002-DOT-HYBRID.md), [Dot instructions](docs/DOT-INSTRUCTIONS.md), [Dot operations](docs/DOT-OPERATIONS.md), [integration contract](docs/DOT-INTEGRATION.md), [free operations/benchmarks](docs/FREE-OPERATIONS.md), [Meta setup/first post](docs/META-CONNECTION.md), [security/QA](docs/SECURITY-QA.md), [runbook](docs/RUNBOOK.md), and [initial calendar](content/calendar.md). The static initial calendar is editorial source material; the reviewed launch plan supplies actual publication dates. No customer photos, app tracking or production customer data are involved.
 
-- [14-day calendar](content/calendar.md): December 2–15, 2026; 98 drafts, category counts 29/25/20/10/14, 28 actual App Store links. Seed prose was authored in this Codex session and refined editorially; it is not presented as output from a connected paid runtime model. This is a fixed initial review calendar; reschedule elapsed dates before approval.
-- [Media provenance](content/media-provenance.json) and [visual review](content/evidence/media-review.png).
-- [Architecture decision](docs/ADR-001.md), [setup and deployment](docs/SETUP.md), [operations](docs/RUNBOOK.md), [costs and credentials](docs/COSTS.md), [API reference](docs/API.md), [security and QA](docs/SECURITY-QA.md), [official source contracts](docs/SOURCES.md).
-
-## Activation boundary and limits
-
-Cloud accounts, billing, production credentials, publicly retrievable media and live publishing require owner authorization. Review deployment is prepared, not activated. Live additionally requires `MODE=LIVE`, `LIVE_PUBLISHING=true`, a nonempty `OWNER_LIVE_APPROVAL` reference, an expected Threads account ID, HTTPS origin, connected unexpired credentials, unpaused settings and an approval for each exact draft. The UI and AI cannot change those deployment gates. An approved queue runs with the laptop off. By default generated drafts wait for human review; optional deployment-only autonomous approval requires separate owner consent, strict eligibility, a second critic pass and atomic daily capacity. It has not been enabled or verified with real providers.
-
-Actual OAuth, permissions, Meta media ingestion/publishing and Apple attribution remain real-connection acceptance steps. Apple campaign reporting may be delayed or privacy-suppressed; no installs are inferred from clicks or engagement. Dashboard acquisition imports are owner-supplied App Store Connect evidence, not an automatic App Store Connect connector. No changes were made to native app analytics, production customer data or existing CI/release workflows. This marketing PR does not grant merge or release approval.
+Owner authorization already covers free REVIEW provisioning/deployment and merge after protected checks. Remaining unavoidable actions are account authentication/permissions, reviewing the actual Threads identity, and approving public activation/first post. Actual remote CPU, account plan, Meta scopes/media ingestion/publication and Dot tasks must be verified before reporting them connected or operational. The old paid-critic autonomous policy stays disabled; any future zero-cost automatic approval policy needs separate bounded owner consent. No native iOS, subscription, signing or CI/release workflow changes are included.

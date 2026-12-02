@@ -22,13 +22,19 @@ export function database() {
         return r ? { ...r } : null;
       },
       async all() {
+        const before = (db.prepare("SELECT total_changes() n").get() as any).n;
+        const results = db
+          .prepare(sql)
+          .all(...args)
+          .map((r) => ({ ...r }));
         return {
-          results: db
-            .prepare(sql)
-            .all(...args)
-            .map((r) => ({ ...r })),
+          results,
           success: true,
-          meta: {},
+          meta: {
+            changes: Number(
+              (db.prepare("SELECT total_changes() n").get() as any).n - before,
+            ),
+          },
         };
       },
       async run() {
@@ -43,7 +49,7 @@ export function database() {
       db.exec("BEGIN");
       try {
         const results = [];
-        for (const s of stmts) results.push(await s.run());
+        for (const s of stmts) results.push(await s.all());
         db.exec("COMMIT");
         return results;
       } catch (e) {
@@ -56,8 +62,13 @@ export function database() {
 }
 export function environment() {
   const { db, binding } = database();
+  // Retain original v1 paid-adapter regression fixtures; production migrations default to $0.
+  db.exec(
+    "UPDATE settings SET value=json_set(value,'$.monthlyBudgetMicros',10000000,'$.dailyVolume',7,'$.linkTarget',2)",
+  );
   const env: Env = {
     DB: binding,
+    ZERO_COST: "false",
     MEDIA: {} as R2Bucket,
     ASSETS: { fetch: async () => new Response("asset") } as unknown as Fetcher,
     ADMIN_TOKEN: "test-only-admin-credential-32-characters",

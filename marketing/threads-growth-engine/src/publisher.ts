@@ -1,3 +1,5 @@
+import { activeAccount, assertPostAccount, zeroCost } from "./accounts";
+import { tickCount } from "./free-tier";
 import { checkPolicyApproval, reservePolicyCapacity } from "./policy";
 import {
   Env,
@@ -28,11 +30,12 @@ export function liveConfigured(env: Env) {
     env.MODE === "LIVE" &&
     env.LIVE_PUBLISHING === "true" &&
     !!env.OWNER_LIVE_APPROVAL &&
-    !!env.EXPECTED_THREADS_USER_ID &&
+    (zeroCost(env) || !!env.EXPECTED_THREADS_USER_ID) &&
     !!env.PUBLIC_ORIGIN?.startsWith("https://")
   );
 }
 async function allowed(env: Env, p: Post) {
+  await assertPostAccount(env, p);
   await checkPolicyApproval(env, p);
   const s = await settings(env);
   if (s.pause || !liveConfigured(env))
@@ -41,8 +44,9 @@ async function allowed(env: Env, p: Post) {
     throw new Fault("stale_approval", 409);
   const history = await rows<{ text: string }>(
     env,
-    "SELECT text FROM posts WHERE id!=? AND status NOT IN ('cancelled','failed')",
+    "SELECT text FROM posts WHERE id!=? AND status NOT IN ('cancelled','failed') AND account_id IS ? ORDER BY scheduled_at DESC LIMIT 100",
     p.id,
+    p.account_id ?? null,
   );
   if (
     !quality(
@@ -53,7 +57,7 @@ async function allowed(env: Env, p: Post) {
   )
     throw new Fault("quality_failed", 409);
   const media: Media[] = JSON.parse(p.media_json);
-  if (media.length > 20) throw new Fault("media_count");
+  if (media.length > (zeroCost(env) ? 4 : 20)) throw new Fault("media_count");
   for (const m of media) {
     if (!validateMedia(m)) throw new Fault("invalid_media");
     const registered = await one<Media>(
@@ -67,8 +71,9 @@ async function allowed(env: Env, p: Post) {
   const day = localDay(new Date(p.scheduled_at));
   const published = await rows<Post>(
     env,
-    "SELECT * FROM posts WHERE status IN ('published','publishing','ambiguous') AND id!=?",
+    "SELECT * FROM posts WHERE status IN ('published','publishing','ambiguous') AND id!=? AND account_id IS ? ORDER BY scheduled_at DESC LIMIT 10",
     p.id,
+    p.account_id ?? null,
   );
   const same = published.filter(
     (x) => localDay(new Date(x.scheduled_at)) === day,
@@ -101,6 +106,7 @@ export async function claim(env: Env, id: string) {
 export async function processPost(env: Env, p: Post, api: Meta) {
   let irreversible = false;
   try {
+    await assertPostAccount(env, p, api.userId);
     await allowed(env, p);
     if (Date.parse(p.scheduled_at) > Date.now()) return;
     if (!p.container_id) {
@@ -207,13 +213,17 @@ export async function processPost(env: Env, p: Post, api: Meta) {
       throw new Fault("lease_lost");
     await allowed(env, latest);
     await reservePolicyCapacity(env, latest);
+    const account = await activeAccount(env);
+    await assertPostAccount(env, latest, api.userId);
     const transition = await run(
       env,
-      "UPDATE posts SET status='publishing' WHERE id=? AND lease_owner=? AND status='processing' AND approved_hash=? AND lease_until>? AND json_extract((SELECT value FROM settings WHERE id=1),'$.pause')=0",
+      "UPDATE posts SET status='publishing' WHERE id=? AND lease_owner=? AND status='processing' AND approved_hash=? AND lease_until>? AND json_extract((SELECT value FROM settings WHERE id=1),'$.pause')=0 AND (SELECT generation FROM account_context WHERE id=1)=? AND account_id IS ?",
       p.id,
       p.lease_owner,
       await revisionHash(latest),
       nowISO(),
+      account.generation,
+      p.account_id ?? null,
     );
     if (transition.meta.changes !== 1)
       throw new Fault("publish_transition_conflict");
@@ -257,7 +267,7 @@ export async function processPost(env: Env, p: Post, api: Meta) {
       if (code === "spacing_limit") {
         const last = await one<{ published_at: string }>(
           env,
-          "SELECT MAX(published_at) published_at FROM posts WHERE status='published'",
+          "SELECT MAX(published_at) published_at FROM posts WHERE status='published' AND account_id IS ?",
         );
         await run(
           env,
@@ -318,6 +328,7 @@ export async function reconcile(env: Env, id: string, api: Meta) {
     id,
   );
   if (!p?.container_id) throw new Fault("not_reconcilable");
+  await assertPostAccount(env, p, api.userId);
   const status = await api.status(p.container_id);
   if (status.status !== "PUBLISHED")
     return { resolved: false, status: status.status };
@@ -340,6 +351,15 @@ export async function reconcile(env: Env, id: string, api: Meta) {
   return { resolved: true };
 }
 export async function tick(env: Env) {
+  if (zeroCost(env) && (await settings(env)).pause) {
+    await run(
+      env,
+      "UPDATE posts SET status='ambiguous',last_error='interrupted_publish' WHERE status='publishing' AND (lease_until IS NULL OR lease_until<?)",
+      nowISO(),
+    );
+    if (new Date().getUTCMinutes() === 0) await retention(env);
+    return { paused: true };
+  }
   const lock = await acquire(env, "tick", 55);
   if (!lock) return { busy: true };
   try {
@@ -348,36 +368,45 @@ export async function tick(env: Env) {
       "UPDATE posts SET status='ambiguous',last_error='interrupted_publish' WHERE status='publishing' AND (lease_until IS NULL OR lease_until<?)",
       nowISO(),
     );
+
     await retention(env);
     const s = await settings(env);
     await run(
       env,
-      "UPDATE posts SET status='missed',last_error='schedule_expired' WHERE status IN ('draft','approved','processing') AND scheduled_at<? AND (lease_until IS NULL OR lease_until<?)",
+      "UPDATE posts SET status='missed',last_error='schedule_expired' WHERE status IN ('approved','processing') AND scheduled_at<? AND (lease_until IS NULL OR lease_until<?)",
       new Date(Date.now() - 2 * 3600000).toISOString(),
       nowISO(),
     );
     if (s.pause) return { paused: true };
+    const context = await activeAccount(env);
     if (liveConfigured(env)) {
       await refresh(env);
       const api = await meta(env);
       const due = await one<Post>(
         env,
-        "SELECT * FROM posts WHERE status IN ('approved','processing') AND scheduled_at<=? AND next_attempt_at<=? ORDER BY scheduled_at LIMIT 1",
+        "SELECT * FROM posts WHERE status IN ('approved','processing') AND scheduled_at<=? AND next_attempt_at<=? AND account_id IS ? ORDER BY scheduled_at LIMIT 1",
         nowISO(),
         nowISO(),
+        zeroCost(env) ? context.account_id : null,
       );
       if (due) {
         const p = await claim(env, due.id);
         if (p) await processPost(env, p, api);
+        if (zeroCost(env)) return { processed: due.id };
       }
       if (new Date().getUTCMinutes() % 15 === 0) {
         await collectOne(env, api);
-        await collectAccount(env, api);
+        if (!zeroCost(env)) await collectAccount(env, api);
       }
-      if (new Date().getUTCMinutes() % 10 === 0) await collectReplies(env, api);
+      if (new Date().getUTCMinutes() % 15 === 5) await collectReplies(env, api);
+      if (new Date().getUTCMinutes() === 10) await collectAccount(env, api);
     }
-    await weekly(env);
-    if (s.autoGenerate && new Date().getUTCMinutes() === 7)
+    if (
+      !zeroCost(env) ||
+      (new Date().getUTCHours() === 13 && new Date().getUTCMinutes() === 25)
+    )
+      await weekly(env);
+    if (!zeroCost(env) && s.autoGenerate && new Date().getUTCMinutes() === 7)
       await generate(env, 1);
     return { mode: env.MODE || "REVIEW" };
   } catch (e) {
@@ -390,15 +419,15 @@ export async function tick(env: Env) {
 }
 
 export async function retention(env: Env) {
-  await run(env, "DELETE FROM oauth_states WHERE expires_at<?", nowISO());
-  await run(
-    env,
-    "DELETE FROM events WHERE at<?",
-    new Date(Date.now() - 30 * 86400000).toISOString(),
-  );
-  await run(
-    env,
-    "DELETE FROM replies WHERE observed_at<?",
-    new Date(Date.now() - 90 * 86400000).toISOString(),
-  );
+  await env.DB.batch([
+    env.DB.prepare(
+      "DELETE FROM oauth_states WHERE hash IN (SELECT hash FROM oauth_states WHERE expires_at<? LIMIT 100)",
+    ).bind(nowISO()),
+    env.DB.prepare(
+      "DELETE FROM events WHERE id IN (SELECT id FROM events WHERE at<? LIMIT 100)",
+    ).bind(new Date(Date.now() - 30 * 86400000).toISOString()),
+    env.DB.prepare(
+      "DELETE FROM replies WHERE id IN (SELECT id FROM replies WHERE observed_at<? LIMIT 100)",
+    ).bind(new Date(Date.now() - 90 * 86400000).toISOString()),
+  ]);
 }

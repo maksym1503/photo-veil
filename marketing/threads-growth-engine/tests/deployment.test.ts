@@ -1,0 +1,74 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import {
+  certifyFreeSubscriptions,
+  parseWranglerConfig,
+  assertDedicatedConfig,
+  assertExistingReview,
+} from "../scripts/deployment-guards.mjs";
+test("deployment rejects absent, unknown, paginated and paid plan evidence", () => {
+  for (const r of [
+    { success: true, result: [] },
+    { success: true, result: [{ price: 0, rate_plan: { id: "new-unknown" } }] },
+    {
+      success: true,
+      result: [
+        { price: 5, rate_plan: { id: "paid", public_name: "Workers Paid" } },
+      ],
+    },
+  ])
+    assert.throws(() => certifyFreeSubscriptions(r));
+  const free = {
+    id: "proof",
+    price: 0,
+    state: "Provisioned",
+    rate_plan: { id: "free", public_name: "Workers Free", is_contract: false },
+  };
+  assert.equal(
+    certifyFreeSubscriptions({ success: true, result: [free] }).price,
+    0,
+  );
+  assert.throws(() =>
+    certifyFreeSubscriptions({
+      success: true,
+      result: [free],
+      result_info: { total_pages: 2, total_count: 2 },
+    }),
+  );
+});
+test("deployment refuses resource identities and existing live services", () => {
+  const c = parseWranglerConfig(
+    readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8"),
+  );
+  assert.doesNotThrow(() => assertDedicatedConfig(c, "account"));
+  assert.throws(() =>
+    assertDedicatedConfig({ ...c, name: "native-app" }, "account"),
+  );
+  assert.throws(() =>
+    assertExistingReview({ bindings: [] }, null, "account", "database"),
+  );
+  const record = {
+    accountId: "account",
+    databaseId: "database",
+    worker: "vail-threads-growth-review",
+  };
+  assert.throws(() =>
+    assertExistingReview(
+      { bindings: [{ type: "plain_text", name: "MODE", text: "LIVE" }] },
+      record,
+      "account",
+      "database",
+    ),
+  );
+});
+test("production free config has no billing services, five-minute cron and disabled paid AI", () => {
+  const c = parseWranglerConfig(
+    readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8"),
+  );
+  assert.equal(c.vars.ZERO_COST, "true");
+  assert.equal(c.vars.AI_ENABLED, "false");
+  assert.equal(c.vars.LIVE_PUBLISHING, "false");
+  assert.equal(c.r2_buckets, undefined);
+  assert.deepEqual(c.triggers.crons, ["*/5 * * * *"]);
+});

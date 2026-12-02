@@ -13,16 +13,34 @@ export const normalize = (s: string) =>
   s.toLowerCase().replace(/\s+/g, " ").trim();
 export const contentHash = (s: string) => hash(normalize(s));
 export const revisionHash = (
-  p: Pick<Post, "text" | "media_json" | "scheduled_at" | "campaign_link">,
+  p: Pick<
+    Post,
+    "text" | "media_json" | "scheduled_at" | "campaign_link" | "account_id"
+  >,
 ) =>
-  hash(JSON.stringify([p.text, p.media_json, p.scheduled_at, p.campaign_link]));
+  hash(
+    JSON.stringify([
+      p.text,
+      p.media_json,
+      p.scheduled_at,
+      p.campaign_link,
+      p.account_id ?? null,
+    ]),
+  );
 export async function equalSecret(a: string, b: string) {
   return (await hash(a)) === (await hash(b));
 }
+let lastAdminSecret: string | undefined;
+let adminDigest: Promise<string> | undefined;
 export async function authorized(req: Request, env: Env) {
   if (!env.ADMIN_TOKEN || env.ADMIN_TOKEN.length < 32) return false;
   const v = req.headers.get("authorization") || "";
-  return v.startsWith("Bearer ") && equalSecret(v.slice(7), env.ADMIN_TOKEN);
+  if (!v.startsWith("Bearer ")) return false;
+  if (lastAdminSecret !== env.ADMIN_TOKEN) {
+    lastAdminSecret = env.ADMIN_TOKEN;
+    adminDigest = hash(env.ADMIN_TOKEN);
+  }
+  return (await hash(v.slice(7))) === (await adminDigest);
 }
 async function key(env: Env) {
   try {
@@ -70,20 +88,27 @@ export async function makeState(env: Env) {
     session = crypto.randomUUID();
   await run(
     env,
-    "INSERT INTO oauth_states VALUES(?,?)",
+    "INSERT INTO oauth_states(hash,expires_at,generation) VALUES(?,?,(SELECT generation FROM account_context WHERE id=1))",
     await hash(state + session),
     new Date(Date.now() + 600000).toISOString(),
   );
   return { state, session };
 }
-export async function consumeState(env: Env, state: string, session: string) {
-  if (!state || !session) return false;
+export async function consumeOAuthState(
+  env: Env,
+  state: string,
+  session: string,
+): Promise<number | null> {
+  if (!state || !session) return null;
   const r = await env.DB.prepare(
-    "DELETE FROM oauth_states WHERE hash=? AND expires_at>? RETURNING hash",
+    "DELETE FROM oauth_states WHERE hash=? AND expires_at>? AND generation=(SELECT generation FROM account_context WHERE id=1) RETURNING generation",
   )
     .bind(await hash(state + session), nowISO())
-    .first();
-  return !!r;
+    .first<{ generation: number }>();
+  return r?.generation ?? null;
+}
+export async function consumeState(env: Env, state: string, session: string) {
+  return (await consumeOAuthState(env, state, session)) !== null;
 }
 export async function mediaSignature(
   env: Env,

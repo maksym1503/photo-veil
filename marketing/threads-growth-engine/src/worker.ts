@@ -1,3 +1,15 @@
+import { metered } from "./meter";
+import {
+  activeAccount,
+  disconnectAccount,
+  switchAccount,
+  confirmAccount,
+  launchPlan,
+  zeroCost,
+  assertPostAccount,
+} from "./accounts";
+import { freeTierState } from "./free-tier";
+import { importPackage, exportPerformance } from "./exchange";
 import { activePolicy } from "./policy";
 import {
   Env,
@@ -18,6 +30,7 @@ import {
   authorized,
   makeState,
   consumeState,
+  consumeOAuthState,
   contentHash,
   revisionHash,
   hash,
@@ -41,7 +54,8 @@ async function body(req: Request) {
   if (!req.headers.get("content-type")?.includes("application/json"))
     throw new Fault("json_required", 415);
   const text = await req.text();
-  if (text.length > 20000) throw new Fault("body_too_large", 413);
+  if (new TextEncoder().encode(text).length > 65536)
+    throw new Fault("body_too_large", 413);
   try {
     const parsed = JSON.parse(text);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
@@ -52,51 +66,97 @@ async function body(req: Request) {
   }
 }
 async function state(env: Env) {
+  const context = await activeAccount(env);
+  const defs: [string, unknown[]][] = [
+    [
+      "SELECT * FROM posts WHERE account_id IS ? OR account_id IS NULL ORDER BY scheduled_at DESC LIMIT 30",
+      [context.account_id],
+    ],
+    [
+      "SELECT r.* FROM replies r JOIN posts p ON p.id=r.post_id WHERE p.account_id IS ? ORDER BY observed_at DESC LIMIT 100",
+      [context.account_id],
+    ],
+    [
+      "SELECT s.* FROM snapshots s JOIN posts p ON p.id=s.post_id WHERE p.account_id IS ? ORDER BY observed_at DESC LIMIT 200",
+      [context.account_id],
+    ],
+    ["SELECT value FROM settings WHERE id=1", []],
+    [
+      "SELECT * FROM strategy_history WHERE account_id IS ? ORDER BY at DESC LIMIT 30",
+      [context.account_id],
+    ],
+    [
+      "SELECT * FROM reports WHERE account_id IS ? ORDER BY created_at DESC LIMIT 12",
+      [context.account_id],
+    ],
+    ["SELECT * FROM events ORDER BY at DESC LIMIT 30", []],
+    [
+      "SELECT * FROM acquisition WHERE account_id IS ? ORDER BY reported_at DESC LIMIT 100",
+      [context.account_id],
+    ],
+    ["SELECT * FROM ai_usage ORDER BY created_at DESC LIMIT 100", []],
+    [
+      "SELECT * FROM account_snapshots WHERE account_id IS ? ORDER BY observed_at DESC LIMIT 90",
+      [context.account_id],
+    ],
+    [
+      "SELECT user_id,username,issued_at,expires_at FROM credentials WHERE id=1",
+      [],
+    ],
+    ["SELECT * FROM media WHERE approved=1", []],
+    [
+      "SELECT account_id,username,scopes,expires_at,generation FROM pending_connections WHERE id=1",
+      [],
+    ],
+    [
+      "SELECT * FROM exchange_imports WHERE account_id IS ? OR account_id IS NULL ORDER BY imported_at DESC LIMIT 20",
+      [context.account_id],
+    ],
+    ["SELECT * FROM usage_daily ORDER BY day DESC LIMIT 7", []],
+  ];
+  const result = await env.DB.batch(
+    defs.map(([sql, args]) => env.DB.prepare(sql).bind(...args)),
+  );
+  const values = result.map((r) => r.results) as any[][];
   const [
     posts,
     replies,
     snapshots,
-    s,
-    history,
+    settingRows,
+    strategy,
     reports,
     events,
     acquisition,
     usage,
     account,
-    credential,
-  ] = await Promise.all([
-    rows<Post>(
-      env,
-      "SELECT * FROM posts ORDER BY scheduled_at DESC LIMIT 1000",
-    ),
-    rows(env, "SELECT * FROM replies ORDER BY observed_at DESC LIMIT 500"),
-    rows(env, "SELECT * FROM snapshots ORDER BY observed_at DESC LIMIT 2000"),
-    settings(env),
-    rows(env, "SELECT * FROM strategy_history ORDER BY at DESC LIMIT 30"),
-    rows(env, "SELECT * FROM reports ORDER BY created_at DESC LIMIT 12"),
-    rows(env, "SELECT * FROM events ORDER BY at DESC LIMIT 30"),
-    rows(env, "SELECT * FROM acquisition ORDER BY reported_at DESC LIMIT 1000"),
-    rows(env, "SELECT * FROM ai_usage ORDER BY created_at DESC LIMIT 1000"),
-    rows(
-      env,
-      "SELECT * FROM account_snapshots ORDER BY observed_at DESC LIMIT 90",
-    ),
-    one<Omit<Credential, "token_cipher">>(
-      env,
-      "SELECT user_id,username,issued_at,expires_at FROM credentials WHERE id=1",
-    ),
-  ]);
-  const media = await rows(env, "SELECT * FROM media WHERE approved=1");
+    credentials,
+    media,
+    pending,
+    exchange,
+    counters,
+  ] = values;
+  const s = JSON.parse(settingRows[0].value);
+  const credential = credentials[0] || null;
   return {
-    posts: await Promise.all(
-      posts.map(async (p) => ({ ...p, revision: await revisionHash(p) })),
-    ),
+    postPagination: {
+      nextOffset: posts.length === 30 ? 30 : null,
+      generation: context.generation,
+    },
+    accountContext: context,
+    pendingConnection: pending[0] || null,
+    exchange,
+    freeTier: await freeTierState(env, counters),
+    posts,
     replies,
     snapshots,
     media,
     settings: s,
-    strategy: history,
+    strategy,
     reports,
+    acquisition,
+    usage,
+    account,
+    connection: credential,
     health: {
       mode: env.MODE || "REVIEW",
       liveConfigured: liveConfigured(env),
@@ -104,15 +164,9 @@ async function state(env: Env) {
       connected: !!credential,
       tokenExpiresAt: credential?.expires_at || null,
       autonomousPolicy: (await activePolicy(env))?.policy || null,
-      aiConfigured:
-        env.AI_ENABLED === "true" &&
-        !!(env.OPENAI_API_KEY || env.ANTHROPIC_API_KEY),
+      aiConfigured: false,
       events,
     },
-    acquisition,
-    usage,
-    account,
-    connection: credential,
   };
 }
 export async function postAction(env: Env, id: string, b: any) {
@@ -120,6 +174,9 @@ export async function postAction(env: Env, id: string, b: any) {
   if (!p) throw new Fault("post_not_found", 404);
   if (b.expected_revision !== (await revisionHash(p)))
     throw new Fault("revision_conflict_refresh_required", 409);
+  const context = await activeAccount(env);
+  if (zeroCost(env) && p.account_id && p.account_id !== context.account_id)
+    throw new Fault("post_account_mismatch", 409);
   let changed;
   const fence = [
     id,
@@ -128,6 +185,8 @@ export async function postAction(env: Env, id: string, b: any) {
     p.media_json,
     p.scheduled_at,
     p.campaign_link,
+    p.account_id ?? null,
+    context.generation,
     nowISO(),
   ];
   if (
@@ -141,8 +200,9 @@ export async function postAction(env: Env, id: string, b: any) {
       throw new Fault("reschedule_required");
     const all = await rows<{ text: string }>(
       env,
-      "SELECT text FROM posts WHERE id!=? AND status NOT IN ('cancelled','failed')",
+      "SELECT text FROM posts WHERE id!=? AND status NOT IN ('cancelled','failed') AND account_id IS ? ORDER BY scheduled_at DESC LIMIT 100",
       id,
+      p.account_id ?? null,
     );
     const q = quality(
       p.text,
@@ -150,11 +210,12 @@ export async function postAction(env: Env, id: string, b: any) {
       p.category,
     );
     if (!q.pass) throw new Fault("quality_failed:" + q.issues.join(","), 409);
+    if (zeroCost(env)) await assertPostAccount(env, p);
     const media: Media[] = JSON.parse(p.media_json);
     if (media.some((m) => !validateMedia(m))) throw new Fault("invalid_media");
     changed = await run(
       env,
-      "UPDATE posts SET status='approved',approved_hash=?,quality_json=?,last_error=NULL WHERE id=? AND status=? AND text=? AND media_json=? AND scheduled_at=? AND campaign_link IS ? AND (lease_until IS NULL OR lease_until<?)",
+      "UPDATE posts SET status='approved',approved_hash=?,quality_json=?,last_error=NULL WHERE id=? AND status=? AND text=? AND media_json=? AND scheduled_at=? AND campaign_link IS ? AND account_id IS ? AND (SELECT generation FROM account_context WHERE id=1)=? AND (lease_until IS NULL OR lease_until<?)",
       await revisionHash(p),
       JSON.stringify({
         ...JSON.parse(p.quality_json),
@@ -166,7 +227,7 @@ export async function postAction(env: Env, id: string, b: any) {
   } else if (b.action === "cancel")
     changed = await run(
       env,
-      "UPDATE posts SET status='cancelled',approved_hash=NULL WHERE id=? AND status=? AND text=? AND media_json=? AND scheduled_at=? AND campaign_link IS ? AND (lease_until IS NULL OR lease_until<?)",
+      "UPDATE posts SET status='cancelled',approved_hash=NULL WHERE id=? AND status=? AND text=? AND media_json=? AND scheduled_at=? AND campaign_link IS ? AND account_id IS ? AND (SELECT generation FROM account_context WHERE id=1)=? AND (lease_until IS NULL OR lease_until<?)",
       ...fence,
     );
   else if (b.action === "edit" || b.action === "postpone") {
@@ -202,7 +263,7 @@ export async function postAction(env: Env, id: string, b: any) {
       throw new Fault("invalid_text");
     changed = await run(
       env,
-      "UPDATE posts SET text=?,scheduled_at=?,media_json=?,campaign_link=?,content_hash=?,lease_owner=NULL,lease_until=NULL,status='draft',approved_hash=NULL,container_id=NULL,children_json='[]',attempts=0,polls=0,next_attempt_at='',quality_json=?,last_error=NULL WHERE id=? AND status=? AND text=? AND media_json=? AND scheduled_at=? AND campaign_link IS ? AND (lease_until IS NULL OR lease_until<?)",
+      "UPDATE posts SET text=?,scheduled_at=?,media_json=?,campaign_link=?,content_hash=?,lease_owner=NULL,lease_until=NULL,status='draft',approved_hash=NULL,container_id=NULL,children_json='[]',attempts=0,polls=0,next_attempt_at='',quality_json=?,last_error=NULL WHERE id=? AND status=? AND text=? AND media_json=? AND scheduled_at=? AND campaign_link IS ? AND account_id IS ? AND (SELECT generation FROM account_context WHERE id=1)=? AND (lease_until IS NULL OR lease_until<?)",
       text,
       at.toISOString(),
       JSON.stringify(media),
@@ -218,13 +279,18 @@ export async function postAction(env: Env, id: string, b: any) {
 }
 async function settingsAction(env: Env, b: any) {
   const s = await settings(env);
+  if (
+    zeroCost(env) &&
+    (b.autoGenerate === true || b.monthlyBudgetMicros > 0 || b.model)
+  )
+    throw new Fault("paid_ai_forbidden_zero_cost", 403);
   if ("dailyVolume" in b) {
     if (
       !Number.isInteger(b.dailyVolume) ||
       b.dailyVolume < 1 ||
-      b.dailyVolume > 10
+      b.dailyVolume > (zeroCost(env) ? 5 : 10)
     )
-      throw new Fault("daily_volume_1_to_10");
+      throw new Fault("daily_volume_range");
     s.dailyVolume = b.dailyVolume;
   }
   if ("pause" in b) {
@@ -285,6 +351,8 @@ async function settingsAction(env: Env, b: any) {
 export async function handle(req: Request, env: Env): Promise<Response> {
   const u = new URL(req.url),
     path = u.pathname;
+  if (path === "/privacy" || path === "/data-deletion")
+    return env.ASSETS.fetch(new Request(new URL(path + ".html", req.url), req));
   if (path === "/health")
     return json({ service: "vail-growth", mode: env.MODE || "REVIEW" });
   if (path === "/oauth/callback") {
@@ -294,12 +362,17 @@ export async function handle(req: Request, env: Env): Promise<Response> {
         .map((x) => x.trim())
         .find((x) => x.startsWith("growth_oauth="))
         ?.slice(13) || "";
-    if (!(await consumeState(env, u.searchParams.get("state") || "", session)))
+    const consumedGeneration = await consumeOAuthState(
+      env,
+      u.searchParams.get("state") || "",
+      session,
+    );
+    if (consumedGeneration === null)
       throw new Fault("invalid_oauth_state", 403);
     if (u.searchParams.get("error")) throw new Fault("oauth_denied");
     const code = u.searchParams.get("code");
     if (!code) throw new Fault("oauth_code_missing");
-    await connect(env, code);
+    await connect(env, code, consumedGeneration);
     return new Response(null, {
       status: 303,
       headers: {
@@ -331,8 +404,12 @@ export async function handle(req: Request, env: Env): Promise<Response> {
       sha,
     );
     if (!media) throw new Fault("media_not_found", 404);
-    const object = await env.MEDIA.get(key);
-    if (!object) throw new Fault("media_object_missing", 404);
+    const object =
+      env.MEDIA_BACKEND === "assets" || !env.MEDIA
+        ? await env.ASSETS.fetch(new Request(new URL("/media/" + key, req.url)))
+        : await env.MEDIA.get(key);
+    if (!object || (object instanceof Response && !object.ok))
+      throw new Fault("media_object_missing", 404);
     const bytes = await object.arrayBuffer();
     if ((await digestBytes(bytes)) !== sha)
       throw new Fault("media_digest_mismatch", 409);
@@ -346,18 +423,74 @@ export async function handle(req: Request, env: Env): Promise<Response> {
   if (path.startsWith("/api/") || path.startsWith("/media/")) {
     if (!(await authorized(req, env))) throw new Fault("unauthorized", 401);
     if (path.startsWith("/media/")) return env.ASSETS.fetch(req);
+    if (path === "/api/accounts/switch" && req.method === "POST")
+      return json(await switchAccount(env, await body(req)));
+    if (path === "/api/accounts/confirm" && req.method === "POST")
+      return json(await confirmAccount(env, await body(req)));
+    if (path === "/api/launch" && req.method === "POST")
+      return json(await launchPlan(env, await body(req), true));
+    if (path === "/api/launch/preview" && req.method === "GET")
+      return json(
+        await launchPlan(env, {
+          launch_date: u.searchParams.get("launch_date"),
+          daily_volume: Number(u.searchParams.get("daily_volume") || 3),
+        }),
+      );
+    if (path === "/api/exchange/import" && req.method === "POST")
+      return json(await importPackage(env, await body(req)));
+    if (path === "/api/exchange/export" && req.method === "GET") {
+      const format = u.searchParams.get("format") === "md" ? "md" : "json";
+      const result = await exportPerformance(
+        env,
+        u.searchParams.get("account_id") ||
+          (await activeAccount(env)).account_id,
+        format,
+      );
+      return format === "md"
+        ? new Response(
+            typeof result === "string" ? result : JSON.stringify(result),
+            { headers: { "Content-Type": "text/markdown" } },
+          )
+        : json(result);
+    }
+    if (path === "/api/posts/page" && req.method === "GET") {
+      const c = await activeAccount(env);
+      const offset = Number(u.searchParams.get("offset"));
+      if (
+        !u.searchParams.has("generation") ||
+        !Number.isInteger(offset) ||
+        offset < 0 ||
+        offset > 10000 ||
+        Number(u.searchParams.get("generation")) !== c.generation
+      )
+        throw new Fault("pagination_context_conflict", 409);
+      const posts = await rows<Post>(
+        env,
+        "SELECT * FROM posts WHERE account_id IS ? OR account_id IS NULL ORDER BY scheduled_at DESC LIMIT 30 OFFSET ?",
+        c.account_id,
+        offset,
+      );
+      return json({
+        posts,
+        nextOffset: posts.length === 30 ? offset + 30 : null,
+        generation: c.generation,
+      });
+    }
     if (path === "/api/state" && req.method === "GET")
       return json(await state(env));
     if (path === "/api/settings" && req.method === "PUT")
       return json(await settingsAction(env, await body(req)));
-    if (path === "/api/generate" && req.method === "POST")
+    if (path === "/api/generate" && req.method === "POST") {
+      if (zeroCost(env)) throw new Fault("paid_ai_forbidden_zero_cost", 403);
       return json(await generate(env, (await body(req)).days ?? 1));
+    }
     if (path === "/api/tick" && req.method === "POST")
       return json(await tick(env));
     if (path === "/api/report" && req.method === "GET") {
       const r = await one<{ body_json: string }>(
         env,
-        "SELECT body_json FROM reports ORDER BY created_at DESC LIMIT 1",
+        "SELECT body_json FROM reports WHERE account_id IS ? ORDER BY created_at DESC LIMIT 1",
+        (await activeAccount(env)).account_id,
       );
       return json(r ? JSON.parse(r.body_json) : null);
     }
@@ -384,16 +517,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
       });
     }
     if (path === "/api/connection" && req.method === "DELETE") {
-      const s = await settings(env);
-      s.pause = true;
-      await env.DB.batch([
-        env.DB.prepare(
-          "UPDATE settings SET value=json_set(value,'$.pause',json('true')) WHERE id=1",
-        ),
-        env.DB.prepare("DELETE FROM credentials"),
-        env.DB.prepare("DELETE FROM oauth_states"),
-      ]);
-      return json({ disconnected: true, paused: true });
+      return json(await disconnectAccount(env));
     }
     const post = path.match(/^\/api\/posts\/([^/]+)$/);
     if (post && req.method === "POST")
@@ -403,34 +527,48 @@ export async function handle(req: Request, env: Env): Promise<Response> {
       return json(await reconcile(env, rec[1], await meta(env)));
     const reply = path.match(/^\/api\/replies\/([^/]+)$/);
     if (reply && req.method === "POST") {
+      const replyContext = await activeAccount(env);
       const r = await one<{
         id: string;
         text: string;
         classification: string;
         suggestion: string | null;
-      }>(env, "SELECT * FROM replies WHERE id=?", reply[1]);
+      }>(
+        env,
+        "SELECT r.* FROM replies r JOIN posts p ON p.id=r.post_id WHERE r.id=? AND p.account_id IS ?",
+        reply[1],
+        (await activeAccount(env)).account_id,
+      );
       if (!r) throw new Fault("reply_not_found", 404);
       const b = await body(req);
       if (b.action === "suggest") {
         const suggestion = await replySuggestion(env, r);
-        await run(
+        const changed = await run(
           env,
-          "UPDATE replies SET suggestion=?,status='review' WHERE id=?",
+          "UPDATE replies SET suggestion=?,status='review' WHERE id=? AND EXISTS(SELECT 1 FROM posts p WHERE p.id=replies.post_id AND p.account_id IS ?) AND (SELECT generation FROM account_context WHERE id=1)=?",
           suggestion,
           r.id,
+          replyContext.account_id,
+          replyContext.generation,
         );
+        if (changed.meta.changes !== 1)
+          throw new Fault("account_transition_conflict", 409);
         return json({ suggestion });
       }
       if (b.action === "approve") {
         const text = typeof b.text === "string" ? b.text : r.suggestion;
         if (!text || !quality(text).pass)
           throw new Fault("reply_quality_failed");
-        await run(
+        const changed = await run(
           env,
-          "UPDATE replies SET suggestion=?,status='approved_for_manual_response' WHERE id=?",
+          "UPDATE replies SET suggestion=?,status='approved_for_manual_response' WHERE id=? AND EXISTS(SELECT 1 FROM posts p WHERE p.id=replies.post_id AND p.account_id IS ?) AND (SELECT generation FROM account_context WHERE id=1)=?",
           text,
           r.id,
+          replyContext.account_id,
+          replyContext.generation,
         );
+        if (changed.meta.changes !== 1)
+          throw new Fault("account_transition_conflict", 409);
         return json({ approved: true, workflow: "manual_response" });
       }
       throw new Fault("invalid_action");
@@ -456,7 +594,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
         throw new Fault("invalid_verified_acquisition_row");
       await run(
         env,
-        "INSERT OR REPLACE INTO acquisition VALUES(?,?,?,?,?,?,?,?,?)",
+        "INSERT OR REPLACE INTO acquisition(id,start_date,end_date,campaign,metric,value,source,reported_at,suppressed,account_id) VALUES(?,?,?,?,?,?,?,?,?,?)",
         uuid(),
         b.start_date,
         b.end_date,
@@ -466,6 +604,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
         b.source,
         nowISO(),
         b.suppressed ? 1 : 0,
+        (await activeAccount(env)).account_id,
       );
       return json({ imported: true, source: b.source });
     }
@@ -485,7 +624,9 @@ async function digestBytes(bytes: ArrayBuffer) {
     .join("");
 }
 export default {
-  async fetch(req: Request, env: Env) {
+  async fetch(req: Request, original: Env) {
+    const measurement = metered(original);
+    const env = measurement.env;
     let response: Response;
     try {
       response = await handle(req, env);
@@ -493,6 +634,7 @@ export default {
       const error = e instanceof Fault ? e.code : "internal_error";
       response = json({ error }, e instanceof Fault ? e.status : 500);
     }
+    await measurement.flush().catch(() => {});
     const headers = new Headers(response.headers);
     headers.set("Cache-Control", "no-store");
     headers.set("X-Content-Type-Options", "nosniff");
@@ -504,6 +646,7 @@ export default {
     return new Response(response.body, { status: response.status, headers });
   },
   async scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext) {
-    ctx.waitUntil(tick(env));
+    const measurement = metered(env);
+    ctx.waitUntil(tick(measurement.env).finally(() => measurement.flush()));
   },
 };

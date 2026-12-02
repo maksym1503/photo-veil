@@ -1,21 +1,19 @@
-# Costs and credentials
+# Growth 2.0 budget: $0 additional recurring cost
 
-No paid services, credits, registrations or remote resources were activated. Account plans and model availability must be checked before activation; these are planning inputs, not an invoice or promise of a free service.
+The owner has authorized genuinely free dedicated REVIEW resources, not billing enrollment. The deployment defaults to ZERO_COST and blocks paid generation/providers/critic even when old configuration or credentials are populated. ChatGPT/Dot subscription eligibility and usage allowances apply separately; the Worker never reuses a ChatGPT session token and never invokes private endpoints.
 
-| Component | Need | Control |
+| Component | Selected path | Status |
 | --- | --- | --- |
-| Cloudflare Workers | Dedicated service; Free may suffice for small request/CPU load, Paid currently starts at $5/month | Provider budgets/alerts; deployment remains owner-gated |
-| D1 | Persistent queue and aggregate data | Included allowance then row/storage charges; inspect actual provider dashboard |
-| R2 Standard | Six approved images initially about 4 MB, private bucket | Storage/operations charges; no public bucket or uncontrolled uploads |
-| Meta | Owner's developer app and Threads account, approved tester/permissions | Official API publishing quota and app rate limits; no unofficial automation |
-| Runtime LLM | Owner-approved OpenAI or Anthropic account/key | Default disabled; configurable monthly max $0–$100, default $10; daily max 1/10 of monthly cap |
-| Apple | Existing App Store Connect access only if authorized | No new app SDK/account or customer-level data; aggregate exports |
-| Notifications | Optional existing approved HTTPS receiver | Empty by default; only identifiers/error codes sent |
+| Intelligence | Existing owner's Dot, supported GitHub plugin or JSON/Markdown files | Official capability documented; actual Dot permissions/tasks unverified |
+| Execution | Workers Free, five-minute cron, free workers.dev HTTPS | Prepared; CLI logged out, remote acceptance pending |
+| Database | Dedicated D1 Free | Local migration/seed tested; remote provisioning pending |
+| Media | Six reviewed Worker static assets with gated delivery | No R2 subscription or card needed |
+| AI APIs | Disabled, guarded server-side | No paid calls made; no API billing needed |
+| Monitoring | Application D1 counters/events and provider's free metrics | Local counters measured; remote CPU/account headroom pending |
+| Threads | Existing owner football account, official OAuth/API | Developer/login/permissions pending; no public posting |
 
-Provider evaluation: OpenAI Responses supports structured JSON, token usage and disabled response storage, making it the default code path for candidate generation. Anthropic Messages supports equivalent short generation and usage, so it is the second adapter; JSON is explicitly requested and parsed/validated. Neither is silently used or free through an interactive Codex subscription. Model availability/quality and current price must be validated in the owner's API account. A single priced deployment model is selectable in settings; arbitrary models cannot bypass the budget.
+See [free operations](FREE-OPERATIONS.md) for official limits and retained measurements. Five-minute cron is288/day; three posts/day initially, explicit maximumfive. Free limits may stop the system, and account-wide usage by other apps must be included. Nothing in this service automatically upgrades a plan or purchases capacity. No subscription creation/update, checkout, R2 provisioning or paid-provider endpoint is called by the zero-cost deployment path.
 
-Prices are in integer USD microdollars: $1 = 1,000,000 micros. For each million model tokens, set `AI_INPUT_MICROS_PER_MILLION` and `AI_OUTPUT_MICROS_PER_MILLION` from the exact selected model's current rates. Zero/unconfigured prices block calls. Cached tokens are conservatively charged at normal input price; no cache/tool/image generation charges are enabled. Requests cap output at 1,800 tokens; input bytes plus framing allowance conservatively bound input tokens. A reservation must cover that bound. The default 100,000-micro reservation is $0.10 and may require adjustment for a more expensive model or long history.
+`cloud-review.mjs` requires positive structured Workers Free subscription evidence and complete results. Unknown/empty evidence fails closed. It also checks dedicated resource identity and existing REVIEW state before any migration/secret replacement. The prepared guard may need adjustment to the actual documented account response after login; no unrecognized response is silently certified free. Existing resource ownership must be established through the local provisioning record. Remote verification is not claimed while access is absent.
 
-Each generated slot costs one request containing three candidates; 7/day means approximately 210 candidate requests/month, plus optional reply suggestions. Actual cost formula is `(input_tokens*input_rate + output_tokens*output_rate)/1,000,000` micros. A hypothetical 2,000-input/500-output request at $1/$5 per million costs $0.0045, or about $0.95 for 210 requests; **this example is not an asserted current model price**. Failed/unknown outcomes retain the full reservation. Atomic SQL enforces current pause, monthly budget and daily 10% cap before egress. Reported usage settles known calls. Unknown usage blocks spending conservatively; reconcile against provider billing before releasing reservations. Configured prices must remain accurate; provider billing/budgets are the final account-level backstop.
-
-Cloud costs are separate from AI reservations. External users can create invocation/storage costs even with publishing paused; configure Cloudflare's own limits. Current documentation consulted December 1, 2026: [Workers](https://developers.cloudflare.com/workers/platform/pricing/), [D1](https://developers.cloudflare.com/d1/platform/pricing/), [R2](https://developers.cloudflare.com/r2/pricing/), [OpenAI](https://developers.openai.com/api/docs/pricing), [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing). Recheck at activation.
+Historical v1 paid-adapter code and tests remain for regression coverage; original fixture tests explicitly opt into a nonproduction legacy profile. This is not authorization to enable that profile. Production `.env.example` contains no paid API credentials. Earlier ADR-001 paid pricing and R2 discussion is superseded by ADR-002 for this deployment.

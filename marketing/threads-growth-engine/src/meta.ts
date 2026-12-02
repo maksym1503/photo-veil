@@ -1,3 +1,4 @@
+import { activeAccount, zeroCost } from "./accounts";
 import { Env, Credential, Fault, one, run, nowISO, event } from "./types";
 import { seal, unseal } from "./security";
 export const GRAPH = "https://graph.threads.com";
@@ -97,7 +98,7 @@ export class Meta {
   replies(id: string, after?: string) {
     return this.request(id + "/replies", {
       fields: "id,text,username,timestamp",
-      limit: "100",
+      limit: "20",
       ...(after ? { after } : {}),
     });
   }
@@ -105,9 +106,15 @@ export class Meta {
 export async function meta(env: Env) {
   const c = await one<Credential>(env, "SELECT * FROM credentials WHERE id=1");
   if (!c) throw new Fault("threads_not_connected", 503);
+  const context = await activeAccount(env);
   if (
-    !env.EXPECTED_THREADS_USER_ID ||
-    c.user_id !== env.EXPECTED_THREADS_USER_ID
+    zeroCost(env)
+      ? !context.reviewed ||
+        context.account_id !== c.user_id ||
+        (!!env.EXPECTED_THREADS_USER_ID &&
+          c.user_id !== env.EXPECTED_THREADS_USER_ID)
+      : !env.EXPECTED_THREADS_USER_ID ||
+        c.user_id !== env.EXPECTED_THREADS_USER_ID
   )
     throw new Fault("account_mismatch", 503);
   if (Date.parse(c.expires_at) < Date.now() + 60000)
@@ -144,14 +151,24 @@ async function tokenRequest(
     throw new Fault("oauth_token_exchange_failed", 502);
   return d;
 }
-export async function connect(env: Env, code: string) {
+export async function connect(
+  env: Env,
+  code: string,
+  consumedGeneration?: number,
+) {
   if (
     !env.THREADS_APP_ID ||
     !env.THREADS_APP_SECRET ||
     !env.OAUTH_REDIRECT_URI ||
-    !env.EXPECTED_THREADS_USER_ID
+    (!zeroCost(env) && !env.EXPECTED_THREADS_USER_ID)
   )
     throw new Fault("oauth_configuration_missing", 503);
+  const context = await activeAccount(env);
+  if (
+    consumedGeneration !== undefined &&
+    context.generation !== consumedGeneration
+  )
+    throw new Fault("account_changed_during_oauth", 409);
   const short = await tokenRequest(
     "/oauth/access_token",
     {
@@ -170,8 +187,29 @@ export async function connect(env: Env, code: string) {
   });
   const api = new Meta(long.access_token, String(short.user_id));
   const profile = await api.me();
-  if (profile.id !== env.EXPECTED_THREADS_USER_ID)
+  if (
+    (env.EXPECTED_THREADS_USER_ID &&
+      profile.id !== env.EXPECTED_THREADS_USER_ID) ||
+    (context.account_id && context.account_id !== profile.id)
+  )
     throw new Fault("account_mismatch");
+  if (zeroCost(env)) {
+    const saved = await run(
+      env,
+      "INSERT OR REPLACE INTO pending_connections(id,account_id,username,token_cipher,expires_at,generation,scopes,issued_at) SELECT 1,?,?,?,?,?,?,? WHERE (SELECT generation FROM account_context WHERE id=1)=?",
+      profile.id,
+      profile.username,
+      await seal(env, long.access_token, profile.id),
+      new Date(Date.now() + long.expires_in * 1000).toISOString(),
+      context.generation,
+      "requested:threads_basic,threads_content_publish,threads_read_replies,threads_manage_insights",
+      nowISO(),
+      context.generation,
+    );
+    if (saved.meta.changes !== 1)
+      throw new Fault("account_changed_during_oauth", 409);
+    return { ...profile, reviewRequired: true };
+  }
   await run(
     env,
     "INSERT OR REPLACE INTO credentials VALUES(1,?,?,?,?,?)",

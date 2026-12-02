@@ -7,8 +7,12 @@ const screens = [
   ["audience", "◎", "Audience"],
   ["strategy", "⌘", "Strategy"],
   ["settings", "⚙", "Settings"],
+  ["exchange", "⇄", "Exchange"],
 ];
 const mediaCache = new Map();
+let launchDate = new Date(Date.now() + 86400000).toISOString().slice(0, 10),
+  launchVolume = 3,
+  launchPreview = null;
 let token = "",
   state = null,
   loadError = "",
@@ -104,11 +108,70 @@ async function api(path, method = "GET", body) {
     throw Error(data.error || `Request failed (${response.status}).`);
   return data;
 }
+async function fillRevisions(posts) {
+  await Promise.all(
+    posts.map(async (p) => {
+      if (p.revision) return;
+      const data = new TextEncoder().encode(
+        JSON.stringify([
+          p.text,
+          p.media_json,
+          p.scheduled_at,
+          p.campaign_link,
+          p.account_id ?? null,
+        ]),
+      );
+      p.revision = Array.from(
+        new Uint8Array(await crypto.subtle.digest("SHA-256", data)),
+      )
+        .map((v) => v.toString(16).padStart(2, "0"))
+        .join("");
+    }),
+  );
+  return posts;
+}
 async function refresh() {
   busy = true;
   render();
   try {
-    state = await api("/api/state");
+    launchPreview = null;
+    const sessionToken = token;
+    const nextState = await api("/api/state");
+    const pagination = nextState.postPagination;
+    const generation = pagination?.generation;
+    if (
+      pagination &&
+      (!Number.isInteger(generation) ||
+        generation !== nextState.accountContext?.generation)
+    )
+      throw Error("Account context changed. Refresh the workspace.");
+    const loaded = new Map((nextState.posts || []).map((p) => [p.id, p]));
+    let nextOffset = pagination?.nextOffset ?? null;
+    // Initial state is page one. At most three further requests bound history to120.
+    for (let page = 1; pagination && nextOffset !== null && page < 4; page++) {
+      if (!Number.isInteger(nextOffset) || nextOffset < 0)
+        throw Error("Invalid post pagination. Refresh the workspace.");
+      const result = await api(
+        "/api/posts/page?offset=" + nextOffset + "&generation=" + generation,
+      );
+      if (result.generation !== generation || !Array.isArray(result.posts))
+        throw Error(
+          "Account context changed while loading posts. Refresh the workspace.",
+        );
+      for (const post of result.posts) loaded.set(post.id, post);
+      nextOffset = result.nextOffset ?? null;
+    }
+    if (token !== sessionToken) return;
+    nextState.posts = await fillRevisions([...loaded.values()].slice(0, 120));
+    if (token !== sessionToken) return;
+    if (pagination)
+      nextState.postPagination = {
+        ...pagination,
+        nextOffset,
+        loaded: nextState.posts.length,
+        capped: nextOffset !== null,
+      };
+    state = nextState;
     loadError = "";
     $("#connect").textContent = "Disconnect";
     $("#sync-label").textContent =
@@ -205,7 +268,7 @@ function overview() {
         "Threads account data",
       ],
     ]) +
-    `<div class="columns">${card("Publishing pulse", "A clear picture, when real numbers arrive.", state?.snapshots?.length ? trendChart(state.snapshots) : `<div class="chart-empty">${empty("Your next chapter starts here", state ? "No account metric snapshots yet. Connect Threads and sync to begin measuring." : "Live analytics will appear after you connect.")}</div>`, `<a class="mini-link" href="#analytics">View analytics ↗</a>`)}${card("Workspace health", "The things that keep your engine moving.", `<div class="card-body"><div class="health-row"><span>Publishing mode</span><span class="badge">${state?.health?.mode === "LIVE" ? "Live server gate" : "Review only"}</span></div><div class="health-row"><span>Threads connection</span><span>${esc(account.username ? "@" + account.username : "Not connected")}</span></div><div class="health-row"><span>Automation</span><span>${state?.settings?.pause === false ? "Unpaused" : "Paused"}</span></div><div class="health-row"><span>Schedule timezone</span><span>US Eastern</span></div><div class="callout"><h3>Approval follows your scope.</h3><p>${state?.health?.autonomousPolicy ? "An owner-scoped automatic approval policy is active. Runtime health shows its allowed categories and daily limit. Other drafts need manual approval." : "Review every draft, check every image, and approve with intention. Live activation is a separate owner step."}</p></div></div>`)}</div><div class="columns">${card("Up next", "A look at your editorial queue.", next.length ? next.map(postRow).join("") : empty("Nothing in the queue yet", state ? "Generate a draft batch or load the prepared calendar." : "Connect to see your upcoming posts."), `<a class="mini-link" href="#calendar">Full calendar ↗</a>`)}${card("The content balance", "Useful first. Promotional by design, not by default.", contentMix())}</div>`
+    `<div class="columns">${card("Publishing pulse", "A clear picture, when real numbers arrive.", state?.snapshots?.length ? trendChart(state.snapshots) : `<div class="chart-empty">${empty("Your next chapter starts here", state ? "No account metric snapshots yet. Connect Threads and sync to begin measuring." : "Live analytics will appear after you connect.")}</div>`, `<a class="mini-link" href="#analytics">View analytics ↗</a>`)}${card("Workspace health", "The things that keep your engine moving.", `<div class="card-body"><div class="health-row"><span>Publishing mode</span><span class="badge">${state?.health?.mode === "LIVE" ? "Live server gate" : "Review only"}</span></div><div class="health-row"><span>Threads connection</span><span>${esc(account.username ? "@" + account.username : "Not connected")}</span></div><div class="health-row"><span>Automation</span><span>${state?.settings?.pause === false ? "Unpaused" : "Paused"}</span></div><div class="health-row"><span>Schedule timezone</span><span>US Eastern</span></div><div class="callout"><h3>Approval follows your scope.</h3><p>${state?.health?.autonomousPolicy ? "An owner-scoped automatic approval policy is active. Runtime health shows its allowed categories and daily limit. Other drafts need manual approval." : "Review every draft, check every image, and approve with intention. Live activation is a separate owner step."}</p></div></div>`)}</div><div class="columns">${card("Up next", "A look at your editorial queue.", next.length ? next.map(postRow).join("") : empty("Nothing in the queue yet", state ? "Import a reviewed draft package or load the prepared calendar." : "Connect to see your upcoming posts."), `<a class="mini-link" href="#calendar">Full calendar ↗</a>`)}${card("The content balance", "Useful first. Promotional by design, not by default.", contentMix())}</div>`
   );
 }
 function contentMix() {
@@ -238,7 +301,7 @@ function calendar() {
     heading(
       "Make room for good content.",
       "Your publishing rhythm, in America/New_York. Review before anything goes live.",
-      button("✧ Generate one day", "generate", true),
+      button("⇄ Import draft package", "generate", true),
     ) +
     `<div class="toolbar"><input id="search" aria-label="Search posts" placeholder="Search drafts, topics, or a good idea…" value="${esc(query)}"><select id="category" aria-label="Filter category"><option value="all">All categories</option>${[...new Set(posts().map((p) => p.category))].map((c) => `<option ${category === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select><span class="badge">${filtered().length} posts</span></div>` +
     (Object.keys(groups).length
@@ -254,7 +317,7 @@ function calendar() {
           empty(
             "No drafts to show",
             state
-              ? "Try another search or generate a new day."
+              ? "Try another search or import a draft package."
               : "Connect your workspace to load the editorial calendar.",
           ),
         ))
@@ -282,7 +345,7 @@ function studio() {
     heading(
       "A thoughtful post starts here.",
       "Edit, preview, and give every detail a final look.",
-      button("✧ Generate drafts", "generate"),
+      button("⇄ Import drafts", "generate"),
     ) +
     (!p
       ? card(
@@ -291,7 +354,7 @@ function studio() {
           empty(
             "A blank page with potential",
             state
-              ? "Generate your first day of drafts to get started."
+              ? "Import a draft package in Exchange to get started."
               : "Connect your workspace to review drafts.",
           ),
         )
@@ -679,10 +742,11 @@ function mediaChanged(p) {
     JSON.stringify(items.map((a) => [a.key, a.sha256]));
   return revision(chosenMedia(p)) !== revision(parse(p.media_json, []));
 }
+const mediaLimit = () => state?.freeTier?.limits?.maxCarousel ?? 20;
 function mediaPicker(p) {
   const registry = mediaRegistry(p),
     chosen = new Set(parse(p.media_json, []).map((a) => a.key));
-  return `<fieldset class="media-picker"><legend>Approved artwork <span class="inline-feedback">Up to 20 images; selection changes require saving.</span></legend>${registry.length ? `<div class="media-options">${registry.map((a) => `<label class="media-option"><input type="checkbox" data-media-choice="${esc(a.key)}" ${chosen.has(a.key) ? "checked" : ""} ${["published", "publishing"].includes(p.status) ? "disabled" : ""}><span><strong>${esc(a.key)}</strong><small>${esc(a.alt)}</small></span></label>`).join("")}</div>` : '<p class="muted">No approved media registered. You can save a text-only post.</p>'}<p class="inline-feedback" id="media-count">${chosen.size}/20 images selected</p></fieldset>`;
+  return `<fieldset class="media-picker"><legend>Approved artwork <span class="inline-feedback">Up to ${mediaLimit()} images; selection changes require saving.</span></legend>${registry.length ? `<div class="media-options">${registry.map((a) => `<label class="media-option"><input type="checkbox" data-media-choice="${esc(a.key)}" ${chosen.has(a.key) ? "checked" : ""} ${["published", "publishing"].includes(p.status) ? "disabled" : ""}><span><strong>${esc(a.key)}</strong><small>${esc(a.alt)}</small></span></label>`).join("")}</div>` : '<p class="muted">No approved media registered. You can save a text-only post.</p>'}<p class="inline-feedback" id="media-count">${chosen.size}/${mediaLimit()} images selected</p></fieldset>`;
 }
 function alternativePicker(q) {
   const alternatives = Array.isArray(q.alternatives) ? q.alternatives : [];
@@ -712,16 +776,29 @@ function strategyBody() {
     .join("");
 }
 function usageBody() {
-  if (!state)
-    return '<p class="muted">Connect your workspace to see current usage.</p>';
-  const rows = Array.isArray(state.usage) ? state.usage : [];
-  const month = new Date().toISOString().slice(0, 7);
-  const current = rows.filter((r) => r.month === month);
-  const amount = current.reduce(
-    (sum, r) => sum + Number(r.actual_micros ?? r.reserved_micros ?? 0),
-    0,
-  );
-  return `<div class="health-row"><span>Current billing month (UTC)</span><strong>${month}</strong></div><div class="health-row"><span>Generation calls recorded</span><strong>${current.length}</strong></div><div class="health-row"><span>Recorded spend + reservations</span><strong>$${(amount / 1000000).toFixed(4)}</strong></div><p class="muted" style="margin-top:16px">Pending calls retain their reserved cost until actual usage is recorded. Provider billing remains the final source.</p>`;
+  const f = state?.freeTier;
+  if (!f)
+    return '<p class="muted">Connect the workspace to see measured free-tier usage.</p>';
+  const limits = f.limits || {},
+    usage = Array.isArray(f.usage) ? f.usage : [];
+  return `<div class="health-row"><span>Operating mode</span><strong>${esc(f.mode || "ZERO_COST")}</strong></div><div class="health-row"><span>Scheduler interval</span><strong>${esc(f.cronMinutes ?? 5)} minutes</strong></div><div class="health-row"><span>Paid AI / runtime image generation</span><span class="badge">Disabled</span></div>${Object.entries(
+    limits,
+  )
+    .map(
+      ([k, v]) =>
+        `<div class="health-row"><span>${esc(k.replace(/_/g, " "))}</span><strong>${esc(typeof v === "object" ? JSON.stringify(v) : v)}</strong></div>`,
+    )
+    .join("")}${
+    usage.length
+      ? `<div class="table-wrap"><table><thead><tr><th>Day UTC</th><th>Invocations</th><th>DB reads</th><th>DB writes</th></tr></thead><tbody>${usage
+          .slice(0, 7)
+          .map(
+            (r) =>
+              `<tr><td>${esc(r.day)}</td><td>${number(r.invocations)}</td><td>${number(r.db_reads)}</td><td>${number(r.db_writes)}</td></tr>`,
+          )
+          .join("")}</tbody></table></div>`
+      : '<p class="muted" style="margin-top:16px">No measured daily usage yet. Missing counters do not establish free-tier headroom.</p>'
+  }<p class="muted" style="margin-top:16px">Usage counters are local evidence. Provider account quotas remain authoritative; this view does not enable paid overages.</p>`;
 }
 function healthBody() {
   const h = state?.health;
@@ -769,15 +846,99 @@ function acquisitionBody() {
         ),
   );
 }
+function context() {
+  return (
+    state?.accountContext || { account_id: null, generation: 0, reviewed: 0 }
+  );
+}
+function accountControls() {
+  const c = context(),
+    pending = state?.pendingConnection;
+  return `<div class="health-row"><span>Selected account ID</span><strong>${esc(c.account_id || "Unassigned review")}</strong></div><div class="health-row"><span>Identity reviewed</span><span class="badge">${c.reviewed ? "Confirmed" : "Review required"}</span></div><div class="health-row"><span>Current connection</span><strong>${esc(identity().username ? "@" + identity().username : "Not connected")}</strong></div><div class="row" style="margin:20px 0">${button("Connect Threads ↗", "oauth", true)}${button("Pause publishing", "pause")}</div>${pending ? `<section class="callout"><h3>Review the discovered account</h3><div class="health-row"><span>Username / ID</span><strong>@${esc(pending.username)} / ${esc(pending.account_id)}</strong></div><div class="health-row"><span>Scopes</span><span>${esc(Array.isArray(pending.scopes) ? pending.scopes.join(", ") : pending.scopes)}</span></div><div class="health-row"><span>Connection expiry</span><span>${esc(pending.expires_at)}</span></div><p>Confirm only the account you intend to operate. Confirmation keeps publishing paused.</p>${button("Confirm this account", "confirm-account", true)}</section>` : ""}<form id="switch-account"><label>Switch target account ID<input id="switch-target" value="${esc(c.account_id || "")}" maxlength="80" placeholder="Leave empty for unassigned review"></label><p class="muted">Switching pauses publishing and disconnects the current credentials. Historical posts keep their original account; they are never relabeled.</p><button class="button" style="margin-top:15px" ${busy || !state ? "disabled" : ""}>Switch target & pause</button></form>`;
+}
+function launchControls() {
+  const c = context(),
+    key = launchDate + ":" + launchVolume + ":" + c.generation,
+    ready = launchPreview?.key === key && c.reviewed && c.account_id;
+  return `<form id="launch-form"><label>Launch date (America/New_York)<input id="launch-date" type="date" value="${esc(launchDate)}" required></label><label>Daily volume<select id="launch-volume">${[3, 5].map((n) => `<option value="${n}" ${n === launchVolume ? "selected" : ""}>${n} posts per day${n === 3 ? " · recommended" : ""}</option>`).join("")}</select></label><p class="muted">Preview first. Applying assigns only eligible unassigned drafts to the confirmed account, updates their schedule, and clears approval. Publishing stays paused.</p><div class="row" style="margin-top:18px">${button("Preview schedule", "launch-preview")}<button class="button primary" ${ready && !busy ? "" : "disabled"}>Apply reviewed schedule</button></div></form>${
+    launchPreview?.key === key
+      ? `<div class="callout"><h3>${number(launchPreview.data.plan?.length || 0)} draft slots · ${launchVolume}/day</h3>${(
+          launchPreview.data.plan || []
+        )
+          .slice(0, 6)
+          .map(
+            (p) =>
+              `<div class="health-row"><span>${esc(p.id)}</span><span>${esc(fmt(p.scheduled_at))} ${esc(time(p.scheduled_at))} ET</span></div>`,
+          )
+          .join(
+            "",
+          )}<p>Preview targets ${esc(launchPreview.data.account_id || "unassigned review")}. ${c.reviewed ? "Identity confirmed; the final apply action remains yours." : "Confirm the discovered identity before applying."}</p></div>`
+      : ""
+  }`;
+}
 function settings() {
   const s = state?.settings || {};
   return (
     heading(
       "Keep the engine in your hands.",
-      "Publishing controls, provider connection, and sensible boundaries.",
+      "A confirmed account, a reviewed launch, and a zero-cost operating rhythm.",
     ) +
-    `<div class="notice">Live activation is managed by the separate owner-controlled server gate. Connecting an account or approving a post does not activate that gate. Check Runtime health for the current server mode.</div><div class="settings-grid">${card("Publishing preferences", "Changes apply to your Worker configuration.", `<div class="card-body"><form id="settings-form"><label>Daily draft volume<input id="daily-volume" type="number" min="1" max="10" value="${esc(s.dailyVolume ?? 7)}" required></label><label>App Store links per day<select id="link-target">${[0, 1, 2, 3].map((n) => `<option value="${n}" ${n === (s.linkTarget ?? 2) ? "selected" : ""}>${n} links per day</option>`).join("")}</select></label><label>Generation model<input id="model" value="${esc(s.model || "")}" placeholder="Model configured on server"></label><label>Monthly generation budget (USD)<input id="budget" type="number" min="0" max="100" step="0.01" value="${(s.monthlyBudgetMicros ?? 10000000) / 1000000}" required></label><label class="switch-label">Pause automation<input id="paused" type="checkbox" ${s.pause !== false ? "checked" : ""}></label><label class="switch-label">Automatically generate drafts<input id="auto-generate" type="checkbox" ${s.autoGenerate ? "checked" : ""}></label><div class="health-row"><span>Automatic approval</span><span class="badge">${state?.health?.autonomousPolicy ? "Owner policy active" : "Off"}</span></div><div class="health-row"><span>Schedule timezone</span><span>America/New_York</span></div><div style="margin-top:20px"><button class="button primary" ${!state || busy ? "disabled" : ""}>Save preferences</button></div></form></div>`)}${card("Threads account", "Authorization happens directly with the provider.", `<div class="card-body"><div class="health-row"><span>Account</span><strong>${esc(identity().username ? "@" + identity().username : "Not connected")}</strong></div><p class="muted" style="margin:20px 0">Connect the account you own to sync posts, metrics, and conversations. Provider authorization is separate from publishing activation.</p>${button("Connect Threads ↗", "oauth", true)}<div class="callout"><h3>Credentials stay off the page.</h3><p>The provider token lives on the server. Your admin token stays only in page memory and clears on refresh or disconnect.</p></div></div>`)}${card("Usage & budget", "Reported by the backend, without estimates.", `<div class="card-body">${usageBody()}</div>`)}${card("Runtime health", "Connection and scheduler evidence.", `<div class="card-body">${healthBody()}</div>`)}</div>`
+    `<div class="notice">Paid AI generation and runtime image generation are disabled. Prepare content through the versioned exchange workflow. Live publishing still requires the separate owner-controlled server gate.</div><div class="settings-grid">${card("Publishing preferences", "Three posts a day by default; five is the maximum.", `<div class="card-body"><form id="settings-form"><label>Daily volume<input id="daily-volume" type="number" min="1" max="5" value="${esc(Math.min(5, s.dailyVolume ?? 3))}" required></label><label>App Store links per day<select id="link-target">${[0, 1, 2, 3].map((n) => `<option value="${n}" ${n === (s.linkTarget ?? 1) ? "selected" : ""}>${n} links per day</option>`).join("")}</select></label><label class="switch-label">Pause automation<input id="paused" type="checkbox" ${s.pause !== false ? "checked" : ""}></label><div class="health-row"><span>Paid AI generation</span><span class="badge">Disabled · $0 mode</span></div><div class="health-row"><span>Media source</span><span>Registered approved assets</span></div><div class="health-row"><span>Automatic approval</span><span class="badge">${state?.health?.autonomousPolicy ? "Owner policy active" : "Off"}</span></div><div class="health-row"><span>Schedule timezone</span><span>America/New_York</span></div><button class="button primary" style="margin-top:20px" ${!state || busy ? "disabled" : ""}>Save preferences</button></form></div>`)}${card("Account connection", "Review the actual identity before launch.", `<div class="card-body">${accountControls()}</div>`)}${card("Launch calendar", "A reversible review step; no publication is triggered.", `<div class="card-body">${launchControls()}</div>`)}${card("Free-tier usage", "Reported counters and configured limits.", `<div class="card-body">${usageBody()}</div>`)}${card("Runtime health", "Connection and scheduler evidence.", `<div class="card-body">${healthBody()}</div>`)}</div>`
   );
+}
+function exchange() {
+  const audits = Array.isArray(state?.exchange)
+    ? state.exchange
+    : state?.exchange?.imports || [];
+  return (
+    heading(
+      "A clear handoff. A fresh review.",
+      "Bring structured drafts in. Send real performance evidence back.",
+      button("Download JSON", "export-json") +
+        button("Download Markdown", "export-md"),
+    ) +
+    `<div class="notice">Every import is untrusted content. Valid packages create new drafts with no approval, publication IDs, or authority. A file never activates live publishing.</div><div class="columns">${card("Import a draft package", "Version 1 · up to 10 drafts · maximum 64 KiB.", `<div class="card-body"><form id="exchange-import"><label>JSON package file<input type="file" id="exchange-file" accept="application/json,.json" required></label><p class="muted">The entire package must pass schema, product fact, duplicate, account, and registered-media checks. Reimporting an unchanged package is safe; changing a used package ID returns a conflict.</p><div class="health-row"><span>Active destination</span><strong>${esc(context().account_id || "Unassigned review")}</strong></div><p class="muted" style="margin-top:12px">Use a null destination for unassigned review. Account-bound packages must name the confirmed account ID. Media references select approved assets by key and SHA-256; uploads and remote URLs are not accepted.</p><button class="button primary" style="margin-top:20px" ${!state || busy ? "disabled" : ""}>Validate & import as drafts</button></form></div>`)}${card("Dot handoff", "A documented file workflow; no invocation API assumed.", `<div class="card-body"><ol class="strategy-list"><li><b>01</b><div><h3>Export actual evidence</h3><p>Download JSON for analysis or Markdown for review. Replies, audience usernames, and credentials are excluded.</p></div></li><li><b>02</b><div><h3>Prepare a versioned package</h3><p>If your Dot has authorized GitHub access, ask for a PR with a JSON/Markdown pair. Otherwise use a downloaded file.</p></div></li><li><b>03</b><div><h3>Import, then review</h3><p>Check account identity, copy, approved artwork, and schedule in Studio. Review the launch plan separately.</p></div></li></ol><div class="callout"><h3>Connection status is not inferred.</h3><p>Your Dot’s GitHub permissions and recurring tasks have not been verified or created by this dashboard. Follow the repository’s DOT instructions to set them up explicitly.</p></div></div>`)}</div>${card(
+      "Recent package imports",
+      "Descriptive audit history for this workspace.",
+      audits.length
+        ? `<div class="table-wrap"><table><thead><tr><th>Imported UTC</th><th>Package</th><th>Account</th><th>Drafts</th><th>Digest</th></tr></thead><tbody>${audits
+            .map((r) => {
+              const result = parse(r.result_json);
+              return `<tr><td>${esc(r.imported_at)}</td><td>${esc(r.package_id)}</td><td>${esc(r.account_id || "Unassigned")}</td><td>${number(result.imported)}</td><td>${esc(String(r.digest || "").slice(0, 12))}…</td></tr>`;
+            })
+            .join("")}</tbody></table></div>`
+        : empty(
+            "No packages imported yet",
+            "Your first accepted package will appear here with its digest and original source audit.",
+          ),
+    )}`
+  );
+}
+async function downloadExchange(format) {
+  if (!token) return notify("Connect the workspace first.");
+  try {
+    const r = await fetch("/api/exchange/export?format=" + format, {
+      headers: { Authorization: "Bearer " + token },
+    });
+    if (!r.ok) {
+      const e = await r.json();
+      throw Error(e.error || "Export failed.");
+    }
+    const blob = await r.blob(),
+      url = URL.createObjectURL(blob),
+      a = document.createElement("a");
+    a.href = url;
+    a.download =
+      "veil-performance-" +
+      new Date().toISOString().slice(0, 10) +
+      "." +
+      (format === "md" ? "md" : "json");
+    a.click();
+    URL.revokeObjectURL(url);
+    notify("Performance evidence downloaded.");
+  } catch (e) {
+    notify(e.message);
+  }
 }
 function render() {
   const current = screen();
@@ -795,9 +956,19 @@ function render() {
     (loadError
       ? `<div class="error-box" role="alert">${esc(loadError)}</div>`
       : "") +
-    { overview, calendar, studio, analytics, audience, strategy, settings }[
-      current
-    ]();
+    (state?.postPagination?.capped
+      ? `<div class="notice">Showing the latest ${state.posts.length} loaded posts. Older history remains preserved; visible counts refer to this loaded history.</div>`
+      : "") +
+    {
+      overview,
+      calendar,
+      studio,
+      analytics,
+      audience,
+      strategy,
+      settings,
+      exchange,
+    }[current]();
   hydrateMedia();
 }
 $("#connect").addEventListener("click", () => {
@@ -807,6 +978,7 @@ $("#connect").addEventListener("click", () => {
       Promise.resolve(value).then((url) => URL.revokeObjectURL(url));
     mediaCache.clear();
     state = null;
+    launchPreview = null;
     loadError = "";
     $("#connect").textContent = "Connect workspace";
     $("#sync-label").textContent = "Not connected";
@@ -854,13 +1026,47 @@ document.addEventListener("click", async (e) => {
   const action = e.target.closest("[data-action]")?.dataset.action;
   if (!action) return;
   if (action === "refresh") return refresh();
-  if (action === "generate")
+  if (action === "generate") {
+    location.hash = "exchange";
+    return;
+  }
+  if (action === "export-json" || action === "export-md")
+    return downloadExchange(action === "export-md" ? "md" : "json");
+  if (action === "pause")
     return mutate(
-      "/api/generate",
-      "POST",
-      { days: 1 },
-      "Draft generation completed. Review the new copy in Studio.",
+      "/api/settings",
+      "PUT",
+      { pause: true },
+      "Publishing paused.",
     );
+  if (action === "confirm-account") {
+    const pending = state?.pendingConnection;
+    if (!pending) return notify("No pending identity to confirm.");
+    return mutate(
+      "/api/accounts/confirm",
+      "POST",
+      { account_id: pending.account_id, generation: pending.generation },
+      "Account identity confirmed. Publishing remains paused.",
+    );
+  }
+  if (action === "launch-preview") {
+    try {
+      const data = await api(
+        "/api/launch/preview?launch_date=" +
+          encodeURIComponent(launchDate) +
+          "&daily_volume=" +
+          launchVolume,
+      );
+      launchPreview = {
+        key: launchDate + ":" + launchVolume + ":" + context().generation,
+        data,
+      };
+      render();
+    } catch (e) {
+      notify(e.message);
+    }
+    return;
+  }
   if (action === "tick")
     return mutate("/api/tick", "POST", {}, "Sync completed.");
   if (action === "approve" || action === "cancel") {
@@ -935,16 +1141,25 @@ document.addEventListener("input", (e) => {
   }
 });
 document.addEventListener("change", (e) => {
+  if (e.target.id === "launch-date" || e.target.id === "launch-volume") {
+    launchDate = $("#launch-date").value;
+    launchVolume = Number($("#launch-volume").value);
+    launchPreview = null;
+    render();
+    return;
+  }
+
   if (e.target.id === "scheduled-at")
     $("#schedule-label").innerHTML = scheduleLabel(e.target.value);
   if (e.target.matches("[data-media-choice]")) {
     const p = posts().find((x) => x.id === selected);
     const chosen = chosenMedia(p);
-    if (chosen.length > 20) {
+    if (chosen.length > mediaLimit()) {
       e.target.checked = false;
-      return notify("Choose no more than 20 images.");
+      return notify("Choose no more than " + mediaLimit() + " images.");
     }
-    $("#media-count").textContent = chosen.length + "/20 images selected";
+    $("#media-count").textContent =
+      chosen.length + "/" + mediaLimit() + " images selected";
     $("#preview-media").innerHTML = media({ media_json: chosen });
     hydrateMedia();
   }
@@ -966,6 +1181,55 @@ document.addEventListener("change", (e) => {
   }
 });
 document.addEventListener("submit", async (e) => {
+  if (e.target.id === "exchange-import") {
+    e.preventDefault();
+    const file = $("#exchange-file").files[0];
+    if (!file || file.size > 65536)
+      return notify("Choose a JSON file no larger than 64 KiB.");
+    try {
+      const input = JSON.parse(await file.text());
+      await mutate(
+        "/api/exchange/import",
+        "POST",
+        input,
+        "Package accepted as unreviewed drafts.",
+      );
+    } catch (error) {
+      notify(error.message);
+    }
+    return;
+  }
+  if (e.target.id === "switch-account") {
+    e.preventDefault();
+    launchPreview = null;
+    return mutate(
+      "/api/accounts/switch",
+      "POST",
+      {
+        expected_generation: context().generation,
+        account_id: $("#switch-target").value.trim() || null,
+      },
+      "Target switched. Publishing paused; connect and review the new identity.",
+    );
+  }
+  if (e.target.id === "launch-form") {
+    e.preventDefault();
+    const c = context(),
+      key = launchDate + ":" + launchVolume + ":" + c.generation;
+    if (launchPreview?.key !== key || !c.reviewed || !c.account_id)
+      return notify("Preview the plan and confirm the account first.");
+    return mutate(
+      "/api/launch",
+      "POST",
+      {
+        launch_date: launchDate,
+        daily_volume: launchVolume,
+        expected_generation: c.generation,
+      },
+      "Launch schedule applied. Drafts need approval; publishing remains paused.",
+    );
+  }
+
   if (e.target.id === "editor") {
     e.preventDefault();
     const p = posts().find((x) => x.id === selected);
@@ -993,11 +1257,8 @@ document.addEventListener("submit", async (e) => {
       "PUT",
       {
         dailyVolume: Number($("#daily-volume").value),
-        monthlyBudgetMicros: Math.round(Number($("#budget").value) * 1000000),
-        model: $("#model").value.trim(),
         pause: $("#paused").checked,
         linkTarget: Number($("#link-target").value),
-        autoGenerate: $("#auto-generate").checked,
         autoApprove: false,
       },
       "Preferences saved.",
