@@ -11,12 +11,56 @@ export class MetaError extends Fault {
     super("meta_" + apiCode, status);
   }
 }
+type MetaAudit = (
+  path: string,
+  status: number,
+  diagnostic?: string,
+) => Promise<void>;
+const routes = new Set([
+  "me",
+  "threads",
+  "threads_publish",
+  "threads_publishing_limit",
+  "insights",
+  "threads_insights",
+  "replies",
+  "access_token",
+  "refresh_access_token",
+]);
+function safeRoute(path: string) {
+  if (path === "/oauth/access_token") return "oauth/access_token";
+  const tail = path.split("/").at(-1) || "";
+  return routes.has(tail) ? tail : "object";
+}
+function transportDiagnostic(error: unknown) {
+  if (error instanceof Error) {
+    if (["AbortError", "TimeoutError"].includes(error.name))
+      return "transport_timeout";
+    if (error.message.includes("Illegal invocation"))
+      return "transport_illegal_invocation";
+    if (error.name === "TypeError") return "transport_network";
+  }
+  return "transport_unknown";
+}
+function auditFor(env: Env): MetaAudit {
+  return async (path, status, diagnostic) =>
+    event(
+      env,
+      "meta_api",
+      null,
+      safeRoute(path) + ":" + status + (diagnostic ? ":" + diagnostic : ""),
+    );
+}
+function numericCode(value: unknown, fallback: number) {
+  const n = Number(value);
+  return Number.isSafeInteger(n) && n > 0 ? n : fallback;
+}
 export class Meta {
   constructor(
     public token: string,
     public userId: string,
     private fetcher: typeof fetch = fetch,
-    private audit?: (path: string, status: number) => Promise<void>,
+    private audit?: MetaAudit,
   ) {}
   async request(
     path: string,
@@ -36,19 +80,53 @@ export class Meta {
     }
     let response: Response;
     try {
-      response = await this.fetcher(url, {
+      // Native workerd fetch rejects a Meta instance as its receiver.
+      const fetcher = this.fetcher;
+      response = await fetcher(url, {
         method,
         headers,
         body,
         signal: AbortSignal.timeout(15000),
       });
-    } catch {
+    } catch (error) {
+      await this.audit?.(safeRoute(path), 0, transportDiagnostic(error));
+      // Preserve publication ambiguity/retry semantics; diagnostics are separate fixed codes.
       throw new Fault("meta_transport_unknown", 503);
     }
-    await this.audit?.(path.replace(/[0-9]{5,}/g, ":id"), response.status);
-    const data: any = await response.json().catch(() => ({}));
+    let data: any;
+    try {
+      data = await response.json();
+    } catch (error) {
+      const malformed = error instanceof SyntaxError;
+      await this.audit?.(
+        safeRoute(path),
+        response.status,
+        malformed ? "response_invalid_json" : transportDiagnostic(error),
+      );
+      if (!malformed) throw new Fault("meta_transport_unknown", 503);
+      if (!response.ok)
+        throw new MetaError(
+          response.status,
+          response.status === 429 || response.status >= 500,
+          response.status,
+        );
+      throw new Fault("meta_response_invalid_json", 502);
+    }
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      await this.audit?.(
+        safeRoute(path),
+        response.status,
+        "response_invalid_shape",
+      );
+      throw new Fault("meta_response_invalid_shape", 502);
+    }
+    const code = numericCode(data.error?.code, response.status);
+    await this.audit?.(
+      safeRoute(path),
+      response.status,
+      data.error ? "api_" + code : undefined,
+    );
     if (!response.ok || data.error) {
-      const code = Number(data.error?.code || response.status);
       throw new MetaError(
         code,
         response.status === 429 ||
@@ -123,10 +201,11 @@ export async function meta(env: Env) {
     await unseal(env, c.token_cipher, c.user_id),
     c.user_id,
     fetch,
-    async (path, status) => event(env, "meta_api", null, path + ":" + status),
+    auditFor(env),
   );
 }
 async function tokenRequest(
+  env: Env,
   path: string,
   params: Record<string, string>,
   method = "GET",
@@ -140,15 +219,48 @@ async function tokenRequest(
     body = new URLSearchParams(params);
     headers["Content-Type"] = "application/x-www-form-urlencoded";
   }
-  const r = await fetch(u, {
-    method,
-    headers,
-    body,
-    signal: AbortSignal.timeout(15000),
-  });
-  const d: any = await r.json();
-  if (!r.ok || !d.access_token)
-    throw new Fault("oauth_token_exchange_failed", 502);
+  const audit = auditFor(env);
+  let r: Response;
+  try {
+    r = await fetch(u, {
+      method,
+      headers,
+      body,
+      signal: AbortSignal.timeout(15000),
+    });
+  } catch (error) {
+    await audit(path, 0, transportDiagnostic(error));
+    throw new Fault("oauth_token_transport_unknown", 503);
+  }
+  let d: any;
+  try {
+    d = await r.json();
+  } catch (error) {
+    await audit(
+      path,
+      r.status,
+      error instanceof SyntaxError
+        ? "response_invalid_json"
+        : transportDiagnostic(error),
+    );
+    throw new Fault("oauth_token_response_invalid", 502);
+  }
+  const valid =
+    d &&
+    typeof d === "object" &&
+    !Array.isArray(d) &&
+    typeof d.access_token === "string" &&
+    d.access_token.length > 0;
+  await audit(
+    path,
+    r.status,
+    d?.error
+      ? "api_" + numericCode(d.error?.code, r.status)
+      : valid
+        ? undefined
+        : "response_invalid_shape",
+  );
+  if (!r.ok || !valid) throw new Fault("oauth_token_exchange_failed", 502);
   return d;
 }
 export async function connect(
@@ -170,6 +282,7 @@ export async function connect(
   )
     throw new Fault("account_changed_during_oauth", 409);
   const short = await tokenRequest(
+    env,
     "/oauth/access_token",
     {
       client_id: env.THREADS_APP_ID,
@@ -180,13 +293,27 @@ export async function connect(
     },
     "POST",
   );
-  const long = await tokenRequest("/access_token", {
+  const long = await tokenRequest(env, "/access_token", {
     grant_type: "th_exchange_token",
     client_secret: env.THREADS_APP_SECRET,
     access_token: short.access_token,
   });
-  const api = new Meta(long.access_token, String(short.user_id));
+  if (!Number.isFinite(long.expires_in) || long.expires_in <= 0)
+    throw new Fault("oauth_token_response_invalid", 502);
+  const api = new Meta(
+    long.access_token,
+    String(short.user_id),
+    fetch,
+    auditFor(env),
+  );
   const profile = await api.me();
+  if (
+    typeof profile.id !== "string" ||
+    !profile.id ||
+    typeof profile.username !== "string" ||
+    !profile.username
+  )
+    throw new Fault("oauth_profile_response_invalid", 502);
   if (
     (env.EXPECTED_THREADS_USER_ID &&
       profile.id !== env.EXPECTED_THREADS_USER_ID) ||
@@ -227,7 +354,7 @@ export async function refresh(env: Env) {
   if (Date.parse(c.expires_at) <= Date.now())
     throw new Fault("token_expired", 503);
   if (Date.parse(c.issued_at) > Date.now() - 86400000) return;
-  const result = await tokenRequest("/refresh_access_token", {
+  const result = await tokenRequest(env, "/refresh_access_token", {
     grant_type: "th_refresh_token",
     access_token: await unseal(env, c.token_cipher, c.user_id),
   });
