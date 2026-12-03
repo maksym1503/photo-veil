@@ -11,7 +11,7 @@ npm ci
 node scripts/local-setup.mjs
 npm run migrate:local
 npm run seed --silent > seed.local.sql
-npx wrangler d1 execute growth --local --file seed.local.sql
+npx wrangler d1 execute DB --local --file seed.local.sql
 npm run check
 npm run dev
 ```
@@ -20,9 +20,17 @@ Existing `.dev.vars` is preserved. `ZERO_COST=true` is the production/default pr
 
 ## Free cloud preparation and deployment
 
-`node scripts/cloud-review.mjs` produces a local bundle dry-run. No external credentials are currently available; remote acceptance cannot be claimed. The exact owner action is official Cloudflare browser authorization via `npx wrangler login`. Use an existing Free account; do not enter a payment method, activate R2 or upgrade Workers.
+The [secured REVIEW environment](CLOUD-REVIEW-ACCEPTANCE.md) is deployed. Open it using `npm run dashboard:open` on this Mac; paste the locally copied token into Connect workspace. No token is printed or placed in the URL.
 
-After authentication, `node scripts/cloud-review.mjs --execute` reads the supported Wrangler token into process memory, checks accessible account subscriptions through public REST, refuses ambiguous/paid plan evidence, and creates only dedicated `vail-threads-growth-review` Worker/D1 resources. If several accounts exist, select the intended free account ID. It seeds the database, uses supported secret commands through stdin, deploys REVIEW with live/AI disabled, and performs remote state/authentication acceptance. Script provisioning/remote CPU has not been demonstrated while logged out. Production readiness still requires actual provider CPU/quota metrics on that account; local sampling is not a substitute.
+`node scripts/cloud-review.mjs` produces a local bundle dry-run. Restricted reauthorization, if needed:
+
+```sh
+WRANGLER_SEND_METRICS=false npx wrangler login --browser=true --scopes account:read user:read workers:write workers_scripts:write d1:write
+```
+
+Wrangler manages offline refresh automatically. No billing-write access. Set `CLOUDFLARE_ACCOUNT_ID=38fb0d48cb0beef413083f534b7cf090` for the Veil account. `node scripts/cloud-review.mjs --execute` reads official Wrangler auth in process memory, requires recognized Free subscription evidence or a recent exact-account owner dashboard attestation, and provisions only the dedicated REVIEW Worker/D1. Existing ownership records must match; existing live/nonzero-cost services are rejected. The attestation schema and actual evidence provenance are documented in [acceptance](CLOUD-REVIEW-ACCEPTANCE.md). Never fabricate an attestation; it records an actual owner observation and expires after24h. Explicit paid-plan evidence cannot be overridden. A new clone needs the securely retained ignored resource ownership record before modifying existing resources.
+
+Initial bootstrap seeds98 unapproved drafts and verifies the entire paginated dataset; use deliberate migrations/normal deploy for an already-operated queue, not initial bootstrap as a content replacement tool. The seed contains no unsupported SQL transaction statements: D1 remote file imports handle rollback. `npm run metrics:remote` reads actual free provider CPU/error metrics without enabling logs or paid monitoring.
 
 The initial credential-less deploy fails closed until ADMIN_TOKEN and TOKEN_ENCRYPTION_KEY are installed. No metadata/token is exposed while unauthenticated. Native application/Supabase credentials must never be copied here. Inspect actual free-plan/headroom evidence before declaring remote acceptance; stop rather than create charges. Public static assets are restricted to the explicit allowlist; reviewed media previews require the bearer and Meta delivery requires signed digest/expiry plus live gates. No R2 binding or separate image-hosting signup exists.
 

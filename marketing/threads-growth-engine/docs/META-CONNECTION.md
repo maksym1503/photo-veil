@@ -16,3 +16,26 @@ Proposed first post (text-only, no link):
 > A small change of pace here: along with the things we follow, I’ll be sharing useful ways to be more intentional with the photos we post. First habit: check the corners. The shipping label, name badge, and open laptop rarely asked to join the picture.
 
 This is a proposal, not publication approval. Before publishing, show the owner the exact connected account/ID, complete saved text, any media, future Eastern/UTC time and link destination (none here). Obtain explicit approval of that exact revision. Real publication additionally needs the separate live deployment gates; the owner has not enabled them. After one official API publication, retain actual remote ID/permalink/account identity and available insights. Do not retry an uncertain final request. Do not activate automatic approval based on this single-post consent. Zero-cost operation uses human-reviewed queued content; the old paid model-critic policy is disabled. A future bounded zero-cost approval policy needs separate documented owner consent.
+
+## Deployed REVIEW setup values (December 3)
+
+| Meta setting                   | Exact value                                                                          |
+| ------------------------------ | ------------------------------------------------------------------------------------ |
+| Valid OAuth redirect URI       | `https://vail-threads-growth-review.veil-38f.workers.dev/oauth/callback`             |
+| App website                    | `https://vail-threads-growth-review.veil-38f.workers.dev`                            |
+| Privacy policy URL             | `https://vail-threads-growth-review.veil-38f.workers.dev/privacy`                    |
+| Data deletion instructions URL | `https://vail-threads-growth-review.veil-38f.workers.dev/data-deletion`              |
+| Requested scopes               | `threads_basic,threads_content_publish,threads_read_replies,threads_manage_insights` |
+
+Use the existing profile and its tester invitation. Meta's actual **Threads App ID/secret** are distinct from a generic Meta app's values. Store them locally through interactive supported secret commands; enter the values only into those terminal prompts, never chat or shell arguments/history:
+
+```sh
+npx wrangler secret put THREADS_APP_ID
+npx wrangler secret put THREADS_APP_SECRET
+```
+
+Run from this marketing directory with the deployed dedicated config. These commands do not enable live publication. Settings → Connect Threads then creates the official authorization URL and HttpOnly session cookie. Initial zero-cost connection does **not** require guessing an immutable account ID: returned identity stays pending until founder confirmation. Missing app ID/secret/redirect fails before OAuth state creation. The legacy nonzero-cost profile still requires its expected account ID. Explicit pending identity confirmation does not unpause or enable live deployment gates.
+
+Official authentication documentation rechecked December3: [Meta access tokens and permissions](https://developers.facebook.com/documentation/threads/get-started/get-access-tokens-and-permissions). Authorization uses `https://threads.com/oauth/authorize`; server code exchange uses `https://graph.threads.com/oauth/access_token`. The redirect must exactly match, including any trailing slash. Our state is mandatory, generation/session-bound, expires after10minutes and is one-use, even though Meta describes state as optional.
+
+No Meta developer credentials or browser session were available to this implementation. The application cannot generate a valid owner authorization URL until the actual Threads App ID is supplied. The exact unavoidable next owner action is sign in to [Meta apps](https://developers.facebook.com/apps/), select/create the authorized Threads use-case app, register the values above and accept the existing profile's tester/permission consent. No guessed client ID or simulated identity is used. App registration/privacy-notice review must precede connecting. First publication and autonomous activation remain separate explicit approvals.

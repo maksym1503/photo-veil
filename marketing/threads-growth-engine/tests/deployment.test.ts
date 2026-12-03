@@ -1,8 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import {
   certifyFreeSubscriptions,
+  certifyPlanEvidence,
   parseWranglerConfig,
   assertDedicatedConfig,
   assertExistingReview,
@@ -41,7 +43,9 @@ test("deployment refuses resource identities and existing live services", () => 
   const c = parseWranglerConfig(
     readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8"),
   );
-  assert.doesNotThrow(() => assertDedicatedConfig(c, "account"));
+  assert.doesNotThrow(() =>
+    assertDedicatedConfig(c, c.account_id || "account"),
+  );
   assert.throws(() =>
     assertDedicatedConfig({ ...c, name: "native-app" }, "account"),
   );
@@ -71,4 +75,82 @@ test("production free config has no billing services, five-minute cron and disab
   assert.equal(c.vars.LIVE_PUBLISHING, "false");
   assert.equal(c.r2_buckets, undefined);
   assert.deepEqual(c.triggers.crons, ["*/5 * * * *"]);
+});
+
+test("account-bound recent owner evidence is accepted only with explicit provenance", () => {
+  const now = Date.now();
+  const evidence = {
+    version: 1,
+    accountId: "veil-account",
+    plan: "Workers Free",
+    location: "Workers & Pages → Plans",
+    observedAt: new Date(now).toISOString(),
+    owner: "test-owner",
+    reference: "Synthetic test confirmation, not live account evidence",
+    scope: "vail-threads-growth-review",
+  };
+  const r = certifyPlanEvidence(null, evidence, "veil-account", now) as any;
+  assert.equal(r.source, "owner-attested dashboard evidence");
+  assert.equal(r.apiVerified, false);
+  for (const patch of [
+    { accountId: "wrong" },
+    { plan: "Free website" },
+    { location: "Domains" },
+    { reference: "" },
+    { scope: "native-app" },
+    { observedAt: new Date(now - 86400001).toISOString() },
+    { observedAt: new Date(now + 600000).toISOString() },
+  ])
+    assert.throws(() =>
+      certifyPlanEvidence(null, { ...evidence, ...patch }, "veil-account", now),
+    );
+  assert.throws(() => certifyPlanEvidence(null, null, "veil-account", now));
+  assert.throws(() =>
+    certifyPlanEvidence(
+      {
+        success: true,
+        result: [{ price: 5, rate_plan: { public_name: "Workers Paid" } }],
+      },
+      evidence,
+      "veil-account",
+      now,
+    ),
+  );
+});
+
+test("zero-price or missing-price Workers Paid evidence cannot be overridden by attestation", () => {
+  const now = Date.now();
+  const e = {
+    version: 1,
+    accountId: "veil",
+    plan: "Workers Free",
+    location: "Workers & Pages → Plans",
+    observedAt: new Date(now).toISOString(),
+    owner: "test-owner",
+    reference: "Synthetic test confirmation only",
+    scope: "vail-threads-growth-review",
+  };
+  for (const rate of [
+    {
+      price: 0,
+      rate_plan: { id: "workers_paid", public_name: "Workers Paid" },
+    },
+    { rate_plan: { public_name: "Workers Paid" } },
+    { rate_plan: { id: "workers_standard" } },
+  ])
+    assert.throws(() =>
+      certifyPlanEvidence({ success: true, result: [rate] }, e, "veil", now),
+    );
+});
+
+test("remote D1 seed avoids unsupported SQL transactions and preserves unapproved content", () => {
+  const seed = execFileSync(
+    process.execPath,
+    ["--import", "tsx", "scripts/seed.ts"],
+    { encoding: "utf8" },
+  );
+  assert.doesNotMatch(seed, /(?:BEGIN TRANSACTION|COMMIT;|SAVEPOINT)/);
+  assert.equal((seed.match(/INSERT OR IGNORE INTO posts\(/g) || []).length, 98);
+  assert.equal((seed.match(/INSERT OR IGNORE INTO media\(/g) || []).length, 6);
+  assert.equal((seed.match(/'draft',NULL\);/g) || []).length, 98);
 });

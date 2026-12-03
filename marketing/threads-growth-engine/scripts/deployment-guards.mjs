@@ -80,3 +80,74 @@ export function assertExistingReview(settings, record, accountId, databaseId) {
   )
     throw Error("Existing Worker is not the isolated zero-cost REVIEW service");
 }
+
+// A specific, recent owner observation is evidence; this is never an unverified-plan bypass.
+export function certifyPlanEvidence(
+  response,
+  attestation,
+  accountId,
+  now = Date.now(),
+) {
+  try {
+    return certifyFreeSubscriptions(response);
+  } catch (error) {
+    if (
+      response?.success === true &&
+      Array.isArray(response.result) &&
+      response.result.some((s) => {
+        const p = s.rate_plan || {};
+        return (
+          /workers\s+(paid|standard|unbound|bundled|enterprise)/i.test(
+            p.public_name || "",
+          ) ||
+          /^workers[_-](?!free(?:$|[_-]))/i.test(p.id || "") ||
+          (p.scope === "workers" &&
+            p.id &&
+            !["free", "workers_free"].includes(p.id))
+        );
+      })
+    )
+      throw error;
+  }
+  const keys = [
+    "version",
+    "accountId",
+    "plan",
+    "location",
+    "observedAt",
+    "owner",
+    "reference",
+    "scope",
+  ];
+  if (
+    !attestation ||
+    Object.keys(attestation).length !== keys.length ||
+    keys.some((k) => !Object.hasOwn(attestation, k)) ||
+    attestation.version !== 1 ||
+    attestation.accountId !== accountId ||
+    attestation.plan !== "Workers Free" ||
+    attestation.location !== "Workers & Pages → Plans" ||
+    attestation.scope !== "vail-threads-growth-review" ||
+    typeof attestation.owner !== "string" ||
+    !attestation.owner.trim() ||
+    typeof attestation.reference !== "string" ||
+    attestation.reference.trim().length < 15
+  )
+    throw Error(
+      "Missing or mismatched owner dashboard evidence; no mutation permitted",
+    );
+  const time = Date.parse(attestation.observedAt);
+  if (!Number.isFinite(time) || time > now || now - time > 86400000)
+    throw Error("Owner dashboard evidence expired or invalid");
+  return {
+    ratePlan: "free",
+    price: 0,
+    source: "owner-attested dashboard evidence",
+    accountId,
+    observedAt: attestation.observedAt,
+    owner: attestation.owner,
+    reference: attestation.reference,
+    scope: attestation.scope,
+    apiVerified: false,
+  };
+}

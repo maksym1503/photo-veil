@@ -69,7 +69,7 @@ async function state(env: Env) {
   const context = await activeAccount(env);
   const defs: [string, unknown[]][] = [
     [
-      "SELECT * FROM posts WHERE account_id IS ? OR account_id IS NULL ORDER BY scheduled_at DESC LIMIT 30",
+      "SELECT * FROM posts WHERE account_id IS ? OR account_id IS NULL ORDER BY scheduled_at DESC LIMIT 15",
       [context.account_id],
     ],
     [
@@ -139,7 +139,7 @@ async function state(env: Env) {
   const credential = credentials[0] || null;
   return {
     postPagination: {
-      nextOffset: posts.length === 30 ? 30 : null,
+      nextOffset: posts.length === 15 ? 15 : null,
       generation: context.generation,
     },
     accountContext: context,
@@ -466,13 +466,13 @@ export async function handle(req: Request, env: Env): Promise<Response> {
         throw new Fault("pagination_context_conflict", 409);
       const posts = await rows<Post>(
         env,
-        "SELECT * FROM posts WHERE account_id IS ? OR account_id IS NULL ORDER BY scheduled_at DESC LIMIT 30 OFFSET ?",
+        "SELECT * FROM posts WHERE account_id IS ? OR account_id IS NULL ORDER BY scheduled_at DESC LIMIT 15 OFFSET ?",
         c.account_id,
         offset,
       );
       return json({
         posts,
-        nextOffset: posts.length === 30 ? offset + 30 : null,
+        nextOffset: posts.length === 15 ? offset + 15 : null,
         generation: c.generation,
       });
     }
@@ -497,8 +497,9 @@ export async function handle(req: Request, env: Env): Promise<Response> {
     if (path === "/api/oauth/start" && req.method === "POST") {
       if (
         !env.THREADS_APP_ID ||
+        !env.THREADS_APP_SECRET ||
         !env.OAUTH_REDIRECT_URI ||
-        !env.EXPECTED_THREADS_USER_ID
+        (!zeroCost(env) && !env.EXPECTED_THREADS_USER_ID)
       )
         throw new Fault("oauth_configuration_missing", 503);
       const { state, session } = await makeState(env);

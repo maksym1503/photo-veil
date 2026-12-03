@@ -9,9 +9,11 @@
     "test": "tsx --test tests/*.test.ts",
     "check": "npm run typecheck && npm test",
     "seed": "tsx scripts/seed.ts",
-    "migrate:local": "wrangler d1 migrations apply growth --local",
+    "migrate:local": "wrangler d1 migrations apply DB --local",
     "deploy:review": "node scripts/cloud-review.mjs",
-    "benchmark:free": "node scripts/benchmark-free.mjs"
+    "benchmark:free": "node scripts/benchmark-free.mjs",
+    "metrics:remote": "node scripts/remote-metrics.mjs",
+    "dashboard:open": "node scripts/dashboard-open.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261129.1",
