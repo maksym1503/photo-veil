@@ -205,7 +205,7 @@ if (
 )
   throw Error("Remote REVIEW acceptance failed; do not activate.");
 const allPosts = [...state.posts];
-let offset = state.posts.length === 30 ? 30 : null;
+let offset = state.postPagination.nextOffset;
 while (offset !== null) {
   const pageResponse = await fetch(
     url +

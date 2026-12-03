@@ -21,7 +21,7 @@ Restricted OAuth scopes: `account:read user:read workers:write workers_scripts:w
 
 ## Measurements and limits
 
-Remote QA passed29/29 read-only checks, including all six image bytes/digests and encoded-path authentication boundaries. An idempotent emergency-pause request returned200/paused=true; missing Meta app credentials returned503 before OAuth start. TypeScript and92 tests pass; independent CTO security review found no remaining must-fix issue.
+Remote QA passed29/29 read-only checks, including all six image bytes/digests and encoded-path authentication boundaries. An idempotent emergency-pause request returned200/paused=true; missing Meta app credentials returned503 before OAuth start. TypeScript and93 tests pass; independent CTO security review found no remaining must-fix issue.
 
 See `content/benchmarks/remote-review.json` for actual provider telemetry and remote workload measurements. Provider GraphQL `workersInvocationsAdaptive` supplies CPU microseconds; HTTP elapsed times are separately labeled wall time. This is sampled telemetry, not a guarantee of every future workload. Connected Meta OAuth/publication/insights and external-content imports needing a verified account remain untested against real providers. Never extrapolate this REVIEW measurement into verified live publication performance.
 
@@ -29,7 +29,11 @@ Free account limits checked against official documentation:100000 requests/day;1
 
 Reproduce the70-request paused REVIEW workload using `node scripts/benchmark-remote-review.mjs`, then query provider CPU after telemetry ingestion. Its elapsed times measure wall time only.
 
-Actual sampled REVIEW telemetry includes a highest reported p99 CPU8.71ms and0execution errors. The first recorded real cron used5.306ms. Account-wide daily analytics at14:23UTC reported180requests,30807D1rows read and875written; these are timestamped observations, not a projection. Database metadata confirms372736bytes. Later provider totals and exact measurement times are in the retained JSON. The remote benchmark now also checks each tick response body for paused=true/no error instead of equating HTTP200 with successful scheduler work.
+The original 30-post profile eventually reported an **11.699 ms p99** sample, with no execution errors. That exceeded the nominal10ms budget, so it was not accepted as consistent below-budget evidence. The baseline is retained in `remote-review-before-pagination.json`. Following CTO review, state and history pages were reduced to15 posts. The UI initially loads up to120 with an explicit **Load more history** continuation; it preserves generation checks and approval authority. Latest measured version `606d3b22-701a-4b9c-a669-d9e33a2d9322` reports a maximum sampled group p99 of **7.714ms**, with0execution errors. This is measured REVIEW headroom, not a worst-case guarantee or live Meta acceptance.
+
+The identical70-request workload observed12194D1reads/61writes in both profiles (including one state probe). Smaller response payloads did not reduce scanned rows. Loading all98 drafts now requires7requests instead of4; the full-refresh row/write deltas and separate20-page workload are retained. The initial real cron used5.306ms. Account-wide daily analytics at14:23UTC reported180requests,30807D1rows read and875written; those timestamped observations are not a projection. Database metadata confirms372736bytes. Later version-specific CPU totals and measurement times are in the retained JSON. The benchmark checks tick response bodies for paused=true/no error instead of equating HTTP200 with successful scheduler work.
+
+After pagination optimization, QA passed27 remote read-only checks, JavaScript syntax validation and4 isolated continuation race cases, including changed token/state and stale generation. All98 unapproved drafts and six assets remain accessible. Earlier29-check evidence is retained as historical validation of the initial deployment.
 
 Read-only telemetry: `npm run metrics:remote`. It uses official Wrangler OAuth in process memory and saves ignored sanitized metrics. No logging service or paid monitoring is activated.
 

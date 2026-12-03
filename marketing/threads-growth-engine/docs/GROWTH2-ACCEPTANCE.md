@@ -1,4 +1,4 @@
-> Historical pre-authentication acceptance below. PR #9 merged after all required checks; the follow-up [remote acceptance](CLOUD-REVIEW-ACCEPTANCE.md) records the real December3 deployment and92-test suite.
+> Historical pre-authentication acceptance below. PR #9 merged after all required checks; the follow-up [remote acceptance](CLOUD-REVIEW-ACCEPTANCE.md) records the real December3 deployment and93-test suite.
 
 # Growth 2.0 acceptance and external status
 

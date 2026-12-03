@@ -470,3 +470,38 @@ test("OAuth start fails closed before state creation for missing app config or l
     );
   }
 });
+
+test("small state pages preserve complete generation-bound history traversal", async () => {
+  const { env } = environment();
+  env.ZERO_COST = "true";
+  for (let i = 0; i < 31; i++)
+    await post(env, { id: "paged-" + i, text: "Pagination fixture " + i });
+  const first = (await (
+    await worker.fetch(admin(env, "/api/state"), env)
+  ).json()) as any;
+  assert.equal(first.posts.length, 15);
+  assert.equal(first.postPagination.nextOffset, 15);
+  const ids = new Set(first.posts.map((p: any) => p.id));
+  let offset = first.postPagination.nextOffset;
+  while (offset !== null) {
+    const r = await worker.fetch(
+      admin(
+        env,
+        "/api/posts/page?offset=" +
+          offset +
+          "&generation=" +
+          first.accountContext.generation,
+      ),
+      env,
+    );
+    assert.equal(r.status, 200);
+    const page = (await r.json()) as any;
+    assert.ok(page.posts.length <= 15);
+    for (const p of page.posts) {
+      assert.ok(!ids.has(p.id));
+      ids.add(p.id);
+    }
+    offset = page.nextOffset;
+  }
+  assert.equal(ids.size, 31);
+});

@@ -13,7 +13,7 @@ const credential = JSON.parse(
 const start =
   process.env.METRICS_START || new Date(Date.now() - 86400000).toISOString();
 const end = new Date().toISOString();
-const query = `query Metrics($accountTag: string, $start: string, $end: string, $script: string) { viewer { accounts(filter:{accountTag:$accountTag}) { workersInvocationsAdaptive(limit:1000,filter:{scriptName:$script,datetime_geq:$start,datetime_leq:$end}) { sum { requests errors subrequests } quantiles { cpuTimeP50 cpuTimeP99 } dimensions { datetime status eventType httpResponseStatus } } } } }`;
+const query = `query Metrics($accountTag: string, $start: string, $end: string, $script: string) { viewer { accounts(filter:{accountTag:$accountTag}) { workersInvocationsAdaptive(limit:1000,filter:{scriptName:$script,datetime_geq:$start,datetime_leq:$end}) { sum { requests errors subrequests } quantiles { cpuTimeP50 cpuTimeP99 } dimensions { datetime status eventType httpResponseStatus scriptVersion } } } } }`;
 const response = await fetch("https://api.cloudflare.com/client/v4/graphql", {
   method: "POST",
   headers: {

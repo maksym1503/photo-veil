@@ -69,7 +69,7 @@ async function state(env: Env) {
   const context = await activeAccount(env);
   const defs: [string, unknown[]][] = [
     [
-      "SELECT * FROM posts WHERE account_id IS ? OR account_id IS NULL ORDER BY scheduled_at DESC LIMIT 30",
+      "SELECT * FROM posts WHERE account_id IS ? OR account_id IS NULL ORDER BY scheduled_at DESC LIMIT 15",
       [context.account_id],
     ],
     [
@@ -139,7 +139,7 @@ async function state(env: Env) {
   const credential = credentials[0] || null;
   return {
     postPagination: {
-      nextOffset: posts.length === 30 ? 30 : null,
+      nextOffset: posts.length === 15 ? 15 : null,
       generation: context.generation,
     },
     accountContext: context,
@@ -466,13 +466,13 @@ export async function handle(req: Request, env: Env): Promise<Response> {
         throw new Fault("pagination_context_conflict", 409);
       const posts = await rows<Post>(
         env,
-        "SELECT * FROM posts WHERE account_id IS ? OR account_id IS NULL ORDER BY scheduled_at DESC LIMIT 30 OFFSET ?",
+        "SELECT * FROM posts WHERE account_id IS ? OR account_id IS NULL ORDER BY scheduled_at DESC LIMIT 15 OFFSET ?",
         c.account_id,
         offset,
       );
       return json({
         posts,
-        nextOffset: posts.length === 30 ? offset + 30 : null,
+        nextOffset: posts.length === 15 ? offset + 15 : null,
         generation: c.generation,
       });
     }

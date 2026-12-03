@@ -47,6 +47,7 @@ const scenarios = [
 ];
 const results = [];
 for (const [name, path, method, n] of scenarios) {
+  const startedAt = new Date().toISOString();
   const samples = [];
   for (let i = 0; i < n; i++) {
     const start = performance.now();
@@ -63,7 +64,7 @@ for (const [name, path, method, n] of scenarios) {
     if (!r.ok) throw Error(name + " failed with HTTP " + r.status);
     samples.push({ http: r.status, wallMs: performance.now() - start });
   }
-  results.push({ name, samples });
+  results.push({ name, startedAt, endedAt: new Date().toISOString(), samples });
   console.log(
     name +
       ": " +

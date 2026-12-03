@@ -147,8 +147,8 @@ async function refresh() {
       throw Error("Account context changed. Refresh the workspace.");
     const loaded = new Map((nextState.posts || []).map((p) => [p.id, p]));
     let nextOffset = pagination?.nextOffset ?? null;
-    // Initial state is page one. At most three further requests bound history to120.
-    for (let page = 1; pagination && nextOffset !== null && page < 4; page++) {
+    // Initial state is page one. At most seven further requests initially load120; older history has an explicit continuation.
+    for (let page = 1; pagination && nextOffset !== null && page < 8; page++) {
       if (!Number.isInteger(nextOffset) || nextOffset < 0)
         throw Error("Invalid post pagination. Refresh the workspace.");
       const result = await api(
@@ -377,6 +377,41 @@ function studio() {
             "",
           )}</div><div class="row"><button class="button" ${busy || ["published", "publishing"].includes(p.status) ? "disabled" : ""}>Save changes</button>${button("Approve draft", "approve", true)}${button("Cancel post", "cancel")}</div></form><div class="preview"><div class="preview-head"><span class="avatar">v</span><div><strong>Veil</strong><small>Threads preview · ${esc(p.category)}</small></div></div><p id="preview-text">${esc(p.text)}</p><div id="preview-media">${media(p)}</div></div><p class="muted">Approval is tied to this exact copy and media. Check the image and the schedule before approving.</p></div></section></div>`)
   );
+}
+async function loadHistory() {
+  const previous = state,
+    sessionToken = token;
+  const offset = previous?.postPagination?.nextOffset;
+  if (busy || !sessionToken || !Number.isInteger(offset)) return;
+  busy = true;
+  render();
+  try {
+    const generation = previous.accountContext.generation;
+    const result = await api(
+      "/api/posts/page?offset=" + offset + "&generation=" + generation,
+    );
+    if (result.generation !== generation || !Array.isArray(result.posts))
+      throw Error("Account context changed. Refresh the workspace.");
+    const loaded = new Map(previous.posts.map((p) => [p.id, p]));
+    for (const post of result.posts) loaded.set(post.id, post);
+    const posts = await fillRevisions([...loaded.values()]);
+    if (token !== sessionToken || state !== previous) return;
+    state = {
+      ...previous,
+      posts,
+      postPagination: {
+        ...previous.postPagination,
+        nextOffset: result.nextOffset,
+        loaded: posts.length,
+        capped: result.nextOffset !== null,
+      },
+    };
+  } catch (e) {
+    notify(e.message);
+  } finally {
+    busy = false;
+    render();
+  }
 }
 async function hydrateMedia() {
   const images = [...document.querySelectorAll("img[data-media]")];
@@ -957,7 +992,7 @@ function render() {
       ? `<div class="error-box" role="alert">${esc(loadError)}</div>`
       : "") +
     (state?.postPagination?.capped
-      ? `<div class="notice">Showing the latest ${state.posts.length} loaded posts. Older history remains preserved; visible counts refer to this loaded history.</div>`
+      ? `<div class="notice">Showing the latest ${state.posts.length} loaded posts. Older history remains preserved; visible counts refer to this loaded history. ${button("Load more history", "load-history")}</div>`
       : "") +
     {
       overview,
@@ -1026,6 +1061,7 @@ document.addEventListener("click", async (e) => {
   const action = e.target.closest("[data-action]")?.dataset.action;
   if (!action) return;
   if (action === "refresh") return refresh();
+  if (action === "load-history") return loadHistory();
   if (action === "generate") {
     location.hash = "exchange";
     return;
