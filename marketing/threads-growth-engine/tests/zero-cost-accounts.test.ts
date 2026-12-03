@@ -409,3 +409,64 @@ test("three-post launch plan spreads promotional drafts to at most one per Easte
   );
   assert.equal(new Set(days).size, 4);
 });
+
+test("zero-cost OAuth starts without a guessed account and leaves identity unreviewed", async () => {
+  const { env } = environment();
+  env.ZERO_COST = "true";
+  env.THREADS_APP_ID = "test-app";
+  env.THREADS_APP_SECRET = "test-only-app-secret";
+  env.OAUTH_REDIRECT_URI = "https://growth.example/oauth/callback";
+  delete env.EXPECTED_THREADS_USER_ID;
+  const response = await worker.fetch(
+    admin(env, "/api/oauth/start", "POST", {}),
+    env,
+  );
+  assert.equal(response.status, 200);
+  const payload = (await response.json()) as { url: string };
+  const url = new URL(payload.url);
+  assert.equal(url.origin, "https://threads.com");
+  assert.equal(url.pathname, "/oauth/authorize");
+  assert.equal(url.searchParams.get("redirect_uri"), env.OAUTH_REDIRECT_URI);
+  assert.ok(url.searchParams.get("state"));
+  assert.match(
+    response.headers.get("set-cookie")!,
+    /HttpOnly; SameSite=Lax; Max-Age=600; Secure/,
+  );
+  const account = await activeAccount(env);
+  assert.equal(account.account_id, null);
+  assert.equal(account.reviewed, 0);
+  assert.equal(
+    (await one<any>(env, "SELECT count(*) n FROM credentials")).n,
+    0,
+  );
+  assert.equal(
+    (await one<any>(env, "SELECT count(*) n FROM pending_connections")).n,
+    0,
+  );
+  assert.equal((await settings(env)).pause, true);
+  assert.equal(env.LIVE_PUBLISHING, "false");
+});
+test("OAuth start fails closed before state creation for missing app config or legacy identity", async () => {
+  for (const missing of [
+    "THREADS_APP_ID",
+    "THREADS_APP_SECRET",
+    "OAUTH_REDIRECT_URI",
+    "EXPECTED_THREADS_USER_ID",
+  ] as const) {
+    const { env } = environment();
+    env.THREADS_APP_ID = "test-app";
+    env.THREADS_APP_SECRET = "test-only-app-secret";
+    env.OAUTH_REDIRECT_URI = "https://growth.example/oauth/callback";
+    env.ZERO_COST = missing === "EXPECTED_THREADS_USER_ID" ? "false" : "true";
+    delete env[missing];
+    const response = await worker.fetch(
+      admin(env, "/api/oauth/start", "POST", {}),
+      env,
+    );
+    assert.equal(response.status, 503);
+    assert.equal(
+      (await one<any>(env, "SELECT count(*) n FROM oauth_states")).n,
+      0,
+    );
+  }
+});

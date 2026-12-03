@@ -67,7 +67,6 @@ for (const p of drafts) {
 }
 const lines = [
   "-- Veil editorial review seed: all posts remain draft; INSERT OR IGNORE preserves existing edits.",
-  "BEGIN TRANSACTION;",
 ];
 for (const a of media.values())
   lines.push(
@@ -131,5 +130,5 @@ for (const p of drafts) {
     `INSERT OR IGNORE INTO posts(${columns.join(",")}) VALUES(${values.map(sql).join(",")});`,
   );
 }
-lines.push("COMMIT;");
+// D1 remote file imports provide atomic rollback; explicit SQL transactions are unsupported.
 process.stdout.write(lines.join("\n") + "\n");

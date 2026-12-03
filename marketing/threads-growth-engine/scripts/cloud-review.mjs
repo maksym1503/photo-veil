@@ -1,5 +1,5 @@
 import {
-  certifyFreeSubscriptions,
+  certifyPlanEvidence,
   parseWranglerConfig,
   assertDedicatedConfig,
   assertExistingReview,
@@ -77,12 +77,27 @@ const rawSubscriptions = await fetch(
     "/subscriptions",
   { headers: { Authorization: "Bearer " + credential.token } },
 );
-if (!rawSubscriptions.ok)
-  throw Error("Subscription verification unavailable; no mutation permitted");
-const freeEvidence = certifyFreeSubscriptions(await rawSubscriptions.json());
+const subscriptionEvidence = await rawSubscriptions.json();
+const evidencePath = ".wrangler/free-plan-attestation.json";
+const ownerEvidence = existsSync(evidencePath)
+  ? JSON.parse(readFileSync(evidencePath, "utf8"))
+  : null;
+const freeEvidence = certifyPlanEvidence(
+  rawSubscriptions.ok ? subscriptionEvidence : null,
+  ownerEvidence,
+  account.id,
+);
 const name = "vail-threads-growth-review";
 const config = parseWranglerConfig(readFileSync("wrangler.jsonc", "utf8"));
 assertDedicatedConfig(config, account.id);
+const subdomain = await api("/accounts/" + account.id + "/workers/subdomain");
+if (!subdomain.subdomain || !/^[a-z0-9-]+$/.test(subdomain.subdomain))
+  throw Error(
+    "Existing workers.dev subdomain required; no domain registration attempted.",
+  );
+const url = "https://" + name + "." + subdomain.subdomain + ".workers.dev";
+config.vars.PUBLIC_ORIGIN = url;
+config.vars.OAUTH_REDIRECT_URI = url + "/oauth/callback";
 const scripts = await api("/accounts/" + account.id + "/workers/scripts");
 const existingWorker = scripts.find((s) => s.id === name);
 const recordPath = ".wrangler/free-review-resource.json";
@@ -176,8 +191,6 @@ command(["deploy"]);
 if (!existingWorker) command(["secret", "put", "ADMIN_TOKEN"], admin + "\n");
 if (!existingWorker)
   command(["secret", "put", "TOKEN_ENCRYPTION_KEY"], encryption + "\n");
-const subdomain = await api("/accounts/" + account.id + "/workers/subdomain");
-const url = "https://" + name + "." + subdomain.subdomain + ".workers.dev";
 const response = await fetch(url + "/api/state", {
   headers: { Authorization: "Bearer " + admin },
 });
@@ -191,6 +204,32 @@ if (
   state.posts.some((p) => p.remote_id)
 )
   throw Error("Remote REVIEW acceptance failed; do not activate.");
+const allPosts = [...state.posts];
+let offset = state.posts.length === 30 ? 30 : null;
+while (offset !== null) {
+  const pageResponse = await fetch(
+    url +
+      "/api/posts/page?offset=" +
+      offset +
+      "&generation=" +
+      state.accountContext.generation,
+    {
+      headers: { Authorization: "Bearer " + admin },
+    },
+  );
+  if (!pageResponse.ok)
+    throw Error("Remote draft pagination acceptance failed");
+  const page = await pageResponse.json();
+  allPosts.push(...page.posts);
+  offset = page.nextOffset;
+}
+if (
+  allPosts.length !== 98 ||
+  allPosts.some((p) => p.remote_id || p.approved_hash || p.status !== "draft")
+)
+  throw Error(
+    "Remote full-calendar REVIEW acceptance failed; do not activate.",
+  );
 if ((await fetch(url + "/api/state")).status !== 401)
   throw Error("Remote authentication acceptance failed.");
 writeFileSync(
@@ -201,8 +240,8 @@ writeFileSync(
       at: new Date().toISOString(),
       mode: state.health.mode,
       paused: state.settings.pause,
-      posts: state.posts.length,
-      freePlanSubscriptionCheck: true,
+      posts: allPosts.length,
+      freePlanEvidence: freeEvidence,
       remoteCpuVerified: false,
     },
     null,

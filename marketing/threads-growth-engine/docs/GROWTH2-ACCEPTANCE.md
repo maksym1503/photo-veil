@@ -1,3 +1,5 @@
+> Historical pre-authentication acceptance below. PR #9 merged after all required checks; the follow-up [remote acceptance](CLOUD-REVIEW-ACCEPTANCE.md) records the real December3 deployment and92-test suite.
+
 # Growth 2.0 acceptance and external status
 
 December 2, 2026. All changes remain isolated under `marketing/threads-growth-engine`. The iOS app, subscription/signing/release configuration, production customer database and existing required CI workflows are untouched.

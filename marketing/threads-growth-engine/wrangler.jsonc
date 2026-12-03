@@ -5,26 +5,28 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": true,
+    "run_worker_first": true
   },
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "growth",
-      "database_id": "REPLACE_WITH_ISOLATED_D1_ID",
-      "migrations_dir": "migrations",
-    },
+      "database_name": "vail-threads-growth-review",
+      "database_id": "75a15acb-aff2-4730-8919-af657e7d8008",
+      "migrations_dir": "migrations"
+    }
   ],
   "triggers": {
-    "crons": ["*/5 * * * *"],
+    "crons": [
+      "*/5 * * * *"
+    ]
   },
   "observability": {
-    "enabled": false,
+    "enabled": false
   },
   "vars": {
     "MODE": "REVIEW",
     "LIVE_PUBLISHING": "false",
-    "PUBLIC_ORIGIN": "http://localhost:8787",
+    "PUBLIC_ORIGIN": "https://vail-threads-growth-review.veil-38f.workers.dev",
     "EXPECTED_THREADS_USER_ID": "",
     "LLM_PROVIDER": "openai",
     "LLM_MODEL": "",
@@ -34,5 +36,7 @@
     "AI_OUTPUT_MICROS_PER_MILLION": "0",
     "ZERO_COST": "true",
     "MEDIA_BACKEND": "assets",
+    "OAUTH_REDIRECT_URI": "https://vail-threads-growth-review.veil-38f.workers.dev/oauth/callback"
   },
+  "account_id": "38fb0d48cb0beef413083f534b7cf090"
 }

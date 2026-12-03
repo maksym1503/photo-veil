@@ -497,8 +497,9 @@ export async function handle(req: Request, env: Env): Promise<Response> {
     if (path === "/api/oauth/start" && req.method === "POST") {
       if (
         !env.THREADS_APP_ID ||
+        !env.THREADS_APP_SECRET ||
         !env.OAUTH_REDIRECT_URI ||
-        !env.EXPECTED_THREADS_USER_ID
+        (!zeroCost(env) && !env.EXPECTED_THREADS_USER_ID)
       )
         throw new Fault("oauth_configuration_missing", 503);
       const { state, session } = await makeState(env);

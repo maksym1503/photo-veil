@@ -2,14 +2,14 @@
 
 The existing Worker/D1 publishing service now supports a **zero additional recurring cost** operating profile. Dot supplies research/copy/strategy through supported GitHub or JSON/Markdown exchange; Cloudflare executes the durable queue; Threads supplies official distribution/feedback. There is no assumed Dot invocation API. Paid generation/critic paths are blocked in this profile, including when keys are accidentally present.
 
-The system remains **paused REVIEW**, unconnected to Meta and not publicly operational. Cloudflare CLI is logged out in this session; remote free-plan/CPU acceptance and deployment are not claimed. [Setup](docs/SETUP.md) gives the supported login/deploy path. No R2, payment method, paid domain or paid monitoring is required; six reviewed images ship with Worker static assets.
+The system remains **paused REVIEW**, unconnected to Meta and not publicly operational. The secured [live REVIEW dashboard](https://vail-threads-growth-review.veil-38f.workers.dev) is deployed in the owner-confirmed Free account; see [remote acceptance](docs/CLOUD-REVIEW-ACCEPTANCE.md) for measured CPU and remaining boundaries. [Setup](docs/SETUP.md) gives the supported login/deploy path. No R2, payment method, paid domain or paid monitoring is required; six reviewed images ship with Worker static assets.
 
 ```sh
 npm ci
 node scripts/local-setup.mjs
 npm run migrate:local
 npm run seed --silent > seed.local.sql
-npx wrangler d1 execute growth --local --file seed.local.sql
+npx wrangler d1 execute DB --local --file seed.local.sql
 npm run check
 npm run dev
 ```
@@ -22,4 +22,4 @@ Imports have strict version/provenance/feature/media/schema checks, digest-based
 
 Read [ADR-002](docs/ADR-002-DOT-HYBRID.md), [Dot instructions](docs/DOT-INSTRUCTIONS.md), [Dot operations](docs/DOT-OPERATIONS.md), [integration contract](docs/DOT-INTEGRATION.md), [free operations/benchmarks](docs/FREE-OPERATIONS.md), [Meta setup/first post](docs/META-CONNECTION.md), [security/QA](docs/SECURITY-QA.md), [runbook](docs/RUNBOOK.md), and [initial calendar](content/calendar.md). The static initial calendar is editorial source material; the reviewed launch plan supplies actual publication dates. No customer photos, app tracking or production customer data are involved.
 
-Owner authorization already covers free REVIEW provisioning/deployment and merge after protected checks. Remaining unavoidable actions are account authentication/permissions, reviewing the actual Threads identity, and approving public activation/first post. Actual remote CPU, account plan, Meta scopes/media ingestion/publication and Dot tasks must be verified before reporting them connected or operational. The old paid-critic autonomous policy stays disabled; any future zero-cost automatic approval policy needs separate bounded owner consent. No native iOS, subscription, signing or CI/release workflow changes are included.
+Owner authorization already covers free REVIEW provisioning/deployment and merge after protected checks. Remaining unavoidable actions are account authentication/permissions, reviewing the actual Threads identity, and approving public activation/first post. Meta scopes/media ingestion/publication and Dot tasks still require actual account verification. The old paid-critic autonomous policy stays disabled; any future zero-cost automatic approval policy needs separate bounded owner consent. No native iOS, subscription, signing or CI/release workflow changes are included.

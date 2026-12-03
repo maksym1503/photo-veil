@@ -13,3 +13,4 @@ export function assertExistingReview(
   accountId: string,
   databaseId: string,
 ): void;
+export function certifyPlanEvidence(response:unknown,attestation:unknown,accountId:string,now?:number):unknown;
