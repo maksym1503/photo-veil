@@ -16,7 +16,7 @@ Restricted OAuth scopes: `account:read user:read workers:write workers_scripts:w
 - Four remote migrations passed. Initial104-query seed imported98 drafts plus6 reviewed media records:98 rows read,600 rows written,372736-byte database. D1 remote imports reject explicit BEGIN/COMMIT; seed now relies on supported file-import atomic rollback. INSERT OR IGNORE preserves existing content.
 - Worker startup2ms;112.18KiB code upload,29.73KiB gzip. Eleven static files uploaded. Free workers.dev hostname reused; no domain purchase or subdomain registration.
 - Two secrets installed using supported `wrangler secret put` stdin: ADMIN_TOKEN and TOKEN_ENCRYPTION_KEY. No Meta/AI secrets were configured.
-- Public origin and OAuth callback are the deployed HTTPS host, not localhost. Scheduler configured `*/5 * * * *` (288/day); configuration alone is not evidence that a scheduled callback executed.
+- Public origin and OAuth callback are the deployed HTTPS host, not localhost. Scheduler configured `*/5 * * * *` (288/day). Cloudflare GraphQL recorded an actual `eventType=cron` invocation at14:25:04UTC, status success,0errors/0subrequests,5.306ms CPU. This proves a real cloud scheduled callback ran; manual tick results are recorded separately.
 - Remote authenticated state succeeds; unauthenticated API returns401. All98 posts checked across generation-pinned pages: draft, no approval hash, no remote publication ID. No autonomous approval policy; live and AI disabled; paused true.
 
 ## Measurements and limits
@@ -28,6 +28,8 @@ See `content/benchmarks/remote-review.json` for actual provider telemetry and re
 Free account limits checked against official documentation:100000 requests/day;10ms CPU per HTTP or cron invocation;50 subrequests;D1 5million rows read/day,100000 rows written/day,500MB/database and5GB/account. One dedicated DB and one cron fit free resource-count limits. No billing enabled; quota exhaustion stops work rather than upgrades. Application `usage_daily` observations exclude other services and final metering-write reads. They are not a provider invoice.
 
 Reproduce the70-request paused REVIEW workload using `node scripts/benchmark-remote-review.mjs`, then query provider CPU after telemetry ingestion. Its elapsed times measure wall time only.
+
+Actual sampled REVIEW telemetry includes a highest reported p99 CPU8.71ms and0execution errors. The first recorded real cron used5.306ms. Account-wide daily analytics at14:23UTC reported180requests,30807D1rows read and875written; these are timestamped observations, not a projection. Database metadata confirms372736bytes. Later provider totals and exact measurement times are in the retained JSON. The remote benchmark now also checks each tick response body for paused=true/no error instead of equating HTTP200 with successful scheduler work.
 
 Read-only telemetry: `npm run metrics:remote`. It uses official Wrangler OAuth in process memory and saves ignored sanitized metrics. No logging service or paid monitoring is activated.
 

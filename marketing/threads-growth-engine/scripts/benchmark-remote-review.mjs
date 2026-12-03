@@ -55,7 +55,11 @@ for (const [name, path, method, n] of scenarios) {
       headers,
       body: method === "POST" ? "{}" : undefined,
     });
-    await r.arrayBuffer();
+    if (name === "paused-tick") {
+      const result = await r.json();
+      if (result.paused !== true || result.error)
+        throw Error("Paused scheduler acceptance failed");
+    } else await r.arrayBuffer();
     if (!r.ok) throw Error(name + " failed with HTTP " + r.status);
     samples.push({ http: r.status, wallMs: performance.now() - start });
   }

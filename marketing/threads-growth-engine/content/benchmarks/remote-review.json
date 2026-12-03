@@ -1,12 +1,12 @@
 {
-  "at": "2026-12-03T14:22:26.294026+00:00",
+  "at": "2026-12-03T14:27:51.117099+00:00",
   "host": "https://vail-threads-growth-review.veil-38f.workers.dev",
   "environment": "paused REVIEW; live false; AI false; ZERO_COST true",
   "planEvidence": "Actual owner dashboard confirmation of Workers and Observability Free; subscriptions API403; no billing-write scope",
   "scope": "Unconnected REVIEW. No actual Meta OAuth/publication or import to a confirmed real account has been exercised.",
   "provider": {
-    "at": "2026-12-03T14:22:03.216Z",
-    "start": "2026-12-02T14:22:03.216Z",
+    "at": "2026-12-03T14:27:31.046Z",
+    "start": "2026-12-02T14:27:31.046Z",
     "source": "Cloudflare GraphQL workersInvocationsAdaptive",
     "cpuUnit": "microseconds",
     "sampled": true,
@@ -25,7 +25,41 @@
         },
         "sum": {
           "errors": 0,
-          "requests": 6,
+          "requests": 9,
+          "subrequests": 0
+        }
+      },
+      {
+        "dimensions": {
+          "datetime": "2026-12-03T14:21:38Z",
+          "eventType": "fetch",
+          "httpResponseStatus": 503,
+          "status": "success"
+        },
+        "quantiles": {
+          "cpuTimeP50": 779,
+          "cpuTimeP99": 779
+        },
+        "sum": {
+          "errors": 0,
+          "requests": 1,
+          "subrequests": 0
+        }
+      },
+      {
+        "dimensions": {
+          "datetime": "2026-12-03T14:21:37Z",
+          "eventType": "fetch",
+          "httpResponseStatus": 200,
+          "status": "success"
+        },
+        "quantiles": {
+          "cpuTimeP50": 6113,
+          "cpuTimeP99": 6113
+        },
+        "sum": {
+          "errors": 0,
+          "requests": 1,
           "subrequests": 0
         }
       },
@@ -65,18 +99,18 @@
       },
       {
         "dimensions": {
-          "datetime": "2026-12-03T14:15:28Z",
+          "datetime": "2026-12-03T14:15:29Z",
           "eventType": "fetch",
-          "httpResponseStatus": 200,
+          "httpResponseStatus": 401,
           "status": "success"
         },
         "quantiles": {
-          "cpuTimeP50": 2573,
-          "cpuTimeP99": 5575
+          "cpuTimeP50": 1099,
+          "cpuTimeP99": 1099
         },
         "sum": {
           "errors": 0,
-          "requests": 2,
+          "requests": 1,
           "subrequests": 0
         }
       },
@@ -99,18 +133,18 @@
       },
       {
         "dimensions": {
-          "datetime": "2026-12-03T14:15:29Z",
+          "datetime": "2026-12-03T14:15:28Z",
           "eventType": "fetch",
-          "httpResponseStatus": 401,
+          "httpResponseStatus": 200,
           "status": "success"
         },
         "quantiles": {
-          "cpuTimeP50": 1099,
-          "cpuTimeP99": 1099
+          "cpuTimeP50": 2573,
+          "cpuTimeP99": 5575
         },
         "sum": {
           "errors": 0,
-          "requests": 1,
+          "requests": 2,
           "subrequests": 0
         }
       },
@@ -128,6 +162,23 @@
         "sum": {
           "errors": 0,
           "requests": 2,
+          "subrequests": 0
+        }
+      },
+      {
+        "dimensions": {
+          "datetime": "2026-12-03T14:26:07Z",
+          "eventType": "fetch",
+          "httpResponseStatus": 200,
+          "status": "success"
+        },
+        "quantiles": {
+          "cpuTimeP50": 3216,
+          "cpuTimeP99": 5047
+        },
+        "sum": {
+          "errors": 0,
+          "requests": 4,
           "subrequests": 0
         }
       },
@@ -156,13 +207,13 @@
           "status": "success"
         },
         "quantiles": {
-          "cpuTimeP50": 618,
-          "cpuTimeP99": 673
+          "cpuTimeP50": 660,
+          "cpuTimeP99": 1556
         },
         "sum": {
           "errors": 0,
-          "requests": 2,
-          "subrequests": 2
+          "requests": 6,
+          "subrequests": 6
         }
       },
       {
@@ -190,12 +241,12 @@
           "status": "success"
         },
         "quantiles": {
-          "cpuTimeP50": 2085,
+          "cpuTimeP50": 2171,
           "cpuTimeP99": 2551
         },
         "sum": {
           "errors": 0,
-          "requests": 6,
+          "requests": 7,
           "subrequests": 0
         }
       },
@@ -337,18 +388,120 @@
       },
       {
         "dimensions": {
+          "datetime": "2026-12-03T14:26:14Z",
+          "eventType": "fetch",
+          "httpResponseStatus": 200,
+          "status": "success"
+        },
+        "quantiles": {
+          "cpuTimeP50": 907,
+          "cpuTimeP99": 7624
+        },
+        "sum": {
+          "errors": 0,
+          "requests": 8,
+          "subrequests": 4
+        }
+      },
+      {
+        "dimensions": {
+          "datetime": "2026-12-03T14:26:08Z",
+          "eventType": "fetch",
+          "httpResponseStatus": 200,
+          "status": "success"
+        },
+        "quantiles": {
+          "cpuTimeP50": 4527,
+          "cpuTimeP99": 8355
+        },
+        "sum": {
+          "errors": 0,
+          "requests": 9,
+          "subrequests": 0
+        }
+      },
+      {
+        "dimensions": {
+          "datetime": "2026-12-03T14:26:09Z",
+          "eventType": "fetch",
+          "httpResponseStatus": 200,
+          "status": "success"
+        },
+        "quantiles": {
+          "cpuTimeP50": 3888,
+          "cpuTimeP99": 4808
+        },
+        "sum": {
+          "errors": 0,
+          "requests": 7,
+          "subrequests": 0
+        }
+      },
+      {
+        "dimensions": {
+          "datetime": "2026-12-03T14:21:38Z",
+          "eventType": "fetch",
+          "httpResponseStatus": 200,
+          "status": "success"
+        },
+        "quantiles": {
+          "cpuTimeP50": 3119,
+          "cpuTimeP99": 3119
+        },
+        "sum": {
+          "errors": 0,
+          "requests": 1,
+          "subrequests": 0
+        }
+      },
+      {
+        "dimensions": {
+          "datetime": "2026-12-03T14:26:15Z",
+          "eventType": "fetch",
+          "httpResponseStatus": 200,
+          "status": "success"
+        },
+        "quantiles": {
+          "cpuTimeP50": 2001,
+          "cpuTimeP99": 6519
+        },
+        "sum": {
+          "errors": 0,
+          "requests": 15,
+          "subrequests": 0
+        }
+      },
+      {
+        "dimensions": {
+          "datetime": "2026-12-03T14:26:11Z",
+          "eventType": "fetch",
+          "httpResponseStatus": 200,
+          "status": "success"
+        },
+        "quantiles": {
+          "cpuTimeP50": 2227,
+          "cpuTimeP99": 3188
+        },
+        "sum": {
+          "errors": 0,
+          "requests": 8,
+          "subrequests": 0
+        }
+      },
+      {
+        "dimensions": {
           "datetime": "2026-12-03T14:21:36Z",
           "eventType": "fetch",
           "httpResponseStatus": 200,
           "status": "success"
         },
         "quantiles": {
-          "cpuTimeP50": 3824,
-          "cpuTimeP99": 3824
+          "cpuTimeP50": 1385,
+          "cpuTimeP99": 4786
         },
         "sum": {
           "errors": 0,
-          "requests": 1,
+          "requests": 8,
           "subrequests": 0
         }
       },
@@ -360,12 +513,29 @@
           "status": "success"
         },
         "quantiles": {
-          "cpuTimeP50": 1781,
+          "cpuTimeP50": 3464,
           "cpuTimeP99": 8710
         },
         "sum": {
           "errors": 0,
-          "requests": 4,
+          "requests": 9,
+          "subrequests": 0
+        }
+      },
+      {
+        "dimensions": {
+          "datetime": "2026-12-03T14:25:04Z",
+          "eventType": "cron",
+          "httpResponseStatus": 0,
+          "status": "success"
+        },
+        "quantiles": {
+          "cpuTimeP50": 5306,
+          "cpuTimeP99": 5306
+        },
+        "sum": {
+          "errors": 0,
+          "requests": 1,
           "subrequests": 0
         }
       },
@@ -411,12 +581,12 @@
           "status": "success"
         },
         "quantiles": {
-          "cpuTimeP50": 2750,
+          "cpuTimeP50": 1785,
           "cpuTimeP99": 5006
         },
         "sum": {
           "errors": 0,
-          "requests": 4,
+          "requests": 8,
           "subrequests": 0
         }
       },
@@ -433,7 +603,7 @@
         },
         "sum": {
           "errors": 0,
-          "requests": 3,
+          "requests": 7,
           "subrequests": 0
         }
       },
@@ -456,6 +626,23 @@
       },
       {
         "dimensions": {
+          "datetime": "2026-12-03T14:18:06Z",
+          "eventType": "fetch",
+          "httpResponseStatus": 401,
+          "status": "success"
+        },
+        "quantiles": {
+          "cpuTimeP50": 536,
+          "cpuTimeP99": 1026
+        },
+        "sum": {
+          "errors": 0,
+          "requests": 3,
+          "subrequests": 0
+        }
+      },
+      {
+        "dimensions": {
           "datetime": "2026-12-03T14:16:24Z",
           "eventType": "fetch",
           "httpResponseStatus": 200,
@@ -473,18 +660,35 @@
       },
       {
         "dimensions": {
-          "datetime": "2026-12-03T14:18:06Z",
+          "datetime": "2026-12-03T14:26:13Z",
           "eventType": "fetch",
-          "httpResponseStatus": 401,
+          "httpResponseStatus": 200,
           "status": "success"
         },
         "quantiles": {
-          "cpuTimeP50": 536,
-          "cpuTimeP99": 1026
+          "cpuTimeP50": 1125,
+          "cpuTimeP99": 6562
         },
         "sum": {
           "errors": 0,
-          "requests": 3,
+          "requests": 7,
+          "subrequests": 6
+        }
+      },
+      {
+        "dimensions": {
+          "datetime": "2026-12-03T14:26:12Z",
+          "eventType": "fetch",
+          "httpResponseStatus": 200,
+          "status": "success"
+        },
+        "quantiles": {
+          "cpuTimeP50": 5241,
+          "cpuTimeP99": 7735
+        },
+        "sum": {
+          "errors": 0,
+          "requests": 16,
           "subrequests": 0
         }
       },
@@ -503,6 +707,23 @@
           "errors": 0,
           "requests": 3,
           "subrequests": 3
+        }
+      },
+      {
+        "dimensions": {
+          "datetime": "2026-12-03T14:21:35Z",
+          "eventType": "fetch",
+          "httpResponseStatus": 200,
+          "status": "success"
+        },
+        "quantiles": {
+          "cpuTimeP50": 1569,
+          "cpuTimeP99": 7569
+        },
+        "sum": {
+          "errors": 0,
+          "requests": 4,
+          "subrequests": 2
         }
       },
       {
@@ -558,19 +779,36 @@
       },
       {
         "dimensions": {
+          "datetime": "2026-12-03T14:26:06Z",
+          "eventType": "fetch",
+          "httpResponseStatus": 200,
+          "status": "success"
+        },
+        "quantiles": {
+          "cpuTimeP50": 4206,
+          "cpuTimeP99": 11699
+        },
+        "sum": {
+          "errors": 0,
+          "requests": 5,
+          "subrequests": 0
+        }
+      },
+      {
+        "dimensions": {
           "datetime": "2026-12-03T14:21:33Z",
           "eventType": "fetch",
           "httpResponseStatus": 200,
           "status": "success"
         },
         "quantiles": {
-          "cpuTimeP50": 3732,
-          "cpuTimeP99": 4415
+          "cpuTimeP50": 3421,
+          "cpuTimeP99": 4450
         },
         "sum": {
           "errors": 0,
-          "requests": 5,
-          "subrequests": 0
+          "requests": 9,
+          "subrequests": 2
         }
       },
       {
@@ -587,6 +825,23 @@
         "sum": {
           "errors": 0,
           "requests": 3,
+          "subrequests": 0
+        }
+      },
+      {
+        "dimensions": {
+          "datetime": "2026-12-03T14:26:10Z",
+          "eventType": "fetch",
+          "httpResponseStatus": 200,
+          "status": "success"
+        },
+        "quantiles": {
+          "cpuTimeP50": 2622,
+          "cpuTimeP99": 3525
+        },
+        "sum": {
+          "errors": 0,
+          "requests": 7,
           "subrequests": 0
         }
       },
@@ -659,66 +914,67 @@
         }
       }
     ],
-    "requests": 141,
+    "requests": 267,
     "errors": 0,
-    "maxReportedP99Ms": 8.71
+    "maxReportedP99Ms": 11.699
   },
   "workload": {
-    "at": "2026-12-03T14:21:37.037Z",
+    "at": "2026-12-03T14:26:15.902Z",
     "cpuMeasured": false,
+    "pausedTickBodyVerified": true,
     "scenarios": [
       {
         "name": "state",
         "requests": 20,
         "httpStatuses": [200],
-        "wallMsMedian": 121.84390100000019
+        "wallMsMedian": 128.11722099999997
       },
       {
         "name": "paused-tick",
         "requests": 20,
         "httpStatuses": [200],
-        "wallMsMedian": 116.75577299999986
+        "wallMsMedian": 130.50090499999988
       },
       {
         "name": "launch-preview",
         "requests": 10,
         "httpStatuses": [200],
-        "wallMsMedian": 97.06066999999985
+        "wallMsMedian": 126.9377999999997
       },
       {
         "name": "media",
         "requests": 10,
         "httpStatuses": [200],
-        "wallMsMedian": 115.70933199999945
+        "wallMsMedian": 122.17193099999986
       },
       {
         "name": "export",
         "requests": 5,
         "httpStatuses": [200],
-        "wallMsMedian": 154.18048099999942
+        "wallMsMedian": 165.8693519999997
       },
       {
         "name": "report",
         "requests": 5,
         "httpStatuses": [200],
-        "wallMsMedian": 74.99225400000068
+        "wallMsMedian": 88.55065800000011
       }
     ],
     "beforeApplicationUsage": [
       {
         "day": "2026-12-03",
-        "invocations": 75,
-        "db_reads": 16919,
-        "db_writes": 75,
+        "invocations": 139,
+        "db_reads": 29532,
+        "db_writes": 140,
         "alerts": 0
       }
     ],
     "afterApplicationUsage": [
       {
         "day": "2026-12-03",
-        "invocations": 136,
-        "db_reads": 29113,
-        "db_writes": 136,
+        "invocations": 200,
+        "db_reads": 41726,
+        "db_writes": 201,
         "alerts": 0
       }
     ]
@@ -739,10 +995,60 @@
     "passed": 29,
     "scope": "Read-only real Cloudflare REVIEW deployment; no content/schedule/identity/settings mutations"
   },
-  "scheduledCronObserved": false,
+  "scheduledCronObserved": true,
   "limitations": [
     "Provider telemetry is sampled and may lag; reported p99 is not a worst-case bound.",
     "Application usage excludes other resources and final meter write reads.",
     "Free quotas stop work; no paid fallback."
-  ]
+  ],
+  "accountUsage": {
+    "at": "2026-12-03T14:23:29.239Z",
+    "start": "2026-12-03T00:00:00Z",
+    "http": 200,
+    "data": {
+      "viewer": {
+        "accounts": [
+          {
+            "d1AnalyticsAdaptiveGroups": [
+              {
+                "sum": {
+                  "readQueries": 999,
+                  "rowsRead": 30807,
+                  "rowsWritten": 875,
+                  "writeQueries": 180
+                }
+              }
+            ],
+            "d1StorageAdaptiveGroups": [],
+            "workersInvocationsAdaptive": [
+              {
+                "sum": {
+                  "errors": 0,
+                  "requests": 180
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "errors": null
+  },
+  "dedicatedDatabaseMetadata": {
+    "http": 200,
+    "success": true,
+    "database": {
+      "uuid": "75a15acb-aff2-4730-8919-af657e7d8008",
+      "name": "vail-threads-growth-review",
+      "created_at": "2026-12-03T14:14:08.471Z",
+      "version": "production",
+      "num_tables": 22,
+      "file_size": 372736,
+      "running_in_region": "EEUR",
+      "read_replication": {
+        "mode": "disabled"
+      },
+      "jurisdiction": null
+    }
+  }
 }
