@@ -1,0 +1,38 @@
+{
+  "name": "vail-threads-growth-review",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-30",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "growth",
+      "database_id": "REPLACE_WITH_ISOLATED_D1_ID",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "triggers": {
+    "crons": ["*/5 * * * *"],
+  },
+  "observability": {
+    "enabled": false,
+  },
+  "vars": {
+    "MODE": "REVIEW",
+    "LIVE_PUBLISHING": "false",
+    "PUBLIC_ORIGIN": "http://localhost:8787",
+    "EXPECTED_THREADS_USER_ID": "",
+    "LLM_PROVIDER": "openai",
+    "LLM_MODEL": "",
+    "AI_ENABLED": "false",
+    "AI_REQUEST_RESERVE_MICROS": "100000",
+    "AI_INPUT_MICROS_PER_MILLION": "0",
+    "AI_OUTPUT_MICROS_PER_MILLION": "0",
+    "ZERO_COST": "true",
+    "MEDIA_BACKEND": "assets",
+  },
+}

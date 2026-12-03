@@ -1,0 +1,97 @@
+{
+  "layer": "Temporary local UI contract fixture; not live provider/account integration",
+  "screens": [
+    {
+      "screen": "overview",
+      "width": 1440,
+      "noOverflow": true
+    },
+    {
+      "screen": "calendar",
+      "width": 1440,
+      "noOverflow": true
+    },
+    {
+      "screen": "studio",
+      "width": 1440,
+      "noOverflow": true
+    },
+    {
+      "screen": "analytics",
+      "width": 1440,
+      "noOverflow": true
+    },
+    {
+      "screen": "audience",
+      "width": 1440,
+      "noOverflow": true
+    },
+    {
+      "screen": "strategy",
+      "width": 1440,
+      "noOverflow": true
+    },
+    {
+      "screen": "settings",
+      "width": 1440,
+      "noOverflow": true
+    },
+    {
+      "screen": "exchange",
+      "width": 1440,
+      "noOverflow": true
+    },
+    {
+      "screen": "overview",
+      "width": 390,
+      "noOverflow": true
+    },
+    {
+      "screen": "calendar",
+      "width": 390,
+      "noOverflow": true
+    },
+    {
+      "screen": "studio",
+      "width": 390,
+      "noOverflow": true
+    },
+    {
+      "screen": "analytics",
+      "width": 390,
+      "noOverflow": true
+    },
+    {
+      "screen": "audience",
+      "width": 390,
+      "noOverflow": true
+    },
+    {
+      "screen": "strategy",
+      "width": 390,
+      "noOverflow": true
+    },
+    {
+      "screen": "settings",
+      "width": 390,
+      "noOverflow": true
+    },
+    {
+      "screen": "exchange",
+      "width": 390,
+      "noOverflow": true
+    }
+  ],
+  "checks": [
+    "eight screens at1440/390",
+    "3default5max",
+    "no paid model/budget/auto-generation controls",
+    "freeTier usage shown",
+    "pending identity review/confirm payload",
+    "switch expected_generation payload",
+    "preview before launch/apply payload",
+    "10draft file import payload",
+    "no paid generation route called",
+    "no runtime errors"
+  ]
+}

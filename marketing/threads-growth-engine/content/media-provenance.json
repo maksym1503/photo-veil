@@ -1,0 +1,60 @@
+[
+  {
+    "key": "two-layer-check.png",
+    "source": "content/artwork/two-layer-check.svg",
+    "kind": "original code-rendered educational artwork",
+    "renderer": "Installed Google Chrome headless; RGB PNG normalized with Pillow",
+    "sha256": "5fc4dee06da70bf9e3aa9ec6d681c185e590a571d32c48be3154cbfada9ce784",
+    "approved": true,
+    "approval_scope": "Editorial seed only; publication requires exact-content approval"
+  },
+  {
+    "key": "export-check.png",
+    "source": "content/artwork/export-check.svg",
+    "kind": "original code-rendered educational artwork",
+    "renderer": "Installed Google Chrome headless; RGB PNG normalized with Pillow",
+    "sha256": "92307d1af2e99ea284fa8dfec79fa05f4096c3decb930dc9f8695927756237ff",
+    "approved": true,
+    "approval_scope": "Editorial seed only; publication requires exact-content approval"
+  },
+  {
+    "key": "watermark-boundary.png",
+    "source": "content/artwork/watermark-boundary.svg",
+    "kind": "original code-rendered educational artwork",
+    "renderer": "Installed Google Chrome headless; RGB PNG normalized with Pillow",
+    "sha256": "afe67dea76c45516c866ae330cb7718ec709ad11410f69ce7aeb0251c41ea95a",
+    "approved": true,
+    "approval_scope": "Editorial seed only; publication requires exact-content approval"
+  },
+  {
+    "key": "location-check.png",
+    "source": "content/artwork/location-check.svg",
+    "kind": "original code-rendered educational artwork",
+    "renderer": "Installed Google Chrome headless; RGB PNG normalized with Pillow",
+    "sha256": "763de2e8d1f444f81d06776937ef241bd6c7a3c25736731d8e7255de78c10468",
+    "approved": true,
+    "approval_scope": "Editorial seed only; publication requires exact-content approval"
+  },
+  {
+    "key": "club-run-face.png",
+    "source": "Documentation/Marketing/AppStore/Production/ClubRun/revisions/2026-11-26-reference-reconstruction/en-US/01-blur-the-face.png",
+    "source_sha256": "ad05831d8345ce7cf4ed50881a8da6ce7098fd204bdb4e810744c416524625aa",
+    "kind": "Proportional resize of owner-approved genuine product artwork",
+    "transformation": "1320\u00d72868 to 660\u00d71434 using Lanczos; no added or invented UI",
+    "sha256": "ae202e38d8499a0ba70d78fa09edd960dd07656bbaf5176945be2136dd4de73d",
+    "approved": true,
+    "approval_reference": "Documentation/Marketing/AppStore/Production/ClubRun/APPROVAL.md",
+    "photography": "Staged synthetic campaign photography; not a customer or endorsement"
+  },
+  {
+    "key": "club-run-plate.png",
+    "source": "Documentation/Marketing/AppStore/Production/ClubRun/revisions/2026-11-26-reference-reconstruction/en-US/02-hide-the-plate.png",
+    "source_sha256": "a6edbc5c9ec7cf317547da87643ce2504ff81e9eab77145faf3f06c35d03485e",
+    "kind": "Proportional resize of owner-approved genuine product artwork",
+    "transformation": "1320\u00d72868 to 660\u00d71434 using Lanczos; no added or invented UI",
+    "sha256": "578ead083a292796142ec9572d85b52f38d26611504772e43e71238f3358ac1e",
+    "approved": true,
+    "approval_reference": "Documentation/Marketing/AppStore/Production/ClubRun/APPROVAL.md",
+    "photography": "Staged synthetic campaign photography; not a customer or endorsement"
+  }
+]

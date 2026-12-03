@@ -1,0 +1,78 @@
+{
+  "at": "2026-12-02T20:15:31.679Z",
+  "environment": "local workerd via Wrangler; V8 CPU sampling, not Cloudflare production CPU enforcement",
+  "samplingMicros": 100,
+  "remoteVerified": false,
+  "scenarios": [
+    {
+      "name": "state-98-drafts",
+      "requests": 20,
+      "wallMedianMs": 27.955204999999978,
+      "wallP95Ms": 35.122420999999974,
+      "sampledV8ActiveMsPerRequest": 20.4317,
+      "profileSamples": 861
+    },
+    {
+      "name": "paused-cron",
+      "requests": 20,
+      "wallMedianMs": 16.942633999999998,
+      "wallP95Ms": 20.239636999999902,
+      "sampledV8ActiveMsPerRequest": 12.72785,
+      "profileSamples": 313
+    },
+    {
+      "name": "launch-preview-98",
+      "requests": 10,
+      "wallMedianMs": 15.27204800000004,
+      "wallP95Ms": 18.51229000000012,
+      "sampledV8ActiveMsPerRequest": 9.718,
+      "profileSamples": 318
+    },
+    {
+      "name": "media-1.5MB",
+      "requests": 10,
+      "wallMedianMs": 14.539503999999852,
+      "wallP95Ms": 21.991515000000163,
+      "sampledV8ActiveMsPerRequest": 9.8643,
+      "profileSamples": 19
+    }
+  ],
+  "d1Observed": {
+    "mode": "ZERO_COST",
+    "cronMinutes": 5,
+    "limits": {
+      "requestsPerDay": 100000,
+      "cpuMs": 10,
+      "subrequestsPerInvocation": 50,
+      "d1ReadsPerDay": 5000000,
+      "d1WritesPerDay": 100000,
+      "d1StorageBytes": 5000000000,
+      "cronMinutes": 5,
+      "maxDailyPosts": 5,
+      "maxCarousel": 4
+    },
+    "usage": [
+      {
+        "day": "2026-12-02",
+        "invocations": 50,
+        "db_reads": 10550,
+        "db_writes": 110,
+        "alerts": 0
+      }
+    ],
+    "providerUsageVerified": false,
+    "paidAI": "blocked",
+    "media": "reviewed static assets",
+    "note": "Provider account totals and remote CPU require authenticated Cloudflare metrics. Exhaustion stops work; no upgrades."
+  },
+  "projection": {
+    "cronInvocationsPerDay": 288,
+    "postsPerDay": 3,
+    "maxPostsPerDay": 5
+  },
+  "limitations": [
+    "V8 sampling is approximate and omits native/provider CPU and other processes.",
+    "Wall time includes D1/network I/O and is not CPU billing.",
+    "Actual remote CPU/quota/plan acceptance requires Cloudflare account authorization."
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "target": "http://localhost:8792",
+  "layer": "Actual isolated local Wrangler/D1, no API fixture",
+  "checks": [
+    {
+      "check": "Real state page bounded to30",
+      "passed": true,
+      "details": {
+        "status": 200,
+        "posts": 30
+      }
+    },
+    {
+      "check": "Generation-pinned page 30",
+      "passed": true,
+      "details": {
+        "status": 200,
+        "posts": 30,
+        "generation": 0
+      }
+    },
+    {
+      "check": "Generation-pinned page 60",
+      "passed": true,
+      "details": {
+        "status": 200,
+        "posts": 30,
+        "generation": 0
+      }
+    },
+    {
+      "check": "Generation-pinned page 90",
+      "passed": true,
+      "details": {
+        "status": 200,
+        "posts": 8,
+        "generation": 0
+      }
+    },
+    {
+      "check": "Full seeded history afterfour bounded requests",
+      "passed": true,
+      "details": {
+        "posts": 98,
+        "requests": 4,
+        "nextOffset": null
+      }
+    },
+    {
+      "check": "Stale page context rejected",
+      "passed": true,
+      "details": {
+        "status": 409,
+        "error": "pagination_context_conflict"
+      }
+    },
+    {
+      "check": "No-auth denial /api/state",
+      "passed": true,
+      "details": {
+        "status": 401,
+        "bytes": 24
+      }
+    },
+    {
+      "check": "No-auth denial /api/exchange/export",
+      "passed": true,
+      "details": {
+        "status": 401,
+        "bytes": 24
+      }
+    },
+    {
+      "check": "No-auth denial /media/club-run-face.png",
+      "passed": true,
+      "details": {
+        "status": 401,
+        "bytes": 24
+      }
+    },
+    {
+      "check": "No-auth denial /%6dedia/club-run-face.png",
+      "passed": true,
+      "details": {
+        "status": 404,
+        "bytes": 21
+      }
+    },
+    {
+      "check": "No-auth denial /media%2Fclub-run-face.png",
+      "passed": true,
+      "details": {
+        "status": 404,
+        "bytes": 21
+      }
+    },
+    {
+      "check": "No-auth denial /%256dedia/club-run-face.png",
+      "passed": true,
+      "details": {
+        "status": 404,
+        "bytes": 21
+      }
+    },
+    {
+      "check": "No-auth denial /.dev.vars",
+      "passed": true,
+      "details": {
+        "status": 404,
+        "bytes": 21
+      }
+    },
+    {
+      "check": "Zero-cost paidAI blocked",
+      "passed": true,
+      "details": {
+        "status": 403,
+        "error": "paid_ai_forbidden_zero_cost"
+      }
+    },
+    {
+      "check": "Preview hasno writeauthority",
+      "passed": true,
+      "details": {
+        "status": 200,
+        "planned": 98,
+        "account": null
+      }
+    },
+    {
+      "check": "Unconfirmedidentity blocks apply",
+      "passed": true,
+      "details": {
+        "status": 409,
+        "error": "review_account_before_launch"
+      }
+    },
+    {
+      "check": "Actual ten-draft package import",
+      "passed": true,
+      "details": {
+        "status": 200,
+        "imported": 10,
+        "replayed": false
+      }
+    },
+    {
+      "check": "Actual identical replay idempotent",
+      "passed": true,
+      "details": {
+        "status": 200,
+        "replayed": true
+      }
+    },
+    {
+      "check": "Actual packagecollision rejected",
+      "passed": true,
+      "details": {
+        "status": 409,
+        "error": "exchange_package_collision"
+      }
+    },
+    {
+      "check": "Actual JSON export scoped/unapproved",
+      "passed": true,
+      "details": {
+        "status": 200,
+        "posts": 108,
+        "snapshots": 0
+      }
+    },
+    {
+      "check": "Importsource IDs are fresh internal drafts",
+      "passed": true,
+      "details": {
+        "freshDrafts": 10
+      }
+    },
+    {
+      "check": "Actual Markdown export",
+      "passed": true,
+      "details": {
+        "status": 200,
+        "bytes": 26954
+      }
+    },
+    {
+      "check": "No account/live/AI activation",
+      "passed": true,
+      "details": {
+        "account": null,
+        "paused": true,
+        "mode": "ZERO_COST",
+        "usage": 0
+      }
+    }
+  ],
+  "sampleDraftsLeftForReview": 10
+}

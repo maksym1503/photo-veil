@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "package_id": "football-transition-2026-12-example-v1",
+  "source": {
+    "kind": "repository",
+    "author": "Veil editorial preparation",
+    "reference": "content/exchange/football-transition-v1.json"
+  },
+  "created_at": "2026-12-02T12:00:00Z",
+  "strategy_version": "football-transition-v1",
+  "destination_account_id": null,
+  "drafts": [
+    {
+      "id": "football-transition-01",
+      "text": "The best part of the match-day photo is often the person next to you, not the scoreboard. Ask before putting the whole group on a public feed.",
+      "original_text": "The best part of the match-day photo is often the person next to you, not the scoreboard. Ask before putting the whole group on a public feed.",
+      "category": "everyday",
+      "feature_refs": [],
+      "media": [],
+      "scheduled_at": "2026-12-03T15:15:00Z",
+      "topic": "Match-day photos",
+      "hook": "The best part of the match-day photo is often the person next to you, not the scoreboard",
+      "hook_type": "observation",
+      "style": "Warm, practical American English",
+      "audience": "Existing football followers; inclusive US adults 40–65+",
+      "campaign_link": null,
+      "quality": {
+        "notes": [
+          "Hypothetical editorial scenario; no testimonial, player endorsement, or claim of football affiliation."
+        ]
+      },
+      "approval_state": "unreviewed"
+    },
+    {
+      "id": "football-transition-02",
+      "text": "Football photos have a familiar cast: one person watching the match, one finding the camera, and one holding a scarf directly over somebody else’s face.",
+      "original_text": "Football photos have a familiar cast: one person watching the match, one finding the camera, and one holding a scarf directly over somebody else’s face.",
+      "category": "humor",
+      "feature_refs": [],
+      "media": [],
+      "scheduled_at": "2026-12-03T20:20:00Z",
+      "topic": "Supporter traditions",
+      "hook": "Football photos have a familiar cast: one person watching the match, one finding the camera, and one holding a scarf directly over somebody else’s face",
+      "hook_type": "humor",
+      "style": "Warm, practical American English",
+      "audience": "Existing football followers; inclusive US adults 40–65+",
+      "campaign_link": null,
+      "quality": {
+        "notes": [
+          "Hypothetical editorial scenario; no testimonial, player endorsement, or claim of football affiliation."
+        ]
+      },
+      "approval_state": "unreviewed"
+    },
+    {
+      "id": "football-transition-03",
+      "text": "When your group takes a match-day picture, who decides which version goes online: the photographer, the group chat, or anyone who asks to stay out of it?",
+      "original_text": "When your group takes a match-day picture, who decides which version goes online: the photographer, the group chat, or anyone who asks to stay out of it?",
+      "category": "question",
+      "feature_refs": [],
+      "media": [],
+      "scheduled_at": "2026-12-04T01:10:00Z",
+      "topic": "Group photo etiquette",
+      "hook": "When your group takes a match-day picture, who decides which version goes online: the photographer, the group chat, or anyone who asks to stay out of it?",
+      "hook_type": "question",
+      "style": "Warm, practical American English",
+      "audience": "Existing football followers; inclusive US adults 40–65+",
+      "campaign_link": null,
+      "quality": {
+        "notes": [
+          "Hypothetical editorial scenario; no testimonial, player endorsement, or claim of football affiliation."
+        ]
+      },
+      "approval_state": "unreviewed"
+    },
+    {
+      "id": "football-transition-04",
+      "text": "Imagine a great photo of the shirts laid out before a match. The tickets on the table also show readable barcodes. Moving them before the photo is the smallest possible edit.",
+      "original_text": "Imagine a great photo of the shirts laid out before a match. The tickets on the table also show readable barcodes. Moving them before the photo is the smallest possible edit.",
+      "category": "story",
+      "feature_refs": [],
+      "media": [],
+      "scheduled_at": "2026-12-04T15:15:00Z",
+      "topic": "The ticket on the table",
+      "hook": "Imagine a great photo of the shirts laid out before a match",
+      "hook_type": "scenario",
+      "style": "Warm, practical American English",
+      "audience": "Existing football followers; inclusive US adults 40–65+",
+      "campaign_link": null,
+      "quality": {
+        "notes": [
+          "Hypothetical editorial scenario; no testimonial, player endorsement, or claim of football affiliation."
+        ]
+      },
+      "approval_state": "unreviewed"
+    },
+    {
+      "id": "football-transition-05",
+      "text": "Selling a spare supporters scarf? Look behind it before uploading the listing photo. A shipping label in the background does not need to be part of the sale.",
+      "original_text": "Selling a spare supporters scarf? Look behind it before uploading the listing photo. A shipping label in the background does not need to be part of the sale.",
+      "category": "everyday",
+      "feature_refs": [],
+      "media": [],
+      "scheduled_at": "2026-12-04T20:20:00Z",
+      "topic": "Scarves and shipping labels",
+      "hook": "Selling a spare supporters scarf? Look behind it before uploading the listing photo",
+      "hook_type": "tip",
+      "style": "Warm, practical American English",
+      "audience": "Existing football followers; inclusive US adults 40–65+",
+      "campaign_link": null,
+      "quality": {
+        "notes": [
+          "Hypothetical editorial scenario; no testimonial, player endorsement, or claim of football affiliation."
+        ]
+      },
+      "approval_state": "unreviewed"
+    },
+    {
+      "id": "football-transition-06",
+      "text": "A photo of a scarf can somehow include the kitchen, three letters, and evidence of an unfinished repair. The background always auditions for a bigger role.",
+      "original_text": "A photo of a scarf can somehow include the kitchen, three letters, and evidence of an unfinished repair. The background always auditions for a bigger role.",
+      "category": "humor",
+      "feature_refs": [],
+      "media": [],
+      "scheduled_at": "2026-12-05T01:10:00Z",
+      "topic": "The background cameo",
+      "hook": "A photo of a scarf can somehow include the kitchen, three letters, and evidence of an unfinished repair",
+      "hook_type": "humor",
+      "style": "Warm, practical American English",
+      "audience": "Existing football followers; inclusive US adults 40–65+",
+      "campaign_link": null,
+      "quality": {
+        "notes": [
+          "Hypothetical editorial scenario; no testimonial, player endorsement, or claim of football affiliation."
+        ]
+      },
+      "approval_state": "unreviewed"
+    },
+    {
+      "id": "football-transition-07",
+      "text": "A picture that fits a private supporters chat may need a different version for a public profile. The audience changed, even though the image did not.",
+      "original_text": "A picture that fits a private supporters chat may need a different version for a public profile. The audience changed, even though the image did not.",
+      "category": "everyday",
+      "feature_refs": [],
+      "media": [],
+      "scheduled_at": "2026-12-05T15:15:00Z",
+      "topic": "From private chat to public post",
+      "hook": "A picture that fits a private supporters chat may need a different version for a public profile",
+      "hook_type": "contrast",
+      "style": "Warm, practical American English",
+      "audience": "Existing football followers; inclusive US adults 40–65+",
+      "campaign_link": null,
+      "quality": {
+        "notes": [
+          "Hypothetical editorial scenario; no testimonial, player endorsement, or claim of football affiliation."
+        ]
+      },
+      "approval_state": "unreviewed"
+    },
+    {
+      "id": "football-transition-08",
+      "text": "Suppose everyone likes the same group photo, but one supporter asks to stay off social media. Keep the original memory and make a separate public copy that respects the request.",
+      "original_text": "Suppose everyone likes the same group photo, but one supporter asks to stay off social media. Keep the original memory and make a separate public copy that respects the request.",
+      "category": "story",
+      "feature_refs": [],
+      "media": [],
+      "scheduled_at": "2026-12-05T20:20:00Z",
+      "topic": "Consent after the final whistle",
+      "hook": "Suppose everyone likes the same group photo, but one supporter asks to stay off social media",
+      "hook_type": "scenario",
+      "style": "Warm, practical American English",
+      "audience": "Existing football followers; inclusive US adults 40–65+",
+      "campaign_link": null,
+      "quality": {
+        "notes": [
+          "Hypothetical editorial scenario; no testimonial, player endorsement, or claim of football affiliation."
+        ]
+      },
+      "approval_state": "unreviewed"
+    },
+    {
+      "id": "football-transition-09",
+      "text": "Veil can blur faces. Review the whole picture before sharing: the background, the edges, and anyone who would rather stay out of the public post.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text": "Veil can blur faces. Review the whole picture before sharing: the background, the edges, and anyone who would rather stay out of the public post.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "category": "product",
+      "feature_refs": [
+        "face_blur"
+      ],
+      "media": [],
+      "scheduled_at": "2026-12-06T01:10:00Z",
+      "topic": "A practical face edit",
+      "hook": "Veil can blur faces",
+      "hook_type": "product_demo",
+      "style": "Warm, practical American English",
+      "audience": "Existing football followers; inclusive US adults 40–65+",
+      "campaign_link": "https://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "quality": {
+        "notes": [
+          "Hypothetical editorial scenario; no testimonial, player endorsement, or claim of football affiliation."
+        ]
+      },
+      "approval_state": "unreviewed"
+    },
+    {
+      "id": "football-transition-10",
+      "text": "Before posting the weekend photo, open the final copy at full size. Check faces, tickets, name badges, and the details at the edges. Small text gets a lot less small when someone zooms in.",
+      "original_text": "Before posting the weekend photo, open the final copy at full size. Check faces, tickets, name badges, and the details at the edges. Small text gets a lot less small when someone zooms in.",
+      "category": "everyday",
+      "feature_refs": [],
+      "media": [],
+      "scheduled_at": "2026-12-06T15:15:00Z",
+      "topic": "The final full-size check",
+      "hook": "Before posting the weekend photo, open the final copy at full size",
+      "hook_type": "checklist",
+      "style": "Warm, practical American English",
+      "audience": "Existing football followers; inclusive US adults 40–65+",
+      "campaign_link": null,
+      "quality": {
+        "notes": [
+          "Hypothetical editorial scenario; no testimonial, player endorsement, or claim of football affiliation."
+        ]
+      },
+      "approval_state": "unreviewed"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "at": "2026-12-01T20:06:46.989Z",
+  "mode": "REVIEW",
+  "paused": true,
+  "posts": 98,
+  "unapproved": 98,
+  "qualityPass": 98,
+  "media": 6,
+  "remotePosts": 0,
+  "aiUsage": 0,
+  "autonomousPolicy": null,
+  "hookTypes": [
+    "question",
+    "scenario",
+    "humor",
+    "checklist",
+    "demonstration"
+  ],
+  "scheduleMinutes": 47,
+  "scheduledCallback": "200 while paused",
+  "encodedMedia": "404"
+}

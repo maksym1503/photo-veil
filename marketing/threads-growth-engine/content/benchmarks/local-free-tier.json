@@ -1,0 +1,244 @@
+{
+  "at": "2026-12-02T20:28:51.617Z",
+  "environment": "local workerd via Wrangler; V8 CPU sampling, not Cloudflare production CPU enforcement",
+  "samplingMicros": 100,
+  "remoteVerified": false,
+  "scenarios": [
+    {
+      "name": "state-page-30",
+      "d1ObservedDelta": {
+        "reads": 9534,
+        "writes": 21,
+        "invocations": 21,
+        "note": "Includes one state probe; conservative workload observation, not billing"
+      },
+      "requests": 20,
+      "wallMedianMs": 14.007096999999987,
+      "wallP95Ms": 15.850780999999984,
+      "sampledV8ActiveMsPerRequest": 7.78725,
+      "profileSamples": 246,
+      "topSampledFrames": [
+        {
+          "frame": "cloudflare-internal:d1-api :: toJson",
+          "msPerRequest": 1.7751000000000001
+        },
+        {
+          "frame": "file:///bundle/worker.js :: ",
+          "msPerRequest": 0.6616500000000001
+        },
+        {
+          "frame": " :: text",
+          "msPerRequest": 0.6112
+        },
+        {
+          "frame": "file:///bundle/worker.js :: hash",
+          "msPerRequest": 0.57955
+        },
+        {
+          "frame": " :: digest",
+          "msPerRequest": 0.49234999999999995
+        },
+        {
+          "frame": "file:///bundle/worker.js :: handle",
+          "msPerRequest": 0.43710000000000004
+        },
+        {
+          "frame": " :: fetch",
+          "msPerRequest": 0.3882
+        },
+        {
+          "frame": "file:///bundle/worker.js :: authorized",
+          "msPerRequest": 0.34365
+        }
+      ]
+    },
+    {
+      "name": "paused-cron",
+      "d1ObservedDelta": {
+        "reads": 494,
+        "writes": 21,
+        "invocations": 21,
+        "note": "Includes one state probe; conservative workload observation, not billing"
+      },
+      "requests": 20,
+      "wallMedianMs": 10.348925000000008,
+      "wallP95Ms": 12.28292399999998,
+      "sampledV8ActiveMsPerRequest": 7.455500000000001,
+      "profileSamples": 129,
+      "topSampledFrames": [
+        {
+          "frame": " :: enterSpan",
+          "msPerRequest": 1.1615
+        },
+        {
+          "frame": " :: set tracing",
+          "msPerRequest": 1.07135
+        },
+        {
+          "frame": " :: fetch",
+          "msPerRequest": 0.6916
+        },
+        {
+          "frame": "cloudflare-internal:d1-api :: ",
+          "msPerRequest": 0.58795
+        },
+        {
+          "frame": "file:///bundle/worker.js :: ",
+          "msPerRequest": 0.47614999999999996
+        },
+        {
+          "frame": " :: URL",
+          "msPerRequest": 0.41775
+        },
+        {
+          "frame": "file:///bundle/worker.js :: __facade_invoke__",
+          "msPerRequest": 0.41174999999999995
+        },
+        {
+          "frame": "file:///bundle/worker.js :: hash",
+          "msPerRequest": 0.3134
+        }
+      ]
+    },
+    {
+      "name": "launch-preview-98",
+      "d1ObservedDelta": {
+        "reads": 2624,
+        "writes": 11,
+        "invocations": 11,
+        "note": "Includes one state probe; conservative workload observation, not billing"
+      },
+      "requests": 10,
+      "wallMedianMs": 13.676006999999913,
+      "wallP95Ms": 14.284065000000055,
+      "sampledV8ActiveMsPerRequest": 8.6425,
+      "profileSamples": 159,
+      "topSampledFrames": [
+        {
+          "frame": "file:///bundle/worker.js :: hash",
+          "msPerRequest": 1.2379
+        },
+        {
+          "frame": "file:///bundle/worker.js :: __name",
+          "msPerRequest": 0.7304999999999999
+        },
+        {
+          "frame": " :: digest",
+          "msPerRequest": 0.6971
+        },
+        {
+          "frame": "file:///bundle/worker.js :: __facade_invokeChain__",
+          "msPerRequest": 0.6889000000000001
+        },
+        {
+          "frame": "file:///bundle/worker.js :: handle",
+          "msPerRequest": 0.6256
+        },
+        {
+          "frame": " :: URL",
+          "msPerRequest": 0.6162
+        },
+        {
+          "frame": "file:///bundle/worker.js :: one",
+          "msPerRequest": 0.6134000000000001
+        },
+        {
+          "frame": "cloudflare-internal:d1-api :: ",
+          "msPerRequest": 0.44160000000000005
+        }
+      ]
+    },
+    {
+      "name": "media-1.5MB",
+      "d1ObservedDelta": {
+        "reads": 454,
+        "writes": 1,
+        "invocations": 1,
+        "note": "Includes one state probe; conservative workload observation, not billing"
+      },
+      "requests": 10,
+      "wallMedianMs": 15.04545999999982,
+      "wallP95Ms": 17.350749999999948,
+      "sampledV8ActiveMsPerRequest": 7.9655000000000005,
+      "profileSamples": 25,
+      "topSampledFrames": [
+        {
+          "frame": "file:///bundle/worker.js :: hash",
+          "msPerRequest": 3.3799
+        },
+        {
+          "frame": " :: fetch",
+          "msPerRequest": 1.5631
+        },
+        {
+          "frame": " :: encode",
+          "msPerRequest": 1.432
+        },
+        {
+          "frame": " :: digest",
+          "msPerRequest": 1.33
+        },
+        {
+          "frame": "file:///bundle/worker.js :: fetch",
+          "msPerRequest": 0.1036
+        },
+        {
+          "frame": " :: Headers",
+          "msPerRequest": 0.09340000000000001
+        },
+        {
+          "frame": "file:///bundle/worker.js :: handle",
+          "msPerRequest": 0.0332
+        },
+        {
+          "frame": " :: (garbage collector)",
+          "msPerRequest": 0.0303
+        }
+      ]
+    }
+  ],
+  "d1Observed": {
+    "mode": "ZERO_COST",
+    "cronMinutes": 5,
+    "limits": {
+      "requestsPerDay": 100000,
+      "cpuMs": 10,
+      "subrequestsPerInvocation": 50,
+      "d1ReadsPerDay": 5000000,
+      "d1WritesPerDay": 100000,
+      "d1StorageBytes": 5000000000,
+      "cronMinutes": 5,
+      "maxDailyPosts": 5,
+      "maxCarousel": 4
+    },
+    "usage": [
+      {
+        "day": "2026-12-02",
+        "invocations": 388,
+        "db_reads": 87869,
+        "db_writes": 574,
+        "alerts": 0
+      }
+    ],
+    "providerUsageVerified": false,
+    "paidAI": "blocked",
+    "media": "reviewed static assets",
+    "note": "Provider account totals and remote CPU require authenticated Cloudflare metrics. Exhaustion stops work; no upgrades."
+  },
+  "projection": {
+    "cronInvocationsPerDay": 288,
+    "postsPerDay": 3,
+    "maxPostsPerDay": 5
+  },
+  "limitations": [
+    "V8 sampling is approximate and omits native/provider CPU and other processes.",
+    "Wall time includes D1/network I/O and is not CPU billing.",
+    "Actual remote CPU/quota/plan acceptance requires Cloudflare account authorization."
+  ],
+  "localStorage": {
+    "at": "2026-12-02T20:32:08.182Z",
+    "logicalDatabaseBytes": 385024,
+    "posts": 108,
+    "scope": "isolated local benchmark database; not provider billed storage"
+  }
+}
