@@ -109,3 +109,28 @@ test("in-flight read from invalidated generation cannot repopulate current snaps
   await old;
   assert.equal((await activeAccount(env)).generation, current.generation);
 });
+test("quoted security writes and INSERT OR REPLACE invalidate existing snapshots", async () => {
+  const { env: base } = environment();
+  const env = metered(base).env;
+  await activeAccount(env);
+  await run(env, 'UPDATE "account_context" SET generation=9 WHERE id=1');
+  assert.equal((await activeAccount(env)).generation, 9);
+  await run(
+    env,
+    "INSERT INTO credentials VALUES(1,'first','first','cipher-first','2026-01-01','2027-01-01')",
+  );
+  const loader = () =>
+    env.DB.prepare("SELECT * FROM credentials WHERE id=1").first<any>();
+  assert.equal(
+    (await requestRead(env, "credentials", loader))!.user_id,
+    "first",
+  );
+  await run(
+    env,
+    "INSERT OR REPLACE INTO credentials VALUES(1,'second','second','cipher-second','2026-01-01','2027-01-01')",
+  );
+  assert.equal(
+    (await requestRead(env, "credentials", loader))!.user_id,
+    "second",
+  );
+});

@@ -17,3 +17,9 @@ This record contains public post metadata and sanitized provider measurements, n
 ## Recovery acceptance
 
 Pending. See ADR-003 for the bounded optimization and separate reviewed recovery-canary requirements. Remaining approved content is not unattended-operational until actual provider acceptance succeeds.
+
+## Paused optimized runtime and provider recheck
+
+Worker version `a69c2fd8-9579-41bb-b1f4-a3879c71a4e1` is deployed REVIEW with pause=true and paid AI disabled. Reported startup fell from 6 ms to 2 ms. Initial sampled requests on this version report 4.461–9.214 ms p99, including paused cron 7.116 ms, with zero invocation errors. These small, paused samples do **not** establish final-publication CPU acceptance. The preceding optimized version had a 14.638 ms fetch group, which remains a failed observation.
+
+At `2026-12-04T16:26:02.430Z`, actual `/me` returned `privacy.app24` with the unchanged ID `29299915606355199`. `debug_token` returned is_valid=true and grants threads_basic, threads_content_publish, threads_manage_insights and threads_read_replies. Quota remained 1/250 per 86,400 seconds. Direct lookup verified the same introduction with the current permalink https://www.threads.com/@privacy.app24/post/DghLxIPEdAi. Owner confirmation of the changed handle was requested; the queue remains paused pending that identity decision and production CPU acceptance.

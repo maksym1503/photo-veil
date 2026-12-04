@@ -6,7 +6,7 @@ The owner authorizes only the individually reviewed account-bound queue: at most
 
 The controlled-deploy script is dry by default. Its --execute flag stages paused REVIEW on existing dedicated resources without seeding or replacing content. It verifies plan evidence, resource identity, supported secrets and pause. Authenticated POST /api/system/arm-live records the first LIVE epoch once with the exact owner authorization reference; staging evidence is preserved and concurrent health changes reject arming.
 
-The --execute --live deployment requires the exact individually approved introduction, reviewed identity and 3/day, 1-link settings, then remains paused. Its canary gate permits only the intro's actual internal UUID, resolved through its idempotent import receipt. The --accept-canary flag requires a real published ID/permalink and healthy delayed provider samples covering dispatch and extending beyond publication. This remains sampled evidence, not proof of every request's CPU. No queue is released merely because content appeared in a file.
+The --execute --live deployment requires the exact individually approved introduction, reviewed identity and 3/day, 1-link settings, then remains paused. Its initial canary gate permits only the intro's actual internal UUID, resolved through its idempotent import receipt. After a failed CPU acceptance, `--recovery-canary` selects a separately reviewed text-only inventory item, matching the versioned editorial manifest and an exact new approval. The original published intro and first LIVE epoch must remain intact. Recovery evidence must cover preparation as well as dispatch; an idle healthy window cannot retroactively pass the failed introduction. The --accept-canary flag requires a real published ID/permalink and healthy delayed provider samples covering dispatch and extending beyond publication. This remains sampled evidence, not proof of every request's CPU. No queue is released merely because content appeared in a file.
 
 ## Routine operation
 
@@ -23,3 +23,9 @@ Below seven reviewed days, the dashboard persists a deduplicated alert and reple
 The Dot operating kit retains daily research, weekly editorial/performance proposals and monthly acquisition review through supported JSON/Markdown or authorized GitHub exchange. No Dot API or automatically configured recurring Dot task is assumed. Imports remain unapproved. Keep tokens out of content packages and public GitHub files.
 
 Actual runtime identity, quota, exact approval hashes, publication receipt and provider intervals are retained in ignored operational records. Public post links and current status belong in the final handoff; mocks and unauthenticated probes are never real publication evidence.
+
+## Current evidence and identity drift
+
+Read [actual LIVE acceptance](LIVE-ACCEPTANCE.md) before operating. The introduction exists publicly; it must never be republished. REVIEW benchmarks do not prove the optimized final publication fits Free CPU. Any failed canary keeps the rest paused.
+
+On December 4 the official `/me` endpoint began reporting `@privacy.app24` for the same immutable account ID originally reviewed as `@viral.football24`. Token/grants remain valid. The operator requested owner confirmation of this rename and retained pause; do not reconnect OAuth or repeat tester invitations merely to update a handle. Preserve history under the immutable account ID. The actual permalink returned by Meta is `https://www.threads.com/@privacy.app24/post/DghLxIPEdAi`.
