@@ -1,0 +1,72 @@
+{
+  "kind": "synthetic transport rehearsal; NOT real publication evidence",
+  "startedAt": "2026-12-04T16:58:39.356Z",
+  "finishedAt": "2026-12-04T17:02:03.018Z",
+  "name": "vail-cpu-rehearsal-53e84eac",
+  "databaseId": "f849cb73-bb9d-4a35-bc78-7071a9f92358",
+  "phases": [
+    {
+      "phase": "quota",
+      "version": "269e6d55-ecee-45c9-8277-ff814dccaae7",
+      "samples": 1,
+      "maxP99Ms": 25.124,
+      "errors": 0
+    },
+    {
+      "phase": "create",
+      "version": "40949e14-4ed4-4fcd-aaeb-b550cb94a89b",
+      "samples": 1,
+      "maxP99Ms": 18.455,
+      "errors": 0
+    },
+    {
+      "phase": "ready",
+      "version": "b856c272-0575-47d4-8e14-c8f80e5e93b9",
+      "samples": 1,
+      "maxP99Ms": 18.43,
+      "errors": 0
+    },
+    {
+      "phase": "publish",
+      "version": "832d35bd-93eb-47d3-9cf4-a6c8b0c9a95b",
+      "samples": 1,
+      "maxP99Ms": 35.75,
+      "errors": 0
+    },
+    {
+      "phase": "image-quota",
+      "version": "a38f977b-123a-4476-8ea4-03a034ac12f8",
+      "samples": 1,
+      "maxP99Ms": 19.607,
+      "errors": 0
+    },
+    {
+      "phase": "image-create",
+      "version": "da1e01c2-42d8-4908-a56c-61b750f1b8fd",
+      "samples": 0,
+      "maxP99Ms": null,
+      "errors": null
+    },
+    {
+      "phase": "image-ready",
+      "version": "8851eb03-c947-45c0-a1ed-683ffe84b539",
+      "samples": 0,
+      "maxP99Ms": null,
+      "errors": null
+    },
+    {
+      "phase": "image-publish",
+      "version": "1e7041bd-232b-47dc-aff3-b237ef1ca231",
+      "samples": 0,
+      "maxP99Ms": null,
+      "errors": null
+    }
+  ],
+  "cleanup": {
+    "worker": true,
+    "database": true
+  },
+  "transitionsComplete": true,
+  "liveAccepted": false,
+  "note": "Two extra fixture D1 guard/state reads and synthetic transport included. Telemetry unavailable after deletion for later image phases. No real Threads publication occurred."
+}

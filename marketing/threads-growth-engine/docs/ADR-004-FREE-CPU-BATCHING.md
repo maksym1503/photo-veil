@@ -1,0 +1,11 @@
+# ADR-004: bound native D1 bridges on Workers Free
+
+Accepted December 4, 2026 after CTO reassessment. ADR-001/002/003 remain authoritative for exact revision approval, account isolation, publication ambiguity, the immutable first LIVE epoch and zero additional recurring cost.
+
+Actual first publication sampled 19.006 ms. Optimized paused paths still sampled 10.004 ms. An isolated native Worker/D1 synthetic-transport rehearsal completed eight text/image transitions but measured text quota 25.124 ms, creation 18.455 ms, readiness 18.430 ms and final publication 35.750 ms. These include two rehearsal guard reads and synthetic transport overhead; they are not actual Meta-publication measurements. The temporary receipt-owned Worker and D1 were deleted successfully. Missing image CPU observations remain unavailable. None of these failures can authorize LIVE.
+
+Choose batched database operations before introducing new authorization certificates or editorial-epoch triggers. Combine recovery, conditional global-lock acquisition, expiry, conditional post claim and context reads in a fenced D1 transaction. Losing invocations cannot claim jobs or release another owner's lock. Coherent media, spacing, quota, history and health observations may share that request snapshot. They are advisory; final intent still checks current pause, generation, lease, exact hash, capacity and spacing atomically. Full history quality evaluation remains immediately before intent.
+
+Buffer only sanitized Meta audit records per invocation and batch phase-result persistence with cleanup. Preserve the three separate durable boundaries: intent before remote publication, network request, then fenced acknowledgment saving the actual remote ID. A failed acknowledgment remains ambiguous with its capacity slot held. Audit-write and interrupted-request failures must not permit blind retry. Keep legacy non-zero-cost regression behavior and all original tests.
+
+Measure the same phase fixture and native bridge counts after implementation. A hypothesized three or four bridges is not an acceptance criterion; actual provider CPU and independent review remain required. Do not introduce paid capacity, additional production providers or a new persistent quality authorization mechanism unless measurements justify another decision.

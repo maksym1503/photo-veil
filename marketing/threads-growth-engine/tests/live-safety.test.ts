@@ -152,20 +152,22 @@ test("crash ambiguity persists emergency pause and never releases the held slot"
   assert.equal((await dayCapacity(env, "real-account")).n, 1);
 });
 test("expired credentials persist pause without provider egress", async () => {
-  const env = await setup();
-  await run(
-    env,
-    "INSERT INTO credentials VALUES(1,?,?,?,?,?)",
-    "real-account",
-    "test",
-    "encrypted",
-    "2000",
-    "2001",
-  );
-  const result = await tick(env);
-  assert.equal((result as any).error, "token_expired");
-  assert.equal((await settings(env)).pause, true);
-  assert.equal(((await settings(env)) as any).pauseReason, "token_expired");
+  await fixedMinute(12, async () => {
+    const env = await setup();
+    await run(
+      env,
+      "INSERT INTO credentials VALUES(1,?,?,?,?,?)",
+      "real-account",
+      "test",
+      "encrypted",
+      "2000",
+      "2001",
+    );
+    const result = await tick(env);
+    assert.equal((result as any).error, "token_expired");
+    assert.equal((await settings(env)).pause, true);
+    assert.equal(((await settings(env)) as any).pauseReason, "token_expired");
+  });
 });
 test("empty reviewed inventory is visible and low-supply alerts deduplicate per day", async () => {
   const env = await setup();

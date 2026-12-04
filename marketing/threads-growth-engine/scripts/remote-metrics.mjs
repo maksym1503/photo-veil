@@ -10,6 +10,9 @@ const credential = JSON.parse(
     env: { ...process.env, WRANGLER_SEND_METRICS: "false" },
   }),
 );
+const script = process.env.METRICS_SCRIPT || config.name;
+if (script !== config.name && !/^vail-cpu-rehearsal-[a-f0-9]{8}$/.test(script))
+  throw Error("Unsupported metric target");
 const start =
   process.env.METRICS_START || new Date(Date.now() - 86400000).toISOString();
 const end = new Date().toISOString();
@@ -26,7 +29,7 @@ const response = await fetch("https://api.cloudflare.com/client/v4/graphql", {
       accountTag: config.account_id,
       start,
       end,
-      script: config.name,
+      script,
     },
   }),
 });
@@ -40,7 +43,7 @@ const evidence = {
   source: "Cloudflare GraphQL workersInvocationsAdaptive",
   cpuUnit: "microseconds",
   sampled: true,
-  worker: config.name,
+  worker: script,
   rows,
   requests: rows.reduce((n, r) => n + r.sum.requests, 0),
   errors: rows.reduce((n, r) => n + r.sum.errors, 0),
@@ -49,12 +52,15 @@ const evidence = {
     : null,
 };
 writeFileSync(
-  ".wrangler/remote-provider-metrics.json",
+  script === config.name
+    ? ".wrangler/remote-provider-metrics.json"
+    : ".wrangler/" + script + "-metrics.json",
   JSON.stringify(evidence, null, 2) + "\n",
 );
 console.log(
   JSON.stringify({
     at: end,
+    worker: script,
     groups: rows.length,
     requests: evidence.requests,
     errors: evidence.errors,

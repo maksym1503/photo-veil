@@ -530,11 +530,15 @@ export async function monitorProvider(
 export async function assertProviderHealthy(
   env: ProviderMonitorEnv,
   postId: string,
+  observed?: ProviderHealth | null,
 ): Promise<ProviderHealth> {
-  const health = await one<ProviderHealth>(
-    env,
-    "SELECT * FROM provider_health WHERE id=1",
-  );
+  const health =
+    observed === undefined
+      ? await one<ProviderHealth>(
+          env,
+          "SELECT * FROM provider_health WHERE id=1",
+        )
+      : observed;
   let reason: string | null = null;
   if (env.MODE !== "LIVE") reason = "provider_live_mode_required";
   else if (!health) reason = "provider_health_unavailable";
