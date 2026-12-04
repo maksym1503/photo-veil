@@ -13,14 +13,18 @@ import {
 } from "./types";
 import { Meta } from "./meta";
 import { classifyReply } from "./content";
-const weekdayFormatter = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/New_York",
-  weekday: "long",
-});
-const hourFormatter = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/New_York",
-  hour: "numeric",
-});
+let weekdayFormatter: Intl.DateTimeFormat | undefined;
+const getWeekdayFormatter = () =>
+  (weekdayFormatter ??= new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
+    weekday: "long",
+  }));
+let hourFormatter: Intl.DateTimeFormat | undefined;
+const getHourFormatter = () =>
+  (hourFormatter ??= new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
+    hour: "numeric",
+  }));
 export const METRICS = [
   "views",
   "likes",
@@ -345,8 +349,8 @@ export async function weekly(env: Env) {
       hook: p.hook_type,
       media: p.media_json === "[]" ? "text" : "media",
       link: p.campaign_link ? "link" : "no link",
-      weekday: weekdayFormatter.format(when),
-      hour: hourFormatter.format(when),
+      weekday: getWeekdayFormatter().format(when),
+      hour: getHourFormatter().format(when),
       length: String(Math.floor(p.text.length / 100) * 100),
     })) {
       dimensions[dim] ||= {};

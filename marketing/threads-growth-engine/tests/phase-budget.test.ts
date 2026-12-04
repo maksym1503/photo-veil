@@ -175,3 +175,25 @@ test("five-minute cron reaches deferred permalink collection when no snapshot is
     globalThis.Date = RealDate;
   }
 });
+test("lazy Eastern formatters match native Intl output across daylight-saving boundaries", async () => {
+  const { localDay, localToUTC } = await import("../src/schedule");
+  const native = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/New_York",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+  for (const iso of [
+    "2026-03-08T06:59:00Z",
+    "2026-03-08T07:01:00Z",
+    "2026-11-01T05:59:00Z",
+    "2026-11-01T06:01:00Z",
+    "2026-12-04T16:50:00Z",
+  ]) {
+    const d = new Date(iso);
+    assert.equal(localDay(d), native.format(d));
+    assert.equal(localDay(d), native.format(d));
+  }
+  assert.equal(localToUTC("2026-03-08", 10, 5), "2026-03-08T14:05:00.000Z");
+  assert.equal(localToUTC("2026-11-01", 10, 5), "2026-11-01T15:05:00.000Z");
+});
