@@ -151,3 +151,40 @@ export function certifyPlanEvidence(
     apiVerified: false,
   };
 }
+
+// Read-only evidence captured from the authenticated official account UI; never a plan mutation.
+export function certifyDashboardPlanEvidence(
+  evidence,
+  accountId,
+  now = Date.now(),
+) {
+  const expected =
+    "https://dash.cloudflare.com/" + accountId + "/workers/plans";
+  if (
+    evidence?.version !== 1 ||
+    evidence.accountId !== accountId ||
+    evidence.url !== expected ||
+    evidence.source !== "authenticated official Cloudflare dashboard" ||
+    evidence.plan !== "Workers Free" ||
+    evidence.price !== 0 ||
+    evidence.current !== true ||
+    !/^[a-f0-9]{64}$/.test(evidence.documentSha256 || "") ||
+    evidence.excerpt !==
+      "Workers plans\nFree\n$0\nFor personal use and simple applications\nCurrent plan" ||
+    !Number.isFinite(Date.parse(evidence.observedAt)) ||
+    Date.parse(evidence.observedAt) > now ||
+    now - Date.parse(evidence.observedAt) > 3600000
+  )
+    throw Error(
+      "Missing, stale or mismatched authenticated dashboard plan evidence",
+    );
+  return {
+    ratePlan: "free",
+    price: 0,
+    source: evidence.source,
+    accountId,
+    observedAt: evidence.observedAt,
+    apiVerified: false,
+    documentSha256: evidence.documentSha256,
+  };
+}

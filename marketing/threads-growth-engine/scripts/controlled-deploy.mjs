@@ -8,6 +8,7 @@ import {
   parseWranglerConfig,
   assertDedicatedConfig,
   certifyPlanEvidence,
+  certifyDashboardPlanEvidence,
 } from "./deployment-guards.mjs";
 if (!process.argv.includes("--execute")) {
   console.log(
@@ -79,11 +80,23 @@ const subscription = await fetch(
     "/subscriptions",
   { headers: { Authorization: "Bearer " + credential.token } },
 );
-const plan = certifyPlanEvidence(
-  subscription.ok ? await subscription.json() : null,
-  JSON.parse(readFileSync(".wrangler/free-plan-attestation.json", "utf8")),
-  expectedAccount,
-);
+let plan;
+try {
+  plan = certifyPlanEvidence(
+    subscription.ok ? await subscription.json() : null,
+    JSON.parse(readFileSync(".wrangler/free-plan-attestation.json", "utf8")),
+    expectedAccount,
+  );
+} catch (error) {
+  // Positive paid API evidence must never be overridden by dashboard fallback.
+  if (subscription.ok) throw error;
+  plan = certifyDashboardPlanEvidence(
+    JSON.parse(
+      readFileSync(".wrangler/free-dashboard-observation.json", "utf8"),
+    ),
+    expectedAccount,
+  );
+}
 const remote = await cf(
   "/accounts/" + expectedAccount + "/workers/scripts/" + name + "/settings",
 );
