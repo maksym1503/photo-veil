@@ -14,3 +14,4 @@ export function assertExistingReview(
   databaseId: string,
 ): void;
 export function certifyPlanEvidence(response:unknown,attestation:unknown,accountId:string,now?:number):unknown;
+export function certifyDashboardPlanEvidence(evidence:unknown,accountId:string,now?:number):{ratePlan:string;price:number;source:string;accountId:string;observedAt:string;apiVerified:boolean;documentSha256:string};

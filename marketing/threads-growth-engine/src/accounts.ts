@@ -1,4 +1,14 @@
-import { Env, Post, Fault, one, rows, run, nowISO, event } from "./types";
+import {
+  Env,
+  Post,
+  Fault,
+  one,
+  rows,
+  run,
+  nowISO,
+  event,
+  requestRead,
+} from "./types";
 import { slots, nextDay, localDay } from "./schedule";
 export interface AccountContext {
   id: number;
@@ -8,9 +18,8 @@ export interface AccountContext {
 }
 export const zeroCost = (env: Env) => env.ZERO_COST !== "false";
 export async function activeAccount(env: Env): Promise<AccountContext> {
-  const context = await one<AccountContext>(
-    env,
-    "SELECT * FROM account_context WHERE id=1",
+  const context = await requestRead(env, "account", () =>
+    one<AccountContext>(env, "SELECT * FROM account_context WHERE id=1"),
   );
   if (!context) throw new Fault("account_schema_missing", 503);
   return context;

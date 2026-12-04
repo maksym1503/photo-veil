@@ -1,5 +1,14 @@
 import { activeAccount, zeroCost } from "./accounts";
-import { Env, Credential, Fault, one, run, nowISO, event } from "./types";
+import {
+  Env,
+  Credential,
+  Fault,
+  one,
+  run,
+  nowISO,
+  event,
+  requestRead,
+} from "./types";
 import { seal, unseal } from "./security";
 export const GRAPH = "https://graph.threads.com";
 export class MetaError extends Fault {
@@ -182,7 +191,9 @@ export class Meta {
   }
 }
 export async function meta(env: Env) {
-  const c = await one<Credential>(env, "SELECT * FROM credentials WHERE id=1");
+  const c = await requestRead(env, "credentials", () =>
+    one<Credential>(env, "SELECT * FROM credentials WHERE id=1"),
+  );
   if (!c) throw new Fault("threads_not_connected", 503);
   const context = await activeAccount(env);
   if (
@@ -349,7 +360,9 @@ export async function connect(
   return profile;
 }
 export async function refresh(env: Env) {
-  const c = await one<Credential>(env, "SELECT * FROM credentials WHERE id=1");
+  const c = await requestRead(env, "credentials", () =>
+    one<Credential>(env, "SELECT * FROM credentials WHERE id=1"),
+  );
   if (!c || Date.parse(c.expires_at) > Date.now() + 14 * 86400000) return;
   if (Date.parse(c.expires_at) <= Date.now())
     throw new Fault("token_expired", 503);
@@ -366,4 +379,5 @@ export async function refresh(env: Env) {
     new Date(Date.now() + result.expires_in * 1000).toISOString(),
     c.token_cipher,
   );
+  return true;
 }

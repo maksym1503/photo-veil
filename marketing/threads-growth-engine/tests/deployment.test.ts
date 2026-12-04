@@ -154,3 +154,41 @@ test("remote D1 seed avoids unsupported SQL transactions and preserves unapprove
   assert.equal((seed.match(/INSERT OR IGNORE INTO media\(/g) || []).length, 6);
   assert.equal((seed.match(/'draft',NULL\);/g) || []).length, 98);
 });
+test("authenticated dashboard fallback is narrow, fresh and account bound", async () => {
+  const { certifyDashboardPlanEvidence } =
+    await import("../scripts/deployment-guards.mjs");
+  const accountId = "a".repeat(32);
+  const now = Date.now();
+  const observation = {
+    version: 1,
+    accountId,
+    url: "https://dash.cloudflare.com/" + accountId + "/workers/plans",
+    source: "authenticated official Cloudflare dashboard",
+    observedAt: new Date(now).toISOString(),
+    plan: "Workers Free",
+    price: 0,
+    current: true,
+    documentSha256: "b".repeat(64),
+    excerpt:
+      "Workers plans\nFree\n$0\nFor personal use and simple applications\nCurrent plan",
+  };
+  assert.equal(
+    certifyDashboardPlanEvidence(observation, accountId, now).price,
+    0,
+  );
+  for (const change of [
+    { accountId: "other" },
+    { price: 5 },
+    { current: false },
+    { plan: "Workers Paid" },
+    { observedAt: new Date(now - 3600001).toISOString() },
+    { url: "https://evil.example/" },
+  ])
+    assert.throws(() =>
+      certifyDashboardPlanEvidence(
+        { ...observation, ...change },
+        accountId,
+        now,
+      ),
+    );
+});

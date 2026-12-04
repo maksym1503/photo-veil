@@ -1,23 +1,27 @@
 // Daytime slots are generated in local wall time then converted using the IANA zone.
 export const ZONE = "America/New_York";
-const dayFormatter = new Intl.DateTimeFormat("en-CA", {
-  timeZone: ZONE,
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
+let dayFormatter: Intl.DateTimeFormat | undefined;
+const getDayFormatter = () =>
+  (dayFormatter ??= new Intl.DateTimeFormat("en-CA", {
+    timeZone: ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }));
 export function localDay(date: Date) {
-  return dayFormatter.format(date);
+  return getDayFormatter().format(date);
 }
-const timeFormatter = new Intl.DateTimeFormat("en-US", {
-  timeZone: ZONE,
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
+let timeFormatter: Intl.DateTimeFormat | undefined;
+const getTimeFormatter = () =>
+  (timeFormatter ??= new Intl.DateTimeFormat("en-US", {
+    timeZone: ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }));
 const daylightOffsets = new Map<string, number>();
 export function localToUTC(day: string, hour: number, minute: number) {
   let t = new Date(
@@ -27,7 +31,7 @@ export function localToUTC(day: string, hour: number, minute: number) {
   const cached = hour >= 6 ? daylightOffsets.get(day) : undefined;
   if (cached !== undefined) return new Date(t + cached).toISOString();
   for (let i = 0; i < 3; i++) {
-    const parts = timeFormatter.formatToParts(new Date(t));
+    const parts = getTimeFormatter().formatToParts(new Date(t));
     const v = Object.fromEntries(parts.map((p) => [p.type, p.value]));
     const displayed = Date.parse(
       `${v.year}-${v.month}-${v.day}T${v.hour}:${v.minute}:00Z`,

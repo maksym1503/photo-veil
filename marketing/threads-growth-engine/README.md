@@ -2,7 +2,7 @@
 
 The existing Worker/D1 publishing service now supports a **zero additional recurring cost** operating profile. Dot supplies research/copy/strategy through supported GitHub or JSON/Markdown exchange; Cloudflare executes the durable queue; Threads supplies official distribution/feedback. There is no assumed Dot invocation API. Paid generation/critic paths are blocked in this profile, including when keys are accidentally present.
 
-The system remains **paused REVIEW**, unconnected to Meta and not publicly operational. The secured [live REVIEW dashboard](https://vail-threads-growth-review.veil-38f.workers.dev) is deployed in the owner-confirmed Free account; see [remote acceptance](docs/CLOUD-REVIEW-ACCEPTANCE.md) for measured CPU and remaining boundaries. [Setup](docs/SETUP.md) gives the supported login/deploy path. No R2, payment method, paid domain or paid monitoring is required; six reviewed images ship with Worker static assets.
+Configuration defaults to **paused REVIEW**. The owner has authorized [controlled LIVE operation](docs/LIVE-OPERATIONS.md) for individually reviewed content, guarded by account verification, a measured publication canary, emergency pause and free-tier monitoring. The [secured dashboard](https://vail-threads-growth-review.veil-38f.workers.dev) shows actual runtime state. Historical [REVIEW acceptance](docs/CLOUD-REVIEW-ACCEPTANCE.md) remains retained. No paid AI, billing enrollment, R2 or paid monitoring is part of this deployment.
 
 ```sh
 npm ci

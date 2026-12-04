@@ -1,0 +1,2782 @@
+{
+  "version": 1,
+  "kind": "individual_editorial_launch_review",
+  "reviewed_at": "2026-12-03T21:36:40.267711+00:00",
+  "source": {
+    "path": "content/calendar.json",
+    "sha256": "cb975736045134e70e59f6ce3dc003bc428ac480f9ba360cde5532406da55549",
+    "count": 98
+  },
+  "scope": {
+    "remote_actions_performed": false,
+    "intro_post_included": false,
+    "intro_handling": "Root preserves the owner’s exact separate intro; it consumes one of that day’s three slots. None of these texts replaces it.",
+    "handoff": "Itemized editorial review, not an import package or blanket approval of all98. Root applies only a specific cleared final copy/media choice, reschedules to actual launch, runs normal peer/revision checks, and approves that exact revision. Rejected items stay out of the queue."
+  },
+  "policy": {
+    "max_posts_per_day": 3,
+    "max_links_per_day": 1,
+    "timezone": "America/New_York",
+    "dates_assigned": false,
+    "priority_window": "21 strongest follow-on posts; the separate intro can push the last item beyond week one.",
+    "voice": "Natural American English, inclusive40–65+, gradual supporters/group-chat transition; no invented first-person experience, customer evidence, affiliation, or privacy guarantee.",
+    "promotion": "Only10 actual product posts retain the exact approved App Store link; no standalone story/tip/humor has a sales link.",
+    "media": "Six reviewed assets total, each used once across cleared inventory. Four original educational cards and two staged approved campaign panels; no invented UI, personal photos or endorsement."
+  },
+  "summary": {
+    "reviewed": 98,
+    "verdicts": {
+      "revise": 42,
+      "approve": 42,
+      "reject": 14
+    },
+    "cleared_inventory": 84,
+    "first_week_priority": 21,
+    "priority_links": 3,
+    "final_links": 10,
+    "media_posts": 6,
+    "distinct_media": 6,
+    "max_final_utf8_bytes": 302
+  },
+  "first_week_priority_ids": [
+    "veil-20261202-01",
+    "veil-20261207-01",
+    "veil-20261211-03",
+    "veil-20261206-02",
+    "veil-20261202-07",
+    "veil-20261202-05",
+    "veil-20261207-04",
+    "veil-20261202-02",
+    "veil-20261206-07",
+    "veil-20261204-01",
+    "veil-20261208-03",
+    "veil-20261203-06",
+    "veil-20261205-01",
+    "veil-20261204-04",
+    "veil-20261205-02",
+    "veil-20261205-06",
+    "veil-20261207-07",
+    "veil-20261208-07",
+    "veil-20261209-01",
+    "veil-20261209-04",
+    "veil-20261210-06"
+  ],
+  "cleared_inventory_order": [
+    "veil-20261202-01",
+    "veil-20261207-01",
+    "veil-20261211-03",
+    "veil-20261206-02",
+    "veil-20261202-07",
+    "veil-20261202-05",
+    "veil-20261207-04",
+    "veil-20261202-02",
+    "veil-20261206-07",
+    "veil-20261204-01",
+    "veil-20261208-03",
+    "veil-20261203-06",
+    "veil-20261205-01",
+    "veil-20261204-04",
+    "veil-20261205-02",
+    "veil-20261205-06",
+    "veil-20261207-07",
+    "veil-20261208-07",
+    "veil-20261209-01",
+    "veil-20261209-04",
+    "veil-20261210-06",
+    "veil-20261202-03",
+    "veil-20261202-04",
+    "veil-20261202-06",
+    "veil-20261203-01",
+    "veil-20261203-02",
+    "veil-20261203-05",
+    "veil-20261203-07",
+    "veil-20261204-02",
+    "veil-20261204-05",
+    "veil-20261204-06",
+    "veil-20261204-07",
+    "veil-20261205-04",
+    "veil-20261205-05",
+    "veil-20261205-07",
+    "veil-20261206-01",
+    "veil-20261206-04",
+    "veil-20261206-05",
+    "veil-20261206-06",
+    "veil-20261207-02",
+    "veil-20261207-05",
+    "veil-20261207-06",
+    "veil-20261208-01",
+    "veil-20261208-02",
+    "veil-20261208-05",
+    "veil-20261208-06",
+    "veil-20261209-02",
+    "veil-20261209-03",
+    "veil-20261209-05",
+    "veil-20261209-06",
+    "veil-20261209-07",
+    "veil-20261210-01",
+    "veil-20261210-02",
+    "veil-20261210-05",
+    "veil-20261210-07",
+    "veil-20261211-01",
+    "veil-20261211-02",
+    "veil-20261211-06",
+    "veil-20261211-07",
+    "veil-20261212-01",
+    "veil-20261212-02",
+    "veil-20261212-04",
+    "veil-20261212-05",
+    "veil-20261212-06",
+    "veil-20261212-07",
+    "veil-20261213-01",
+    "veil-20261213-02",
+    "veil-20261213-04",
+    "veil-20261213-05",
+    "veil-20261213-06",
+    "veil-20261213-07",
+    "veil-20261214-01",
+    "veil-20261214-02",
+    "veil-20261214-04",
+    "veil-20261214-05",
+    "veil-20261214-06",
+    "veil-20261214-07",
+    "veil-20261215-01",
+    "veil-20261215-02",
+    "veil-20261215-03",
+    "veil-20261215-04",
+    "veil-20261215-05",
+    "veil-20261215-06",
+    "veil-20261215-07"
+  ],
+  "media_provenance": [
+    {
+      "key": "club-run-face.png",
+      "source": "Documentation/Marketing/AppStore/Production/ClubRun/revisions/2026-11-26-reference-reconstruction/en-US/01-blur-the-face.png",
+      "source_sha256": "ad05831d8345ce7cf4ed50881a8da6ce7098fd204bdb4e810744c416524625aa",
+      "kind": "Proportional resize of owner-approved genuine product artwork",
+      "transformation": "1320×2868 to 660×1434 using Lanczos; no added or invented UI",
+      "sha256": "ae202e38d8499a0ba70d78fa09edd960dd07656bbaf5176945be2136dd4de73d",
+      "approved": true,
+      "approval_reference": "Documentation/Marketing/AppStore/Production/ClubRun/APPROVAL.md",
+      "photography": "Staged synthetic campaign photography; not a customer or endorsement"
+    },
+    {
+      "key": "club-run-plate.png",
+      "source": "Documentation/Marketing/AppStore/Production/ClubRun/revisions/2026-11-26-reference-reconstruction/en-US/02-hide-the-plate.png",
+      "source_sha256": "a6edbc5c9ec7cf317547da87643ce2504ff81e9eab77145faf3f06c35d03485e",
+      "kind": "Proportional resize of owner-approved genuine product artwork",
+      "transformation": "1320×2868 to 660×1434 using Lanczos; no added or invented UI",
+      "sha256": "578ead083a292796142ec9572d85b52f38d26611504772e43e71238f3358ac1e",
+      "approved": true,
+      "approval_reference": "Documentation/Marketing/AppStore/Production/ClubRun/APPROVAL.md",
+      "photography": "Staged synthetic campaign photography; not a customer or endorsement"
+    },
+    {
+      "key": "two-layer-check.png",
+      "source": "content/artwork/two-layer-check.svg",
+      "kind": "original code-rendered educational artwork",
+      "renderer": "Installed Google Chrome headless; RGB PNG normalized with Pillow",
+      "sha256": "5fc4dee06da70bf9e3aa9ec6d681c185e590a571d32c48be3154cbfada9ce784",
+      "approved": true,
+      "approval_scope": "Editorial seed only; publication requires exact-content approval"
+    },
+    {
+      "key": "export-check.png",
+      "source": "content/artwork/export-check.svg",
+      "kind": "original code-rendered educational artwork",
+      "renderer": "Installed Google Chrome headless; RGB PNG normalized with Pillow",
+      "sha256": "92307d1af2e99ea284fa8dfec79fa05f4096c3decb930dc9f8695927756237ff",
+      "approved": true,
+      "approval_scope": "Editorial seed only; publication requires exact-content approval"
+    },
+    {
+      "key": "watermark-boundary.png",
+      "source": "content/artwork/watermark-boundary.svg",
+      "kind": "original code-rendered educational artwork",
+      "renderer": "Installed Google Chrome headless; RGB PNG normalized with Pillow",
+      "sha256": "afe67dea76c45516c866ae330cb7718ec709ad11410f69ce7aeb0251c41ea95a",
+      "approved": true,
+      "approval_scope": "Editorial seed only; publication requires exact-content approval"
+    },
+    {
+      "key": "location-check.png",
+      "source": "content/artwork/location-check.svg",
+      "kind": "original code-rendered educational artwork",
+      "renderer": "Installed Google Chrome headless; RGB PNG normalized with Pillow",
+      "sha256": "763de2e8d1f444f81d06776937ef241bd6c7a3c25736731d8e7255de78c10468",
+      "approved": true,
+      "approval_scope": "Editorial seed only; publication requires exact-content approval"
+    }
+  ],
+  "items": [
+    {
+      "source_index": 1,
+      "id": "veil-20261202-01",
+      "verdict": "revise",
+      "reason": "Uses a familiar match-day moment without inventing account history; consent remains the useful point.",
+      "first_week_priority": 1,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text"
+      ],
+      "original_text": "A group photo has two audiences: the people who were there, and everyone who might see the post. Before sharing it, ask who is comfortable being in the second group.",
+      "original_text_sha256": "5b589c9ee785645685b1470d64bdabdfb8747ef3c2fdd50b84f7698a8a606683",
+      "final_text": "A match-day group photo has two audiences: the people who were there, and everyone who might see the post. Before sharing it, ask who is comfortable being in the second group.",
+      "final_text_sha256": "a5c8a0df9b9ba617612227b7c2b5c876f79650cffe9688208e6f2249d7e1e0b9",
+      "category": "everyday",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 2,
+      "id": "veil-20261202-02",
+      "verdict": "revise",
+      "reason": "A spare shirt listing bridges the existing audience to a specific background check without implying team affiliation.",
+      "first_week_priority": 8,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text"
+      ],
+      "original_text": "Marketplace photo check: the item, the shipping label behind it, the reflection in the window. The thing you are selling is not always the only thing your camera captured.",
+      "original_text_sha256": "00f80043acdd19960d7e7b91ff2860d5ef4251695083abfc47d13235174ecd63",
+      "final_text": "Listing a spare team shirt? Check the shirt, the shipping label behind it, and the reflection in the window. The item you are selling is not always the only thing your camera captured.",
+      "final_text_sha256": "25fcca953b494ce428e4dd46d98e5e8e3d24d6478cf94b3d510664bf5cdb3aeb",
+      "category": "everyday",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 3,
+      "id": "veil-20261202-03",
+      "verdict": "revise",
+      "reason": "Keeps the kitchen joke but removes an invented first-person camera-roll claim.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text"
+      ],
+      "original_text": "My camera roll has two settings: beautiful memory and evidence that I have not cleared the kitchen counter.",
+      "original_text_sha256": "bdf1b7929fe89ed4823892672a67a4a5c84a77f5f59b56851f61947a0e97c880",
+      "final_text": "Camera roll: a beautiful memory, plus a remarkably clear record of what still needs putting away in the kitchen.",
+      "final_text_sha256": "9d2fae3d7b52dade7ba7bd0d032dd05dc3aed7d1aa0d1f563083531d7e119273",
+      "category": "humor",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 4,
+      "id": "veil-20261202-04",
+      "verdict": "approve",
+      "reason": "A recognizable crop limitation lands as light humor without claiming personal experience or product magic.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "“Just crop it” works great until the detail you want to hide is in the middle of the photo. The middle remains aggressively un-croppable.",
+      "original_text_sha256": "685ea1e70638e716eb185f2f949aebeaf7fd7f3f0579ef118a4e8a8aa9a8f5d6",
+      "final_text": "“Just crop it” works great until the detail you want to hide is in the middle of the photo. The middle remains aggressively un-croppable.",
+      "final_text_sha256": "685ea1e70638e716eb185f2f949aebeaf7fd7f3f0579ef118a4e8a8aa9a8f5d6",
+      "category": "humor",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 5,
+      "id": "veil-20261202-05",
+      "verdict": "revise",
+      "reason": "Makes the scenario explicitly hypothetical and relevant to supporters; removes the sales link and mismatched driver artwork.",
+      "first_week_priority": 6,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text",
+        "campaign_link",
+        "media"
+      ],
+      "original_text": "Say your running club gets a great group photo, but one runner prefers to stay off social media. Ask what they are comfortable sharing. If an edited copy works for them, blur their face and check the whole frame before posting.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text_sha256": "84d8975f5f31a9c02e37de6c2dccc8ca2fdfca71660c0ab330920ad3412427c6",
+      "final_text": "Suppose the supporters group gets a photo everyone likes, but one person prefers to stay out of public posts. Respect the request first. If they agree to a crop or edited copy, check the whole frame before sharing it.",
+      "final_text_sha256": "777b9568d150f61f42bcf3ec7b0af85cfb0fc8d9bb8b5fc8cf6ceda34ffacd27",
+      "category": "story",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "remove",
+        "reason": "Remove the driver-face artwork: it does not depict the hypothetical supporters group."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 6,
+      "id": "veil-20261202-06",
+      "verdict": "revise",
+      "reason": "Uses the verified face-blur feature, states detection limits, and pairs the actual interface with an honest staged example.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text",
+        "media"
+      ],
+      "original_text": "Veil's face blur tools are for that very ordinary moment: a photo you like, with someone who would rather stay out of the post. Review the result closely before sharing; automatic detection can miss faces.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text_sha256": "8e59e20c1502b419b6374efd6583db1b95e790934ca9bac7e821ddc9fb97f6bd",
+      "final_text": "A favorite photo can still need a small edit. Veil can blur faces. Check the result closely before sharing; automatic detection can miss details, and a face edit alone does not make the whole picture anonymous.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "final_text_sha256": "2678eac43e9c65e2060a1c1f38f32bb5a87735f4f53fe999222203ed96292c16",
+      "category": "product",
+      "feature_refs": [
+        "face_blur"
+      ],
+      "campaign_link": "https://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "media": [
+        {
+          "key": "club-run-face.png",
+          "alt": "Approved Club Run artwork showing the real Veil face editing screen. Staged synthetic campaign photography.",
+          "width": 660,
+          "height": 1434,
+          "bytes": 1527059,
+          "mime": "image/png",
+          "sha256": "ae202e38d8499a0ba70d78fa09edd960dd07656bbaf5176945be2136dd4de73d",
+          "approved": true
+        }
+      ],
+      "media_decision": {
+        "action": "attach",
+        "reason": "Actual face-editing interface with staged campaign photography; not a supporter, player, testimonial, or event record."
+      },
+      "feature_check": "Checked against FEATURE_FACTS, README capabilities, and watermark/metadata boundaries; no extra detection or anonymity promise.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 7,
+      "id": "veil-20261202-07",
+      "verdict": "revise",
+      "reason": "Invites a concrete supporters-chat sharing habit rather than generic engagement; no invented experience is added.",
+      "first_week_priority": 5,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text"
+      ],
+      "original_text": "What is the detail you always check before posting a group photo: faces, name badges, background screens, or something else?",
+      "original_text_sha256": "12561352869029f25c2b73659345449a9a46c8a0154c4fda7e903189f6a54312",
+      "final_text": "Before a group photo goes from the supporters chat to a public post, what do you check first: faces, name badges, background screens, or something else?",
+      "final_text_sha256": "37a2112f32ef766df6cb40dd8cb27f8c26377261c2c60991607ab3d86cdc2baa",
+      "category": "question",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 8,
+      "id": "veil-20261203-01",
+      "verdict": "approve",
+      "reason": "The keys-and-envelope example is specific, easy to understand, and makes no unsupported feature claim.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "A photo of your new keys can also be a photo of your address on the envelope underneath. Give the background its own five-second review.",
+      "original_text_sha256": "76c51b1edce3bbbe176130365df075626bc1daf444c98c34276522458b51c757",
+      "final_text": "A photo of your new keys can also be a photo of your address on the envelope underneath. Give the background its own five-second review.",
+      "final_text_sha256": "76c51b1edce3bbbe176130365df075626bc1daf444c98c34276522458b51c757",
+      "category": "everyday",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 9,
+      "id": "veil-20261203-02",
+      "verdict": "approve",
+      "reason": "A concert scene broadens the audience gradually while respecting nearby people's privacy.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "Posting a concert memory? Check the people beside you, not just the person onstage. A close-up of your evening can become an unexpected close-up of someone else's.",
+      "original_text_sha256": "ad9e5eac70f542da2573f3300555e45ffd9ea47c3f668e314d352556c2fbd6ce",
+      "final_text": "Posting a concert memory? Check the people beside you, not just the person onstage. A close-up of your evening can become an unexpected close-up of someone else's.",
+      "final_text_sha256": "ad9e5eac70f542da2573f3300555e45ffd9ea47c3f668e314d352556c2fbd6ce",
+      "category": "everyday",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 10,
+      "id": "veil-20261203-03",
+      "verdict": "reject",
+      "reason": "Invented first-person parcel history and a repetitive background joke add less than the stronger label posts.",
+      "first_week_priority": null,
+      "editorially_cleared": false,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "I have never taken a picture of a parcel without accidentally inviting my entire hallway into the composition.",
+      "original_text_sha256": "8ae6099dfe7a8e46087351385a99f5f30dc1e59118e3ffee52232620ca746de3",
+      "final_text": null,
+      "final_text_sha256": null,
+      "category": "humor",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "exclude_from_queue"
+    },
+    {
+      "source_index": 11,
+      "id": "veil-20261203-04",
+      "verdict": "reject",
+      "reason": "The 47-tabs metaphor is vague filler compared with the more concrete background and notification jokes.",
+      "first_week_priority": null,
+      "editorially_cleared": false,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "The background of a “quick photo” has the organizational skills of an open browser with 47 tabs.",
+      "original_text_sha256": "8f353e0d63735c6424425955aa22ed04b23489cd3be3fb83da8c2c38cf793c7f",
+      "final_text": null,
+      "final_text_sha256": null,
+      "category": "humor",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "exclude_from_queue"
+    },
+    {
+      "source_index": 12,
+      "id": "veil-20261203-05",
+      "verdict": "revise",
+      "reason": "The delivery-delay example is useful on its own; remove the unrelated promotional link.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text",
+        "campaign_link"
+      ],
+      "original_text": "You are explaining a delivery delay with a screenshot. The timeline is useful; the phone number in the corner is not. Cover that detail, open the exported copy, and send the part that actually answers the question.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text_sha256": "fe521ba7d3b931bd48dd896d50f30fc14258b5c672df47b16e68f6cd5ae6d47d",
+      "final_text": "You are explaining a delivery delay with a screenshot. The timeline is useful; the phone number in the corner is not. Cover that detail, open the exported copy, and send the part that actually answers the question.",
+      "final_text_sha256": "53393297e13f307406e398d9d74f7f54c43a0f69d1bd90ff5a17d502b878b2b2",
+      "category": "story",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 13,
+      "id": "veil-20261203-06",
+      "verdict": "revise",
+      "reason": "A verified manual-tool statement and full-size check make this a restrained, practical first-week product post.",
+      "first_week_priority": 12,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text"
+      ],
+      "original_text": "Veil lets you cover a detail with a manual rectangle, ellipse, or brush. For text you need to conceal, use a solid cover and inspect the exported image at full size. The goal is a useful photo with fewer unnecessary details.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text_sha256": "5d7ffa6747dd08da55cd41a259b87a8c168dea26e9f7ac0dbd46fb7586e7d29a",
+      "final_text": "Some details need a solid cover. Veil has manual rectangle, ellipse, and brush tools. For a name, address, or readable code, cover the full detail and inspect the saved copy at full size.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "final_text_sha256": "507f24e7f8b4d35b55c93643c0c0a68dc4cd3b28c129496898034164bdfdea39",
+      "category": "product",
+      "feature_refs": [
+        "manual_redaction"
+      ],
+      "campaign_link": "https://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "Checked against FEATURE_FACTS, README capabilities, and watermark/metadata boundaries; no extra detection or anonymity promise.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 14,
+      "id": "veil-20261203-07",
+      "verdict": "revise",
+      "reason": "Removes the invented personal habit and names the actual screenshot details worth checking.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text"
+      ],
+      "original_text": "Do you review a screenshot from the center outward or scan the edges first? I keep finding the important-to-hide stuff in the corners.",
+      "original_text_sha256": "4e1c826497ff61f9e54e4387ab0371b2f7543b90956178d43b46b1ba2f6da972",
+      "final_text": "When you check a screenshot before sending it, do you start in the center or scan the edges first? Notifications and account details often sit in the corners.",
+      "final_text_sha256": "9d15f45143d8c3e45b04b690abad7651fe5268edd461d15ab39aed735c1a251d",
+      "category": "question",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 15,
+      "id": "veil-20261204-01",
+      "verdict": "approve",
+      "reason": "Specific plate, permit, house-number, and reflection checks help sellers without promising anonymity.",
+      "first_week_priority": 10,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "A vehicle listing can show the car clearly without showing every identifying detail around it. Check the plate, parking permit, house number, and reflections before it goes up.",
+      "original_text_sha256": "702c3453be377cad366a607bd33a222682c01518b92d5ea603cae293d55344a7",
+      "final_text": "A vehicle listing can show the car clearly without showing every identifying detail around it. Check the plate, parking permit, house number, and reflections before it goes up.",
+      "final_text_sha256": "702c3453be377cad366a607bd33a222682c01518b92d5ea603cae293d55344a7",
+      "category": "everyday",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 16,
+      "id": "veil-20261204-02",
+      "verdict": "approve",
+      "reason": "A separate sharing copy plus visible-detail and metadata review is accurate, compact advice.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "Good photo habits do not need a complicated system. Make a separate copy for sharing, check the visible details, then review the metadata choice too.",
+      "original_text_sha256": "c6af1d4b43426ddd6b4b2cd48bf229c1a30c12de312f1bcc23e15947745fdd74",
+      "final_text": "Good photo habits do not need a complicated system. Make a separate copy for sharing, check the visible details, then review the metadata choice too.",
+      "final_text_sha256": "c6af1d4b43426ddd6b4b2cd48bf229c1a30c12de312f1bcc23e15947745fdd74",
+      "category": "everyday",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 17,
+      "id": "veil-20261204-03",
+      "verdict": "reject",
+      "reason": "The invented personal photo history duplicates the better vehicle-listing tip and real plate demonstration.",
+      "first_week_priority": null,
+      "editorially_cleared": false,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "The most consistent supporting actor in my photos is a very readable license plate that nobody invited.",
+      "original_text_sha256": "af00bc4e1daf951115d563c969778e14553466bb5cf7f2e9f93f5d3e09364f7f",
+      "final_text": null,
+      "final_text_sha256": null,
+      "category": "humor",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "exclude_from_queue"
+    },
+    {
+      "source_index": 18,
+      "id": "veil-20261204-04",
+      "verdict": "approve",
+      "reason": "The twelve-photo setup is a clear hypothetical joke, not a claimed customer result or performance statistic.",
+      "first_week_priority": 14,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "Taking 12 photos to find one good angle, then discovering the address is visible in all 12. A highly efficient way to create one more task.",
+      "original_text_sha256": "598697d9cce6bb662be7c8741a19398e46f8012ea0ab0b30d2cda2b099e9f248",
+      "final_text": "Taking 12 photos to find one good angle, then discovering the address is visible in all 12. A highly efficient way to create one more task.",
+      "final_text_sha256": "598697d9cce6bb662be7c8741a19398e46f8012ea0ab0b30d2cda2b099e9f248",
+      "category": "humor",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 19,
+      "id": "veil-20261204-05",
+      "verdict": "revise",
+      "reason": "A hypothetical car-listing workflow is credible; remove the extra link so the actual plate demo carries promotion.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text",
+        "campaign_link"
+      ],
+      "original_text": "Selling your car? You can like the angle of a listing photo and still want the plate covered. Edit the copy you plan to post, then zoom in to check the plate and any reflections. No need to redo the entire driveway photo shoot.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text_sha256": "fe9a0e76a1eda53efbd041c8742993f8370a93f5a75688a3cf64757e146e35d1",
+      "final_text": "Selling your car? You can like the angle of a listing photo and still want the plate covered. Edit the copy you plan to post, then zoom in to check the plate and any reflections. No need to redo the entire driveway photo shoot.",
+      "final_text_sha256": "0378a33451db63efe4cba277f2388fc18e952cb6f8949f4deeb407c9a41758e7",
+      "category": "story",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 20,
+      "id": "veil-20261204-06",
+      "verdict": "revise",
+      "reason": "Replaces internal campaign language with an actual feature and clearly staged product example; retains the matching plate asset.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text"
+      ],
+      "original_text": "This is Veil's real Plates workflow in the approved Club Run artwork. Plate detection is a starting point: check the whole image and cover anything it missed before exporting.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text_sha256": "c4cf04fc89b663572c479665753432782a8a8a9f3f81722dc62d93018ff1935b",
+      "final_text": "A clear car photo does not need a readable plate. Veil can cover license plates. This staged example shows the real Plates interface. Detection can miss details; check the plate, reflections, and the saved copy before posting.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "final_text_sha256": "8d1f5acb80e6e5d1760b2097e6a6950cd5df641542eb1386a0a58868e19b2001",
+      "category": "product",
+      "feature_refs": [
+        "plate_redaction"
+      ],
+      "campaign_link": "https://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "media": [
+        {
+          "key": "club-run-plate.png",
+          "alt": "Approved Club Run artwork showing the real Veil plate concealment screen. Staged synthetic campaign photography.",
+          "width": 660,
+          "height": 1434,
+          "bytes": 1317066,
+          "mime": "image/png",
+          "sha256": "578ead083a292796142ec9572d85b52f38d26611504772e43e71238f3358ac1e",
+          "approved": true
+        }
+      ],
+      "media_decision": {
+        "action": "retain",
+        "reason": "Actual Plates interface and staged campaign image; caption explicitly says staged and avoids internal approval jargon."
+      },
+      "feature_check": "Checked against FEATURE_FACTS, README capabilities, and watermark/metadata boundaries; no extra detection or anonymity promise.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 21,
+      "id": "veil-20261204-07",
+      "verdict": "approve",
+      "reason": "A simple listing-photo question can prompt useful experiences without requiring a promotional response.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "When you list something online, do you make a special photo for the listing or reuse a photo you already have?",
+      "original_text_sha256": "fc0c7728ce2f1de4523903483df7ec49084bdc91641cbba99700c8343deac21d",
+      "final_text": "When you list something online, do you make a special photo for the listing or reuse a photo you already have?",
+      "final_text_sha256": "fc0c7728ce2f1de4523903483df7ec49084bdc91641cbba99700c8343deac21d",
+      "category": "question",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 22,
+      "id": "veil-20261205-01",
+      "verdict": "approve",
+      "reason": "The cafe laptop example gives a precise visual check without suggesting surveillance or automatic screen detection.",
+      "first_week_priority": 13,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "A cafe photo can include a stranger's laptop screen. Before posting the latte, zoom in on the tables around it. Your subject is not the camera's only subject.",
+      "original_text_sha256": "0539534ab7e915b93bfb4ee39c7f0362d93328203fa9f218eaceadaccba3742a",
+      "final_text": "A cafe photo can include a stranger's laptop screen. Before posting the latte, zoom in on the tables around it. Your subject is not the camera's only subject.",
+      "final_text_sha256": "0539534ab7e915b93bfb4ee39c7f0362d93328203fa9f218eaceadaccba3742a",
+      "category": "everyday",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 23,
+      "id": "veil-20261205-02",
+      "verdict": "approve",
+      "reason": "Names familiar work-in-progress details and explains why full-size review matters.",
+      "first_week_priority": 15,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "Sharing a work-in-progress photo? Check sticky notes, whiteboards, tabs, and desk labels. Small text gets a lot less small when someone opens the full image.",
+      "original_text_sha256": "4c4f0f373ddea38ee4bd75c5544f21992d9137f3117365331e14e2d2314d0506",
+      "final_text": "Sharing a work-in-progress photo? Check sticky notes, whiteboards, tabs, and desk labels. Small text gets a lot less small when someone opens the full image.",
+      "final_text_sha256": "4c4f0f373ddea38ee4bd75c5544f21992d9137f3117365331e14e2d2314d0506",
+      "category": "everyday",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 24,
+      "id": "veil-20261205-03",
+      "verdict": "reject",
+      "reason": "An invented first-person desk anecdote is unnecessary; the coffee/document joke covers the setting more cleanly.",
+      "first_week_priority": null,
+      "editorially_cleared": false,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "My desk photos come with bonus content: a to-do list I have been ignoring since Tuesday.",
+      "original_text_sha256": "393a8babb4cbb02d164a3757425803b32f525b3fd2dd41df8261533bcb279e3d",
+      "final_text": null,
+      "final_text_sha256": null,
+      "category": "humor",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "exclude_from_queue"
+    },
+    {
+      "source_index": 25,
+      "id": "veil-20261205-04",
+      "verdict": "approve",
+      "reason": "The coffee-versus-planning-document contrast is understandable, lightly funny, and not a testimonial.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "The photo: one very nice coffee. The background: an unsolicited quarterly planning document.",
+      "original_text_sha256": "37d615d8857eec1489e327453501caa3ea5bf414b6b720bf7bffa9cacc2ef7f1",
+      "final_text": "The photo: one very nice coffee. The background: an unsolicited quarterly planning document.",
+      "final_text_sha256": "37d615d8857eec1489e327453501caa3ea5bf414b6b720bf7bffa9cacc2ef7f1",
+      "category": "humor",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 26,
+      "id": "veil-20261205-05",
+      "verdict": "revise",
+      "reason": "The gift-and-label scenario is explicitly illustrative; remove the unnecessary store link from the useful tip.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text",
+        "campaign_link"
+      ],
+      "original_text": "Picture a handmade gift beside a roll of wrapping paper and a delivery label. Before the photo goes online, cover the address with a solid shape. The gift can have its moment without the label getting one too.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text_sha256": "9868366cfa3b22967d021d29f9dfa45b5963b0718119136b890408947506ee28",
+      "final_text": "Picture a handmade gift beside a roll of wrapping paper and a delivery label. Before the photo goes online, cover the address with a solid shape. The gift can have its moment without the label getting one too.",
+      "final_text_sha256": "c05803526e3cfdd41a7cefaa7461f415554e34882ad48bce30f9eaa06ef98b69",
+      "category": "story",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 27,
+      "id": "veil-20261205-06",
+      "verdict": "revise",
+      "reason": "The exact metadata choice is verified and the two-layer card supports the distinction without overstating removal.",
+      "first_week_priority": 16,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text"
+      ],
+      "original_text": "Faces and labels are visible details. Photo location data is a different layer. In Veil, review both: conceal what is in the picture, then choose Remove or Keep metadata before saving or sharing.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text_sha256": "06c8566df557279b164f655dde1dd63df8cd7e65ee76f128f032a56692f5adee",
+      "final_text": "One check is visible. The other is in the file. Veil offers a Remove or Keep metadata choice before export. Faces, labels, and street signs still need their own review; metadata is a separate layer.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "final_text_sha256": "d4a12d559da5a7877184461084a3836d257941bb7494d0b4de18e3f491fde93e",
+      "category": "product",
+      "feature_refs": [
+        "metadata_choice"
+      ],
+      "campaign_link": "https://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "media": [
+        {
+          "key": "two-layer-check.png",
+          "alt": "Educational card: check the visible details and the attached metadata separately.",
+          "width": 1080,
+          "height": 1080,
+          "bytes": 76888,
+          "mime": "image/png",
+          "sha256": "5fc4dee06da70bf9e3aa9ec6d681c185e590a571d32c48be3154cbfada9ce784",
+          "approved": true
+        }
+      ],
+      "media_decision": {
+        "action": "retain",
+        "reason": "Original two-layer educational card directly matches the visible-detail versus metadata distinction."
+      },
+      "feature_check": "Checked against FEATURE_FACTS, README capabilities, and watermark/metadata boundaries; no extra detection or anonymity promise.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 28,
+      "id": "veil-20261205-07",
+      "verdict": "approve",
+      "reason": "A concrete visible-versus-file-information question follows the two-layer explanation naturally.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "What is easier to forget in a photo: something in the background, or information you cannot see in the pixels?",
+      "original_text_sha256": "db095fec30130e59213dd5e50ffa7c1451a5e015da99f4d75cf36b727c819470",
+      "final_text": "What is easier to forget in a photo: something in the background, or information you cannot see in the pixels?",
+      "final_text_sha256": "db095fec30130e59213dd5e50ffa7c1451a5e015da99f4d75cf36b727c819470",
+      "category": "question",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 29,
+      "id": "veil-20261206-01",
+      "verdict": "approve",
+      "reason": "The family-photo advice is measured and practical; it asks for adult involvement without claiming legal rules.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "That birthday picture might include a school logo, a name tag, or the street outside. If children are in the frame, take an extra moment with those details and the adults responsible for them.",
+      "original_text_sha256": "e79b247d277f427e33473f4081c3b6f874d3b4b525e703014b8996ab3a5c30be",
+      "final_text": "That birthday picture might include a school logo, a name tag, or the street outside. If children are in the frame, take an extra moment with those details and the adults responsible for them.",
+      "final_text_sha256": "e79b247d277f427e33473f4081c3b6f874d3b4b525e703014b8996ab3a5c30be",
+      "category": "everyday",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 30,
+      "id": "veil-20261206-02",
+      "verdict": "revise",
+      "reason": "A supporters-chat/public-profile contrast supports the transition and avoids suggesting every audience needs the same copy.",
+      "first_week_priority": 4,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text"
+      ],
+      "original_text": "A photo can be fine for a family chat and wrong for a public feed. Choose the audience before choosing the version you send.",
+      "original_text_sha256": "0626279581eae06b6660d53fdfd17315956c95c26a1c04bae8e8f0c78f96bc9f",
+      "final_text": "A photo can belong in the supporters chat without belonging on a public profile. Choose the audience before choosing the version you send.",
+      "final_text_sha256": "055f0a5e534a20d535245bca105440c28a8a160dd83daf9a9975301df632eae4",
+      "category": "everyday",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 31,
+      "id": "veil-20261206-03",
+      "verdict": "reject",
+      "reason": "Complete administrative situation is vague internet phrasing and repeats the stronger group-photo jokes.",
+      "first_week_priority": null,
+      "editorially_cleared": false,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "There is always one group photo where everyone looks great and the background is a complete administrative situation.",
+      "original_text_sha256": "489fbe96c804db70a2485bfe51a7627c6470646af5692e4e5069857a2b627f2c",
+      "final_text": null,
+      "final_text_sha256": null,
+      "category": "humor",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "exclude_from_queue"
+    },
+    {
+      "source_index": 32,
+      "id": "veil-20261206-04",
+      "verdict": "approve",
+      "reason": "The quoted request is hypothetical and provides a useful reason to review an original before sending it.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "“Can you send the original?” is a question that deserves a second look at what is actually in the original.",
+      "original_text_sha256": "0a3bc49371d75e6cd32312a0c80aba0cee4230fed653cd2bca2571c6c3e668d6",
+      "final_text": "“Can you send the original?” is a question that deserves a second look at what is actually in the original.",
+      "final_text_sha256": "0a3bc49371d75e6cd32312a0c80aba0cee4230fed653cd2bca2571c6c3e668d6",
+      "category": "humor",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 33,
+      "id": "veil-20261206-05",
+      "verdict": "revise",
+      "reason": "Frames children in the background as a hypothetical case, prioritizes agreement, and removes gratuitous promotion.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text",
+        "campaign_link"
+      ],
+      "original_text": "Your child had a great weekend, and the photo shows it. Other children are in the background. Before posting, ask about permission and decide whether a crop or an edited copy respects the other families' choices.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text_sha256": "9baa1cfcb645fdf9914e5c2f8479985c6a36c3eff435a80e9008b9a080c5f78f",
+      "final_text": "Suppose a weekend activity produces a photo you would like to share, with other children in the background. Check with their parents or guardians first. A crop or edited copy is useful only if it respects what they agreed to.",
+      "final_text_sha256": "38fbc42d65b7950a81b38e99d5fc2ba7337f218bb9b48f1fe1f752229d228a23",
+      "category": "story",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 34,
+      "id": "veil-20261206-06",
+      "verdict": "revise",
+      "reason": "Uses actual manual tools and an accurate consent limitation rather than presenting detection as permission.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text"
+      ],
+      "original_text": "Veil's manual privacy tools can cover a face, name badge, or other visible detail in the copy you share. Check the entire frame yourself; detection cannot decide who has agreed to appear in your post.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text_sha256": "e3dab4a6775ce94f8bbabc0ef0c9f7dde3747e9dd66879e5ade37898b4b0552b",
+      "final_text": "A name badge can be just as readable as a face. Veil has manual rectangle, ellipse, and brush tools. Check the whole frame yourself; detection cannot decide who has agreed to appear in a post.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "final_text_sha256": "44b7ad3a6aff912493ee43368b05fb0f1bd0a279221315480ae7c270a42e0438",
+      "category": "product",
+      "feature_refs": [
+        "manual_redaction"
+      ],
+      "campaign_link": "https://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "Checked against FEATURE_FACTS, README capabilities, and watermark/metadata boundaries; no extra detection or anonymity promise.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 35,
+      "id": "veil-20261206-07",
+      "verdict": "approve",
+      "reason": "A focused event-photo policy question is relevant to supporters and ordinary community groups alike.",
+      "first_week_priority": 9,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "What is your group's rule for sharing event photos: ask first, shared album only, or everyone chooses their own?",
+      "original_text_sha256": "f62f8905a5682a30964496fb3d894fc90a128056becc1fbb2117aea1871fec5a",
+      "final_text": "What is your group's rule for sharing event photos: ask first, shared album only, or everyone chooses their own?",
+      "final_text_sha256": "f62f8905a5682a30964496fb3d894fc90a128056becc1fbb2117aea1871fec5a",
+      "category": "question",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 36,
+      "id": "veil-20261207-01",
+      "verdict": "revise",
+      "reason": "A match-ticket example is immediately relevant and names possible visible details without claiming all tickets contain them.",
+      "first_week_priority": 2,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text"
+      ],
+      "original_text": "Before sharing a ticket screenshot, check the barcode, booking reference, name, and date. A pretty ticket layout can still carry information someone else could use.",
+      "original_text_sha256": "6222e105659430d3a968b74d650bf2a92bf4a736132f0a04a50ee3f738a6579d",
+      "final_text": "A match ticket screenshot can include a barcode, booking reference, name, or seat details. Before posting it, check what the full-size copy shows. The ticket design is not the only part worth noticing.",
+      "final_text_sha256": "a913117fbed6ce11214954c23a2f904362d62b55ba3108629b9b145c38702e83",
+      "category": "everyday",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 37,
+      "id": "veil-20261207-02",
+      "verdict": "approve",
+      "reason": "The final-export check is accurate and the original educational card illustrates it directly.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "A blurred preview is not the final check. Open the exported image and look at the areas you meant to conceal, including the edges of every cover.",
+      "original_text_sha256": "c1adc2acf7088c363373e2f27a491048fc3a384348bc32410c8b136877cf0e0f",
+      "final_text": "A blurred preview is not the final check. Open the exported image and look at the areas you meant to conceal, including the edges of every cover.",
+      "final_text_sha256": "c1adc2acf7088c363373e2f27a491048fc3a384348bc32410c8b136877cf0e0f",
+      "category": "everyday",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [
+        {
+          "key": "export-check.png",
+          "alt": "Educational card: open the final export, zoom in, and review all covered details.",
+          "width": 1080,
+          "height": 1080,
+          "bytes": 84431,
+          "mime": "image/png",
+          "sha256": "92307d1af2e99ea284fa8dfec79fa05f4096c3decb930dc9f8695927756237ff",
+          "approved": true
+        }
+      ],
+      "media_decision": {
+        "action": "retain",
+        "reason": "Original export-review card directly supports inspection of the saved copy and cover edges."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 38,
+      "id": "veil-20261207-03",
+      "verdict": "reject",
+      "reason": "The invented first-person screenshot process repeats the stronger notification joke without a fresh payoff.",
+      "first_week_priority": null,
+      "editorially_cleared": false,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "My “quick screenshot” process now includes a tiny scavenger hunt for information I absolutely did not mean to send.",
+      "original_text_sha256": "9612913814f3b306fc55d9a739aeeb69ff99d6492e8620c4a53c8a122c682f5f",
+      "final_text": null,
+      "final_text_sha256": null,
+      "category": "humor",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "exclude_from_queue"
+    },
+    {
+      "source_index": 39,
+      "id": "veil-20261207-04",
+      "verdict": "approve",
+      "reason": "An unexpected notification is a familiar, light screenshot joke with no fabricated brand experience.",
+      "first_week_priority": 7,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "The screenshot crop is a confidence exercise until a notification decides it would also like to be part of the announcement.",
+      "original_text_sha256": "b9668e3ecd4302dc5fc177ed1aae05ec3c18d02ece56d37b9eb9a736140cd20d",
+      "final_text": "The screenshot crop is a confidence exercise until a notification decides it would also like to be part of the announcement.",
+      "final_text_sha256": "b9668e3ecd4302dc5fc177ed1aae05ec3c18d02ece56d37b9eb9a736140cd20d",
+      "category": "humor",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 40,
+      "id": "veil-20261207-05",
+      "verdict": "revise",
+      "reason": "The booking example includes the important limit that image edits do not secure a booking; remove the extra sales link.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text",
+        "campaign_link"
+      ],
+      "original_text": "That booking screenshot has the fun part of a trip and the reference number in the same frame. Share the destination if you want to; cover the code and barcode first. Editing the picture does not secure the booking itself.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text_sha256": "ca24bb3925d8983fda68543de5cde4288b8fcce794007b6de34cecac318b717c",
+      "final_text": "That booking screenshot has the fun part of a trip and the reference number in the same frame. Share the destination if you want to; cover the code and barcode first. Editing the picture does not secure the booking itself.",
+      "final_text_sha256": "6e7f7d8e1cf03b49b558096d066cb8b6d18138eb2aef4e7c6c0e41c9c0498b34",
+      "category": "story",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 41,
+      "id": "veil-20261207-06",
+      "verdict": "revise",
+      "reason": "Verified manual tools support the code-covering example, while the booking-security limitation stays explicit.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text"
+      ],
+      "original_text": "In Veil, a solid cover is a practical option for a readable code or reference number. Make it large enough to cover the full detail, then inspect the saved output. Editing the picture does not cancel or secure the underlying booking.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text_sha256": "6cd7f95364f98acc1b01f8244a7a9f5911ac02d8464f70b8023b0e468dd52673",
+      "final_text": "A ticket code does not need to join the holiday announcement. Veil has manual rectangle, ellipse, and brush tools. Cover the entire code and inspect the saved copy. Editing an image does not cancel or secure the underlying booking.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "final_text_sha256": "ac3e1777e40f015e4099f82d03b17a0da77528864e42726983394024454801ce",
+      "category": "product",
+      "feature_refs": [
+        "manual_redaction"
+      ],
+      "campaign_link": "https://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "Checked against FEATURE_FACTS, README capabilities, and watermark/metadata boundaries; no extra detection or anonymity promise.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 42,
+      "id": "veil-20261207-07",
+      "verdict": "approve",
+      "reason": "The screenshot categories are recognizable and the question asks about a real habit rather than baiting engagement.",
+      "first_week_priority": 17,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "What is the one screenshot you always double-check before sending: tickets, maps, receipts, or a chat?",
+      "original_text_sha256": "5ec39f93360e1a33c1486945990efe8cc9dafb34ab333dafc13ae73daaaedf85",
+      "final_text": "What is the one screenshot you always double-check before sending: tickets, maps, receipts, or a chat?",
+      "final_text_sha256": "5ec39f93360e1a33c1486945990efe8cc9dafb34ab333dafc13ae73daaaedf85",
+      "category": "question",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 43,
+      "id": "veil-20261208-01",
+      "verdict": "approve",
+      "reason": "Document fields are named accurately without claiming automatic or complete detection.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "If a photo includes a document, check more than the headline. Signatures, account numbers, QR codes, and margin notes can all be readable in the full-size copy.",
+      "original_text_sha256": "6b4290be52d4a544baae7b9bfaa23e410362f6fbb6ac1a78d4c50b346ead1e15",
+      "final_text": "If a photo includes a document, check more than the headline. Signatures, account numbers, QR codes, and margin notes can all be readable in the full-size copy.",
+      "final_text_sha256": "6b4290be52d4a544baae7b9bfaa23e410362f6fbb6ac1a78d4c50b346ead1e15",
+      "category": "everyday",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 44,
+      "id": "veil-20261208-02",
+      "verdict": "approve",
+      "reason": "A short editorial principle gives readers choice without fear, absolute protection claims, or technical jargon.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "The photo you post does not need every detail your camera saved. Decide what serves the story, and review the rest before it leaves your phone.",
+      "original_text_sha256": "9b99424a5be087181c1e91ad08a22b5d430454cbd2f7505ca865a366777043ce",
+      "final_text": "The photo you post does not need every detail your camera saved. Decide what serves the story, and review the rest before it leaves your phone.",
+      "final_text_sha256": "9b99424a5be087181c1e91ad08a22b5d430454cbd2f7505ca865a366777043ce",
+      "category": "everyday",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 45,
+      "id": "veil-20261208-03",
+      "verdict": "approve",
+      "reason": "The receipt joke points to a real visible-context issue; its illustrative time is plainly humor, not an actual transaction.",
+      "first_week_priority": 11,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "A receipt photo is a surprisingly effective way to announce both what you bought and exactly where you were at 8:43.",
+      "original_text_sha256": "55d02893445b93a2a8ba42cfac70d086d877247a9b71a979fea4eff964ad867f",
+      "final_text": "A receipt photo is a surprisingly effective way to announce both what you bought and exactly where you were at 8:43.",
+      "final_text_sha256": "55d02893445b93a2a8ba42cfac70d086d877247a9b71a979fea4eff964ad867f",
+      "category": "humor",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 46,
+      "id": "veil-20261208-04",
+      "verdict": "reject",
+      "reason": "The first-person zoom discovery is invented and adds little beyond the clearer full-size review guidance.",
+      "first_week_priority": null,
+      "editorially_cleared": false,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "I used to think the tiny text in a photo was tiny. Then I discovered the extremely popular feature called zoom.",
+      "original_text_sha256": "81b5b786a2d6fa1245ebff0d3cd78c802b7529f6e3a48506bf95a600b887f64e",
+      "final_text": null,
+      "final_text_sha256": null,
+      "category": "humor",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "exclude_from_queue"
+    },
+    {
+      "source_index": 47,
+      "id": "veil-20261208-05",
+      "verdict": "revise",
+      "reason": "The freelance scenario is credible and specific; keep it useful by removing the unrelated promotional link.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text",
+        "campaign_link"
+      ],
+      "original_text": "A freelance milestone is worth celebrating. If you use an invoice screenshot to tell the story, inspect the header and footer as well as the obvious name field. Client details can appear in more than one place.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text_sha256": "10a96b1c904235a73402dc2c3837022ac63263aeefacd3c34a86be615240b056",
+      "final_text": "A freelance milestone is worth celebrating. If you use an invoice screenshot to tell the story, inspect the header and footer as well as the obvious name field. Client details can appear in more than one place.",
+      "final_text_sha256": "f4a0b88e0c9fa0408b2b213f3ca5d8fecba7c6983a45812e329af6929d8ab409",
+      "category": "story",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 48,
+      "id": "veil-20261208-06",
+      "verdict": "revise",
+      "reason": "Focuses on verified manual redaction instead of asking the audience to trust heuristic document detection.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text"
+      ],
+      "original_text": "Veil includes heuristic document detection plus manual tools. Treat detection as a helper, then inspect every field yourself. For information that must be unreadable, use a solid cover and check the exported result.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text_sha256": "2c0f5a6a89b74f2484d27ebef4b5d734c5541bcc02fb7001cbe011b33cbd1be8",
+      "final_text": "A document needs more than a quick glance. Veil has manual rectangle, ellipse, and brush tools. Check names, signatures, codes, headers, and footers. Use a solid cover for text you need to conceal, then inspect the saved copy.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "final_text_sha256": "3857819cb4d4708f151646fd449faecd1d68408a3f00940df6ba1519558a7fa0",
+      "category": "product",
+      "feature_refs": [
+        "manual_redaction"
+      ],
+      "campaign_link": "https://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "Checked against FEATURE_FACTS, README capabilities, and watermark/metadata boundaries; no extra detection or anonymity promise.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 49,
+      "id": "veil-20261208-07",
+      "verdict": "approve",
+      "reason": "Asks readers about their own preview-versus-full-size observation without fabricating a brand anecdote.",
+      "first_week_priority": 18,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "Have you ever found a detail in the full-size image that you could not see in the preview? What was it?",
+      "original_text_sha256": "a9b2afdd7879fba044972464d7346bbf4a76748c20d5ee94355861be888043a5",
+      "final_text": "Have you ever found a detail in the full-size image that you could not see in the preview? What was it?",
+      "final_text_sha256": "a9b2afdd7879fba044972464d7346bbf4a76748c20d5ee94355861be888043a5",
+      "category": "question",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 50,
+      "id": "veil-20261209-01",
+      "verdict": "revise",
+      "reason": "Changes the ownership implication to a clear preview label and retains the matching non-copy-protection card.",
+      "first_week_priority": 19,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text"
+      ],
+      "original_text": "A watermark can explain whose work someone is looking at. It does not stop someone from copying it. Keep the claim smaller than the mark.",
+      "original_text_sha256": "fea1eef5385d5d4a51e83d0b806e908fbd785912fd0154ee105a73239bb2a651",
+      "final_text": "A watermark can label a preview. It does not stop someone from copying the image. Keep the claim smaller than the mark.",
+      "final_text_sha256": "61ccf6df4668b067a4bc8e3f9d7757d4a1e890908d723bc6b0a2c22d616450cf",
+      "category": "everyday",
+      "feature_refs": [
+        "custom_watermark"
+      ],
+      "campaign_link": null,
+      "media": [
+        {
+          "key": "watermark-boundary.png",
+          "alt": "Educational card explaining that watermarks label an image and do not prevent copying.",
+          "width": 1080,
+          "height": 1080,
+          "bytes": 75626,
+          "mime": "image/png",
+          "sha256": "afe67dea76c45516c866ae330cb7718ec709ad11410f69ce7aeb0251c41ea95a",
+          "approved": true
+        }
+      ],
+      "media_decision": {
+        "action": "retain",
+        "reason": "Original watermark card explicitly distinguishes a label from copying prevention."
+      },
+      "feature_check": "Checked against FEATURE_FACTS, README capabilities, and watermark/metadata boundaries; no extra detection or anonymity promise.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 51,
+      "id": "veil-20261209-02",
+      "verdict": "approve",
+      "reason": "Draft, Sample, and a name are practical labels; the visible-text caution matches the real watermark boundary.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "When sharing a draft, choose watermark wording that tells the recipient what it is: “Draft,” “Sample,” or your name. Avoid putting sensitive information into the watermark itself.",
+      "original_text_sha256": "f0efb6c4cab3383135b7429de4d2627e3afd5b06aae04781e6967607b34f9aa5",
+      "final_text": "When sharing a draft, choose watermark wording that tells the recipient what it is: “Draft,” “Sample,” or your name. Avoid putting sensitive information into the watermark itself.",
+      "final_text_sha256": "f0efb6c4cab3383135b7429de4d2627e3afd5b06aae04781e6967607b34f9aa5",
+      "category": "everyday",
+      "feature_refs": [
+        "custom_watermark"
+      ],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "Checked against FEATURE_FACTS, README capabilities, and watermark/metadata boundaries; no extra detection or anonymity promise.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 52,
+      "id": "veil-20261209-03",
+      "verdict": "revise",
+      "reason": "Removes an invented first-person workflow while retaining a simple file-version joke.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text"
+      ],
+      "original_text": "My drafts are clearly labeled “draft” because apparently “final_final_v7” was not clear enough.",
+      "original_text_sha256": "2473dc1de54316c3abb6c05c279f7ca450cc8a72a7db5d3b2a8a9a22e5695979",
+      "final_text": "A file called final_final_v7 is making a very optimistic statement. A visible Draft label is at least being honest.",
+      "final_text_sha256": "3eacee00fee2a35e0c2276d420110259a95d0fc9f0e4d8daa5036f6abae312d0",
+      "category": "humor",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 53,
+      "id": "veil-20261209-04",
+      "verdict": "approve",
+      "reason": "A familiar final-file joke is natural and makes no factual product or personal-experience claim.",
+      "first_week_priority": 20,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "The confidence of a file named “final” is unmatched by anything else in the creative process.",
+      "original_text_sha256": "757b7fbf113e9749b2a4252f17b38cdb5e9238eee6e02fc3763016ffedc941ea",
+      "final_text": "The confidence of a file named “final” is unmatched by anything else in the creative process.",
+      "final_text_sha256": "757b7fbf113e9749b2a4252f17b38cdb5e9238eee6e02fc3763016ffedc941ea",
+      "category": "humor",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 54,
+      "id": "veil-20261209-05",
+      "verdict": "revise",
+      "reason": "Tightens the repeated purpose wording, retains the copying limit, and removes needless promotion.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text",
+        "campaign_link"
+      ],
+      "original_text": "Sending an illustration preview? A visible Sample watermark can explain what the recipient is looking at. It does not prevent copying, but it can make the purpose clear without a long email explaining the purpose.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text_sha256": "94db26cb086492e37acbe8ce8e374fc56a5fa8e1bc720f6bae5b9c655a472e16",
+      "final_text": "Sending an illustration preview? A visible Sample label tells the recipient what it is. It does not stop copying, but it can save a long email explaining which version they are looking at.",
+      "final_text_sha256": "ee5fd4d13c2a8b105567a9b96ed4d772035f9d47657e7f0d5ce9450019f6454b",
+      "category": "story",
+      "feature_refs": [
+        "custom_watermark"
+      ],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "Checked against FEATURE_FACTS, README capabilities, and watermark/metadata boundaries; no extra detection or anonymity promise.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 55,
+      "id": "veil-20261209-06",
+      "verdict": "revise",
+      "reason": "Uses the actual custom-text feature and flattened-output/copying limits in plain language.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text"
+      ],
+      "original_text": "Veil lets you add a custom text watermark and adjust its placement, size, opacity, and rotation. It becomes part of the exported pixels. A watermark can label your image; it does not establish ownership, keep the image confidential, or prevent copying.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text_sha256": "dbb8b71c200b50342bd18c0add5b83cb76a85db850520d01cf78064b60a29eb7",
+      "final_text": "A preview label can save a little confusion. Veil can add a custom text watermark. Use Draft, Sample, or your name, and check its placement before saving. It becomes part of the exported image; it does not prevent copying.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "final_text_sha256": "c73cb48e635d727f06a2574217207401de9d0d885ec3243c864333470b90ad0b",
+      "category": "product",
+      "feature_refs": [
+        "custom_watermark",
+        "processed_export"
+      ],
+      "campaign_link": "https://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "Checked against FEATURE_FACTS, README capabilities, and watermark/metadata boundaries; no extra detection or anonymity promise.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 56,
+      "id": "veil-20261209-07",
+      "verdict": "approve",
+      "reason": "A preview-label question is practical for work and hobby use without suggesting a security guarantee.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "When someone sends you a preview, what label is most useful: Draft, Sample, For review, or something more specific?",
+      "original_text_sha256": "21dde7a876ad9c4fd8396b7cdf59cef63b61b019d96e7507397b42e48c1d2c1d",
+      "final_text": "When someone sends you a preview, what label is most useful: Draft, Sample, For review, or something more specific?",
+      "final_text_sha256": "21dde7a876ad9c4fd8396b7cdf59cef63b61b019d96e7507397b42e48c1d2c1d",
+      "category": "question",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 57,
+      "id": "veil-20261210-01",
+      "verdict": "approve",
+      "reason": "Windows, door numbers, mail, and reflections are concrete checks that do not require a product claim.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "Before posting a home project, check windows, door numbers, mail, and reflections. A room photo can show more of the neighborhood than you planned.",
+      "original_text_sha256": "c8a52fce3f9938c2692ad7e6140136035841aa3449bbfb9c3f20da0aeda5355c",
+      "final_text": "Before posting a home project, check windows, door numbers, mail, and reflections. A room photo can show more of the neighborhood than you planned.",
+      "final_text_sha256": "c8a52fce3f9938c2692ad7e6140136035841aa3449bbfb9c3f20da0aeda5355c",
+      "category": "everyday",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 58,
+      "id": "veil-20261210-02",
+      "verdict": "revise",
+      "reason": "Retains the accurate separate-layer advice but reserves the location artwork for the more explicit metadata-choice post.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "media"
+      ],
+      "original_text": "A location choice is worth reviewing even when a photo has no visible address. What is inside the image and what is attached to the file are separate checks.",
+      "original_text_sha256": "5abd8ae888cb40c87f85c702f4c1a060358d768faa3c38146148a6af287cb5f9",
+      "final_text": "A location choice is worth reviewing even when a photo has no visible address. What is inside the image and what is attached to the file are separate checks.",
+      "final_text_sha256": "5abd8ae888cb40c87f85c702f4c1a060358d768faa3c38146148a6af287cb5f9",
+      "category": "everyday",
+      "feature_refs": [
+        "metadata_choice"
+      ],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "remove",
+        "reason": "Reserve the location card for the explicit metadata-choice post rather than repeating it."
+      },
+      "feature_check": "Checked against FEATURE_FACTS, README capabilities, and watermark/metadata boundaries; no extra detection or anonymity promise.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 59,
+      "id": "veil-20261210-03",
+      "verdict": "reject",
+      "reason": "An invented first-person mirror anecdote repeats the more useful window/reflection guidance.",
+      "first_week_priority": null,
+      "editorially_cleared": false,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "The mirror in the background has never once respected my intention to photograph only the new bookshelf.",
+      "original_text_sha256": "61729a585979e013aaf97863264e7851ca28da0f5498eba4f71d9533d7c7ae43",
+      "final_text": null,
+      "final_text_sha256": null,
+      "category": "humor",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "exclude_from_queue"
+    },
+    {
+      "source_index": 60,
+      "id": "veil-20261210-04",
+      "verdict": "reject",
+      "reason": "The arbitrary percentages and repeated home-project joke are weaker than the concrete home-photo checklist.",
+      "first_week_priority": null,
+      "editorially_cleared": false,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "Home improvement photos: 10% shelves, 90% discovering what can be seen through a window.",
+      "original_text_sha256": "3ca56a1958b8d1f71dee03d8eb19c485bf1af478b6e8f219e2f412296f4fe78c",
+      "final_text": null,
+      "final_text_sha256": null,
+      "category": "humor",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "exclude_from_queue"
+    },
+    {
+      "source_index": 61,
+      "id": "veil-20261210-05",
+      "verdict": "revise",
+      "reason": "The street-sign example clearly separates pixels from metadata; remove the unnecessary store link.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text",
+        "campaign_link"
+      ],
+      "original_text": "A room makeover photo can reveal a readable street sign through the window. Before posting, check the view as well as the room. A small edit to the shared copy may be all you need; removing metadata will not hide that sign.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text_sha256": "e34805ea93f05ff05f1d6a40eef2367379a7e4d2871270601f0a5c274b4aa13d",
+      "final_text": "A room makeover photo can reveal a readable street sign through the window. Before posting, check the view as well as the room. A small edit to the shared copy may be all you need; removing metadata will not hide that sign.",
+      "final_text_sha256": "f31eb1519beac85e27cfc7c281db34a60711cb71dd54bbc38caefd2d8c8a25db",
+      "category": "story",
+      "feature_refs": [
+        "metadata_choice"
+      ],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "Checked against FEATURE_FACTS, README capabilities, and watermark/metadata boundaries; no extra detection or anonymity promise.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 62,
+      "id": "veil-20261210-06",
+      "verdict": "revise",
+      "reason": "Explains the verified metadata choice and its limits, with the matching location card used once.",
+      "first_week_priority": 21,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text",
+        "media"
+      ],
+      "original_text": "Veil offers a Remove or Keep metadata choice before export. Removing supported embedded metadata is useful, but a street sign inside the image still needs its own edit. Receivers and photo services may also add their own dates or identifiers.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text_sha256": "ee1a4e5bb37c01d584c3d578ff12d470d70b5f4c164c0aca30ba9a1f14eee623",
+      "final_text": "A location check has two parts. Veil offers a Remove or Keep metadata choice before export. That choice does not hide a street sign inside the picture. Review both layers; a receiving service can also add its own dates or identifiers.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "final_text_sha256": "9c833a9f5b0c24fbb6de1c1a1de9ba66acdad7c3522ca6b46767561baad8fbe7",
+      "category": "product",
+      "feature_refs": [
+        "metadata_choice"
+      ],
+      "campaign_link": "https://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "media": [
+        {
+          "key": "location-check.png",
+          "alt": "Educational card: location can appear in the picture and in the file metadata.",
+          "width": 1080,
+          "height": 1080,
+          "bytes": 77454,
+          "mime": "image/png",
+          "sha256": "763de2e8d1f444f81d06776937ef241bd6c7a3c25736731d8e7255de78c10468",
+          "approved": true
+        }
+      ],
+      "media_decision": {
+        "action": "attach",
+        "reason": "Original location card directly matches the pixels-versus-file check and metadata limitation."
+      },
+      "feature_check": "Checked against FEATURE_FACTS, README capabilities, and watermark/metadata boundaries; no extra detection or anonymity promise.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 63,
+      "id": "veil-20261210-07",
+      "verdict": "approve",
+      "reason": "Names common background checks in ordinary language and asks a focused, relevant question.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "What is your most overlooked photo background: windows, mirrors, mail, or the screen across the room?",
+      "original_text_sha256": "5243ad4e5a931c973a1cc269d261104fb1740c2a52431e9415979089d7db03ed",
+      "final_text": "What is your most overlooked photo background: windows, mirrors, mail, or the screen across the room?",
+      "final_text_sha256": "5243ad4e5a931c973a1cc269d261104fb1740c2a52431e9415979089d7db03ed",
+      "category": "question",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 64,
+      "id": "veil-20261211-01",
+      "verdict": "revise",
+      "reason": "A team shirt and stadium sign connect the combined-detail idea to supporters without inventing affiliations or events.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text"
+      ],
+      "original_text": "A race bib, team shirt, and location tag can tell a bigger story together than each detail does alone. Review the combination, not just one item at a time.",
+      "original_text_sha256": "1e6d2226bd6a4a25b20e4064a443708d1ff77f3b521f3a6e8cf2f9113b12973f",
+      "final_text": "A team shirt, a stadium sign, and a location tag can tell a bigger story together than each detail does alone. Review the combination, not just one item at a time.",
+      "final_text_sha256": "640de3bcbae4ad3c91bf051ff76cddfe6c5ec8ed30d8b90585a3061a6a58c2a8",
+      "category": "everyday",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 65,
+      "id": "veil-20261211-02",
+      "verdict": "approve",
+      "reason": "Respects a sharing request and preserves the original, with no promise that an edit makes someone anonymous.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "When someone asks to be left out of a public post, save a separate edited copy. You can respect the request without altering the original memory.",
+      "original_text_sha256": "82c25f498001e96888cf47a5c4551b75c8a23a05ff88000e5570874586ae79ef",
+      "final_text": "When someone asks to be left out of a public post, save a separate edited copy. You can respect the request without altering the original memory.",
+      "final_text_sha256": "82c25f498001e96888cf47a5c4551b75c8a23a05ff88000e5570874586ae79ef",
+      "category": "everyday",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 66,
+      "id": "veil-20261211-03",
+      "verdict": "revise",
+      "reason": "Replaces the invented running-club first-person line with a gentle hypothetical match-day group-photo joke.",
+      "first_week_priority": 3,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text"
+      ],
+      "original_text": "Every running club photo contains one person checking their watch and one person who somehow looks ready for a magazine cover. I am usually neither.",
+      "original_text_sha256": "a869acf7cf06100c73d0dcbf1cfcebd2a0de8aff4300fa6426703380e02dc558",
+      "final_text": "The match-day group photo: one person watching the score, one adjusting a scarf, and someone asking whether everyone is ready. Everyone is not ready.",
+      "final_text_sha256": "83a4d3101c98c1a7fd7018453224cddacbfb3b6d4199c71fcf822b2dd31aea84",
+      "category": "humor",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 67,
+      "id": "veil-20261211-04",
+      "verdict": "reject",
+      "reason": "Another waiting-for-the-group-photo joke repeats the stronger revised match-day version.",
+      "first_week_priority": null,
+      "editorially_cleared": false,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "The post-run photo is the only part of the workout where everyone suddenly needs another minute to get ready.",
+      "original_text_sha256": "4fc70b46df0595dd1f8c9d1ad7a03a3a9370b31c5075a70542d3c0d0a62ec8cc",
+      "final_text": null,
+      "final_text_sha256": null,
+      "category": "humor",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "exclude_from_queue"
+    },
+    {
+      "source_index": 68,
+      "id": "veil-20261211-05",
+      "verdict": "reject",
+      "reason": "This repeats the earlier consent-and-edited-group-photo story without adding a distinct practical point.",
+      "first_week_priority": null,
+      "editorially_cleared": false,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "Suppose the group finally gets a photo everyone likes, and one runner asks to stay out of public posts. Respect the request first. If they agree to an edited version, check the whole image after covering their face.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text_sha256": "4591a6886ce2a5efcfc406f431cd0c272fc899ffb0d50d141cd80aac72753d7e",
+      "final_text": null,
+      "final_text_sha256": null,
+      "category": "story",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "exclude_from_queue"
+    },
+    {
+      "source_index": 69,
+      "id": "veil-20261211-06",
+      "verdict": "revise",
+      "reason": "Removes a reference to unattached artwork and gives a distinct detection-review reminder using actual tools.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text"
+      ],
+      "original_text": "The Club Run artwork shows Veil's actual face-editing interface. Start with detection, inspect the result, and use manual tools where needed. A face edit is one part of reviewing a photo, not a promise of anonymity.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text_sha256": "27012606c01dfcdf305dcd1ea155bbab9e6434155e2f5f5439c0510cb9c33ba7",
+      "final_text": "Automatic detection is a starting point. Veil can blur faces. Check the whole frame, then use manual tools for any missed details. A face edit is part of reviewing the image, not a promise of anonymity.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "final_text_sha256": "ab8e6d9143a489cf438c46b3498f134930fdf52b796047352ebc353ff4cad6b1",
+      "category": "product",
+      "feature_refs": [
+        "face_blur",
+        "manual_redaction"
+      ],
+      "campaign_link": "https://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "Checked against FEATURE_FACTS, README capabilities, and watermark/metadata boundaries; no extra detection or anonymity promise.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 70,
+      "id": "veil-20261211-07",
+      "verdict": "approve",
+      "reason": "A practical group-review question fits the established theme without claiming that a designated reviewer guarantees safety.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "Do you have a designated person who checks the group photo before it goes online, or does everybody give it a quick look?",
+      "original_text_sha256": "503b8944169f16f34aca69f3bd0a0e6743945e2e23a3e9824ab1bf78e2a08d65",
+      "final_text": "Do you have a designated person who checks the group photo before it goes online, or does everybody give it a quick look?",
+      "final_text_sha256": "503b8944169f16f34aca69f3bd0a0e6743945e2e23a3e9824ab1bf78e2a08d65",
+      "category": "question",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 71,
+      "id": "veil-20261212-01",
+      "verdict": "revise",
+      "reason": "The receipt/email advice stands alone; removing its link avoids turning every useful check into an advertisement.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text",
+        "campaign_link"
+      ],
+      "original_text": "Before sharing a donation receipt or a good-news email, check the sender line and reference fields. The story is the milestone; the surrounding account details can stay private.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text_sha256": "7883176da5cb9c67452a22365b9cb919e2e6950adc8a5028c2d8ba8e94c486bf",
+      "final_text": "Before sharing a donation receipt or a good-news email, check the sender line and reference fields. The story is the milestone; the surrounding account details can stay private.",
+      "final_text_sha256": "6944a49191041e7a439c4fbfc650e7ece4996ea12ea00b784014167d186a5435",
+      "category": "everyday",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 72,
+      "id": "veil-20261212-02",
+      "verdict": "approve",
+      "reason": "Different copies for different audiences is clear, mature advice and does not overstate any app capability.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "A useful sharing habit: decide who needs the full image and who just needs the relevant part. Different audiences can get different copies.",
+      "original_text_sha256": "6497f030a784f810b135b662eff700bdc86a4d37011bf1a5f93944cec05238fc",
+      "final_text": "A useful sharing habit: decide who needs the full image and who just needs the relevant part. Different audiences can get different copies.",
+      "final_text_sha256": "6497f030a784f810b135b662eff700bdc86a4d37011bf1a5f93944cec05238fc",
+      "category": "everyday",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 73,
+      "id": "veil-20261212-03",
+      "verdict": "reject",
+      "reason": "An invented first-person camera-roll situation repeats the existing screenshot and background jokes.",
+      "first_week_priority": null,
+      "editorially_cleared": false,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "The screenshot I need is always directly beside the screenshot with absolutely everything I should not send. The camera roll enjoys suspense.",
+      "original_text_sha256": "b04acc9d7f3952652a4184b6715066138ed8cb9d6b9eb5e15803256f5f58179b",
+      "final_text": null,
+      "final_text_sha256": null,
+      "category": "humor",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "exclude_from_queue"
+    },
+    {
+      "source_index": 74,
+      "id": "veil-20261212-04",
+      "verdict": "approve",
+      "reason": "The small-business packaging scenario is generic and useful without masquerading as customer evidence.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "For a small business packing an order, the finished box makes a nice photo. The customer's address label deserves a separate check. Cover it before sharing the packaging, even when the box itself is the story.",
+      "original_text_sha256": "8e6041d5b3be83e029b292741270f5367a8fb6a712e6a25d5ff0015cae636622",
+      "final_text": "For a small business packing an order, the finished box makes a nice photo. The customer's address label deserves a separate check. Cover it before sharing the packaging, even when the box itself is the story.",
+      "final_text_sha256": "8e6041d5b3be83e029b292741270f5367a8fb6a712e6a25d5ff0015cae636622",
+      "category": "story",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 75,
+      "id": "veil-20261212-05",
+      "verdict": "revise",
+      "reason": "Keeps the hypothetical ask-first event rule and removes promotion from an ordinary consent conversation.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text",
+        "campaign_link"
+      ],
+      "original_text": "At a community event, an easy photo rule could be: ask before posting a close-up. Editing tools can help with a shared copy afterward. A short conversation can help before you reach for the camera.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text_sha256": "f77f6988f7534932b9205b3c22bb01209a1f36246273dd6c1e7309fc4e0d001c",
+      "final_text": "At a community event, an easy photo rule could be: ask before posting a close-up. Editing tools can help with a shared copy afterward. A short conversation can help before you reach for the camera.",
+      "final_text_sha256": "e5420f1ecb6f03ee4247ee249a6f96a909fd1b15dc539886fb682ab84d4c4f96",
+      "category": "story",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 76,
+      "id": "veil-20261212-06",
+      "verdict": "approve",
+      "reason": "The sale-confirmation scenario explains which details to remove and retains the final-copy check.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "Your first sale deserves a little celebration. If you share a confirmation screenshot, keep the customer's name and contact details out of it. Crop or cover what is unrelated, then inspect the final copy at full size.",
+      "original_text_sha256": "9423ec809ca5b4fc4d593ef3c06f3aa06ddb0eb3d46023c812a065762be5a8ca",
+      "final_text": "Your first sale deserves a little celebration. If you share a confirmation screenshot, keep the customer's name and contact details out of it. Crop or cover what is unrelated, then inspect the final copy at full size.",
+      "final_text_sha256": "9423ec809ca5b4fc4d593ef3c06f3aa06ddb0eb3d46023c812a065762be5a8ca",
+      "category": "story",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 77,
+      "id": "veil-20261212-07",
+      "verdict": "approve",
+      "reason": "Invites a small practical habit from the reader without invented testimonials or engagement instructions.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "What is a small sharing habit you picked up from a friend that you now use without thinking?",
+      "original_text_sha256": "3ef9d10b74190b3cc00816a0581ed5b7fb2fe56375205ccfd2af1babeb127b40",
+      "final_text": "What is a small sharing habit you picked up from a friend that you now use without thinking?",
+      "final_text_sha256": "3ef9d10b74190b3cc00816a0581ed5b7fb2fe56375205ccfd2af1babeb127b40",
+      "category": "question",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 78,
+      "id": "veil-20261213-01",
+      "verdict": "revise",
+      "reason": "The whiteboard details are useful; remove the link from a post that needs no product explanation.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text",
+        "campaign_link"
+      ],
+      "original_text": "A meeting whiteboard can carry more than today's agenda. Check the faded writing, corner notes, and names at the bottom before sharing a photo of the room.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text_sha256": "df3e49b4657416c43896dfa7ed3a647c196429e12426acd58912cff6ef0d900b",
+      "final_text": "A meeting whiteboard can carry more than today's agenda. Check the faded writing, corner notes, and names at the bottom before sharing a photo of the room.",
+      "final_text_sha256": "834ec9619dabad53ae81d9e3f6ae7c9fa567ea4d34b5d85a1462008bf5597de8",
+      "category": "everyday",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 79,
+      "id": "veil-20261213-02",
+      "verdict": "approve",
+      "reason": "The image-versus-new-audience contrast is concise and remains relevant whenever the queue is scheduled.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "If you reuse an old photo, review it again for the new audience. The image stayed the same; where it is going may have changed.",
+      "original_text_sha256": "1aa52ee191f5b9a55c6017546ba6dbe4d8822c6755daad8b2497026d730e0437",
+      "final_text": "If you reuse an old photo, review it again for the new audience. The image stayed the same; where it is going may have changed.",
+      "final_text_sha256": "1aa52ee191f5b9a55c6017546ba6dbe4d8822c6755daad8b2497026d730e0437",
+      "category": "everyday",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 80,
+      "id": "veil-20261213-03",
+      "verdict": "reject",
+      "reason": "The first-person time claim is invented and its productivity-metric punchline does not improve the privacy advice.",
+      "first_week_priority": null,
+      "editorially_cleared": false,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "I have spent longer hiding a name on a whiteboard than I spent writing the original meeting note. A humbling productivity metric.",
+      "original_text_sha256": "d37691ed17b52b27579765b816fca853e145cf77bd9c597bee22974b8e9cc6fa",
+      "final_text": null,
+      "final_text_sha256": null,
+      "category": "humor",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "exclude_from_queue"
+    },
+    {
+      "source_index": 81,
+      "id": "veil-20261213-04",
+      "verdict": "approve",
+      "reason": "The prototype/sticky-note case is clearly conditional, with no invented client or real project claim.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "Ready to ask a public forum for feedback on a prototype? Check the sticky notes around it first. A project code on the desk can end up just as readable as the object you actually want people to discuss.",
+      "original_text_sha256": "abf8e75bc58652c8eeb869ad50d0d7c08bf4b745782cc2b40bf63c14ba4d07fe",
+      "final_text": "Ready to ask a public forum for feedback on a prototype? Check the sticky notes around it first. A project code on the desk can end up just as readable as the object you actually want people to discuss.",
+      "final_text_sha256": "abf8e75bc58652c8eeb869ad50d0d7c08bf4b745782cc2b40bf63c14ba4d07fe",
+      "category": "story",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 82,
+      "id": "veil-20261213-05",
+      "verdict": "revise",
+      "reason": "Replaces developer jargon with a familiar computer-help screenshot and removes the sales link.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text",
+        "campaign_link"
+      ],
+      "original_text": "A helpful bug report needs the panel showing the problem. It rarely needs the customer details in the panel beside it. Cover unrelated information in the screenshot and make sure the exported copy still explains the issue.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text_sha256": "89e1077c6097f788ba31c65bc59ac3daccabcab63a761809f12b70de9d6fe6e5",
+      "final_text": "Asking for help with a computer problem? The screenshot needs to show the problem, not the customer details in the panel beside it. Cover unrelated information and check that the saved copy still explains what went wrong.",
+      "final_text_sha256": "1be61bce6de5385e73798d3c83316316d840a6658e85aee0b2f28f330edc9f9e",
+      "category": "story",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 83,
+      "id": "veil-20261213-06",
+      "verdict": "approve",
+      "reason": "The signup-sheet scenario is concrete, non-alarmist, and correctly emphasizes full-size review.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "Before sharing an event setup photo, take a look at the signup sheet on the table. Small text can be easy to miss in a thumbnail. Review the full-size copy so the update does not also become a list of contact details.",
+      "original_text_sha256": "c5a150b8968518be4a364eca0adc0ab995be07ed0266c8dfed5a2b094fb55981",
+      "final_text": "Before sharing an event setup photo, take a look at the signup sheet on the table. Small text can be easy to miss in a thumbnail. Review the full-size copy so the update does not also become a list of contact details.",
+      "final_text_sha256": "c5a150b8968518be4a364eca0adc0ab995be07ed0266c8dfed5a2b094fb55981",
+      "category": "story",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 84,
+      "id": "veil-20261213-07",
+      "verdict": "approve",
+      "reason": "The review question is specific enough to invite useful answers without pressuring readers to interact.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "When you ask someone to review a photo before posting, what do you ask them to look for first?",
+      "original_text_sha256": "33d073ac688137d5e76681e345580fb3be8e0b228f286ba343326512ed80473b",
+      "final_text": "When you ask someone to review a photo before posting, what do you ask them to look for first?",
+      "final_text_sha256": "33d073ac688137d5e76681e345580fb3be8e0b228f286ba343326512ed80473b",
+      "category": "question",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 85,
+      "id": "veil-20261214-01",
+      "verdict": "revise",
+      "reason": "Saved places and account icons are sensible map checks; remove the gratuitous promotional link.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text",
+        "campaign_link"
+      ],
+      "original_text": "Before sharing a map screenshot, look for your starting point, saved places, and the account icon. The destination may be public while the rest is more personal.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text_sha256": "a2383a7aa12ca25dd4454cb7b84e8b18495aea07c7d8ff485df0e540b8568278",
+      "final_text": "Before sharing a map screenshot, look for your starting point, saved places, and the account icon. The destination may be public while the rest is more personal.",
+      "final_text_sha256": "4f62e4ed033f6a1d18f699e732b68b28dd014ff1c3e437c177d85c982b2e382c",
+      "category": "everyday",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 86,
+      "id": "veil-20261214-02",
+      "verdict": "approve",
+      "reason": "A timer does not change the fact of sharing an image; the wording avoids promising control over recipients.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "A disappearing message is still a shared image. Make the same careful copy you would be comfortable sending without a timer.",
+      "original_text_sha256": "160a17959d2e95a5941b3dae56c632e28b3faec0e7a7725ecc3711e74a97b3bd",
+      "final_text": "A disappearing message is still a shared image. Make the same careful copy you would be comfortable sending without a timer.",
+      "final_text_sha256": "160a17959d2e95a5941b3dae56c632e28b3faec0e7a7725ecc3711e74a97b3bd",
+      "category": "everyday",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 87,
+      "id": "veil-20261214-03",
+      "verdict": "reject",
+      "reason": "The route-and-getting-lost anecdote invents personal experience and duplicates stronger map examples.",
+      "first_week_priority": null,
+      "editorially_cleared": false,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "My route screenshot has three landmarks: where I went, where I got lost, and the home pin I almost forgot was there.",
+      "original_text_sha256": "d919bde62e582f35a651951c773ab7e093c89d402b2f01b94a58543558f30831",
+      "final_text": null,
+      "final_text_sha256": null,
+      "category": "humor",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "exclude_from_queue"
+    },
+    {
+      "source_index": 88,
+      "id": "veil-20261214-04",
+      "verdict": "approve",
+      "reason": "A conditional trail-sharing example distinguishes map pixels, landmarks, and metadata without a guarantee.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "Want to share a favorite hiking trail without showing your regular parking spot? Check the map screenshot, visible landmarks, and location metadata separately. Each can reveal something the other checks will miss.",
+      "original_text_sha256": "afb58565d312fd135c52e5055fa7b2af1c5df33115dbe2f940c06fea4d70c28d",
+      "final_text": "Want to share a favorite hiking trail without showing your regular parking spot? Check the map screenshot, visible landmarks, and location metadata separately. Each can reveal something the other checks will miss.",
+      "final_text_sha256": "afb58565d312fd135c52e5055fa7b2af1c5df33115dbe2f940c06fea4d70c28d",
+      "category": "story",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 89,
+      "id": "veil-20261214-05",
+      "verdict": "revise",
+      "reason": "The restaurant/Home-marker example stays understandable without an unrelated store link.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text",
+        "campaign_link"
+      ],
+      "original_text": "Restaurant directions should get someone to dinner. A screenshot does not need to include your saved Home marker to do that. Crop or cover what is unrelated, then check that the route still makes sense.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text_sha256": "875e23ed5961e3c94fd37a729b0e5e680a5ce0d1431a26633f3a9047ec5910e8",
+      "final_text": "Restaurant directions should get someone to dinner. A screenshot does not need to include your saved Home marker to do that. Crop or cover what is unrelated, then check that the route still makes sense.",
+      "final_text_sha256": "c64df07117aa532e2d0c00e01b290d439cea9abd97ffdcd8025ca946513c4b86",
+      "category": "story",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 90,
+      "id": "veil-20261214-06",
+      "verdict": "approve",
+      "reason": "A conditional client-folder example illustrates labels beyond faces without inventing an actual client story.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "A behind-the-scenes photo can show your creative process and a client name on a folder. Before posting, check labels as well as faces. You can show the work without putting every detail of the workspace on display.",
+      "original_text_sha256": "3fb46123aa28e9209fe9e9f9ce1e7a4313e2123e2db880d030b252766ff85f1c",
+      "final_text": "A behind-the-scenes photo can show your creative process and a client name on a folder. Before posting, check labels as well as faces. You can show the work without putting every detail of the workspace on display.",
+      "final_text_sha256": "3fb46123aa28e9209fe9e9f9ce1e7a4313e2123e2db880d030b252766ff85f1c",
+      "category": "story",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 91,
+      "id": "veil-20261214-07",
+      "verdict": "approve",
+      "reason": "The location-tagging question asks about a reader's real choices without implying a universal correct setting.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "Do you turn off location tagging before taking photos, review location before sharing, or use a mix depending on the situation?",
+      "original_text_sha256": "530e0dc3b80d314ed6a3031e02f1a1e412b460beda98f8713419d9dae3bdbd4a",
+      "final_text": "Do you turn off location tagging before taking photos, review location before sharing, or use a mix depending on the situation?",
+      "final_text_sha256": "530e0dc3b80d314ed6a3031e02f1a1e412b460beda98f8713419d9dae3bdbd4a",
+      "category": "question",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 92,
+      "id": "veil-20261215-01",
+      "verdict": "revise",
+      "reason": "Makes the portrait advice evergreen for the actual launch schedule and removes needless promotion.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text",
+        "campaign_link"
+      ],
+      "original_text": "Before a holiday card photo becomes a public post, check the house number and envelope pile. A nice portrait and an address list can accidentally share a frame.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text_sha256": "284d61a2aa756de2732528b04a9c1e5d9657fe92ef1195c3dc9e8a2ac910ef85",
+      "final_text": "Before a family portrait becomes a public post, check the house number and envelope pile in the background. A nice picture and an address list can accidentally share a frame.",
+      "final_text_sha256": "d47c6be7bda0751cd1807f03149a01909d6b19c6d323e8fa48f61eac2cb81fce",
+      "category": "everyday",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 93,
+      "id": "veil-20261215-02",
+      "verdict": "approve",
+      "reason": "Crop and rotation can change what needs checking; this is a precise final-copy reminder.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "A saved edit deserves a last look, especially if you changed the crop or rotation. Check the details you meant to conceal in the final orientation.",
+      "original_text_sha256": "7e996df118756e250ea6a405f7847849d3837c3bc283c348e4ac5346b424201c",
+      "final_text": "A saved edit deserves a last look, especially if you changed the crop or rotation. Check the details you meant to conceal in the final orientation.",
+      "final_text_sha256": "7e996df118756e250ea6a405f7847849d3837c3bc283c348e4ac5346b424201c",
+      "category": "everyday",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 94,
+      "id": "veil-20261215-03",
+      "verdict": "approve",
+      "reason": "The quiet-habit message is natural, non-alarmist, and appropriate for a mature general audience.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": false,
+      "changes": [],
+      "original_text": "Good privacy habits can be pleasantly boring: look closely, share the useful version, repeat. No dramatic soundtrack required.",
+      "original_text_sha256": "db6c96bf1e4727a24924ba9c8a5b349a4060477e74494612faad3eba07c977e7",
+      "final_text": "Good privacy habits can be pleasantly boring: look closely, share the useful version, repeat. No dramatic soundtrack required.",
+      "final_text_sha256": "db6c96bf1e4727a24924ba9c8a5b349a4060477e74494612faad3eba07c977e7",
+      "category": "everyday",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "reschedule_validate_and_approve_this_exact_copy"
+    },
+    {
+      "source_index": 95,
+      "id": "veil-20261215-04",
+      "verdict": "revise",
+      "reason": "Replaces invented first-person editing experience with a light, clearly generic final-check joke.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text"
+      ],
+      "original_text": "My most reliable photo-editing technique is noticing the thing I missed immediately after I think I am finished.",
+      "original_text_sha256": "d48ed99ab02faf68ea86050bd81132bd8412e4ac26b50864bdb30020f0145dd9",
+      "final_text": "The final check has excellent timing: it finds the detail that slipped past the first three checks.",
+      "final_text_sha256": "4a87e43804592092fee2794c6b5666e4300a829de67a016e954156f4f89ccd7a",
+      "category": "humor",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 96,
+      "id": "veil-20261215-05",
+      "verdict": "revise",
+      "reason": "The shipping-label art joke works without a sales link and makes no unsupported editing claim.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text",
+        "campaign_link"
+      ],
+      "original_text": "Some photos need a beautiful color grade. Some need a rectangle over a shipping label. Art has range.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "original_text_sha256": "aa63df130b48ddea98ec6323d0bb6a83e2168dcc60479e9fcc7c1c320251030b",
+      "final_text": "Some photos need a beautiful color grade. Some need a rectangle over a shipping label. Art has range.",
+      "final_text_sha256": "d877aec20c33f231bace568f6f9637b0a6792f88fd439d8d682d268a2eafe514",
+      "category": "humor",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 97,
+      "id": "veil-20261215-06",
+      "verdict": "revise",
+      "reason": "Removes the year-end timing assumption so a rescheduled collage tip remains honest.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text"
+      ],
+      "original_text": "Making a year-end collage? Check each tile at full size before reviewing the whole grid. A readable name badge can disappear in the small preview and reappear when someone opens the posted image.",
+      "original_text_sha256": "7117cea9d0b9d447214f44e403a7e5d4fca8664113faaee97f33afea54bd9e92",
+      "final_text": "Making a photo collage? Check each tile at full size before reviewing the whole grid. A readable name badge can disappear in the small preview and reappear when someone opens the posted image.",
+      "final_text_sha256": "339b84339447ccf7a6d82a63ece2ebab447ed2f303d54389635ae40f68124333",
+      "category": "story",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    },
+    {
+      "source_index": 98,
+      "id": "veil-20261215-07",
+      "verdict": "revise",
+      "reason": "Removes a two-week-series claim that would be false after the new three-per-day scheduling.",
+      "first_week_priority": null,
+      "editorially_cleared": true,
+      "requires_saved_revision": true,
+      "changes": [
+        "text"
+      ],
+      "original_text": "Two weeks of small photo-sharing checks: what is one habit you would actually keep? Not the perfect routine, just the one you would use on a busy day.",
+      "original_text_sha256": "30e65f2718b7e661933bae5abfecb3c890e8ba3043ae73c7d222d6f5b33aa8db",
+      "final_text": "Which photo-sharing check would you actually keep on a busy day? A useful habit beats a perfect routine that never happens.",
+      "final_text_sha256": "af626f26a8bd90863e6116c0931469cc0d32d46fbbf92aa48db3482531eed91f",
+      "category": "question",
+      "feature_refs": [],
+      "campaign_link": null,
+      "media": [],
+      "media_decision": {
+        "action": "none",
+        "reason": "No repeated artwork is needed for this compact text-only observation, scenario, or question."
+      },
+      "feature_check": "No product capability asserted; ordinary sharing advice or clearly generic/hypothetical humor.",
+      "operational_action": "apply_exact_changes_then_reschedule_validate_and_approve_this_revision"
+    }
+  ],
+  "validation": {
+    "individual_decisions": 98,
+    "cleared_copies_checked_with_actual_runtime_quality": 84,
+    "runtime_peer_sets": [
+      "all other cleared final texts",
+      "original98 source texts excluding the same source ID"
+    ],
+    "runtime_rule_failures": 0,
+    "invented_first_person_claims_in_cleared_copy": 0,
+    "exact_link_host_and_app_id_verified": true,
+    "media_sha_and_repository_provenance_matches": 6,
+    "unique_asset_uses": 6,
+    "three_per_day_one_link_cap_order_checked_with_optional_intro_slot": true,
+    "remote_actions_performed": false,
+    "note": "Runtime filters complement the individual editorial reasons; they are not a proof of factuality or remote approval."
+  }
+}

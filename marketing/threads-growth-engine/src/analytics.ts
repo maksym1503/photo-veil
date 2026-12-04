@@ -13,14 +13,18 @@ import {
 } from "./types";
 import { Meta } from "./meta";
 import { classifyReply } from "./content";
-const weekdayFormatter = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/New_York",
-  weekday: "long",
-});
-const hourFormatter = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/New_York",
-  hour: "numeric",
-});
+let weekdayFormatter: Intl.DateTimeFormat | undefined;
+const getWeekdayFormatter = () =>
+  (weekdayFormatter ??= new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
+    weekday: "long",
+  }));
+let hourFormatter: Intl.DateTimeFormat | undefined;
+const getHourFormatter = () =>
+  (hourFormatter ??= new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
+    hour: "numeric",
+  }));
 export const METRICS = [
   "views",
   "likes",
@@ -95,9 +99,8 @@ export function learn(
     groups,
   };
 }
-export async function collectOne(env: Env, api: Meta) {
-  const accountId = zeroCost(env) ? api.userId : null;
-  const p = await one<Post>(
+export async function snapshotCandidate(env: Env, accountId: string | null) {
+  return one<Post>(
     env,
     `SELECT p.* FROM posts p WHERE p.status='published' AND (
  (p.published_at<=? AND p.published_at>=? AND NOT EXISTS(SELECT 1 FROM snapshots s WHERE s.post_id=p.id AND s.window_hours=24)) OR
@@ -108,18 +111,77 @@ export async function collectOne(env: Env, api: Meta) {
     new Date(Date.now() - 96 * 3600000).toISOString(),
     accountId,
   );
+}
+export async function collectOne(env: Env, api: Meta, candidate?: Post | null) {
+  const p =
+    candidate === undefined
+      ? await snapshotCandidate(env, zeroCost(env) ? api.userId : null)
+      : candidate;
   if (!p?.remote_id) return;
+  if (zeroCost(env) && p.account_id !== api.userId)
+    throw new Error("snapshot_account_mismatch");
   const age = (Date.now() - Date.parse(p.published_at!)) / 3600000,
     window = age >= 72 ? 72 : 24;
   const m: Record<string, number | null> = {};
-  for (const metric of METRICS) {
-    try {
-      m[metric] = parseMetric(await api.insights(p.remote_id, metric));
-    } catch (e) {
-      if ((e as any).apiCode === 100) {
+  let metricObserved: Record<string, string> | undefined;
+  if (zeroCost(env)) {
+    const progress = await one<any>(
+      env,
+      "SELECT * FROM insight_progress WHERE post_id=? AND window_hours=?",
+      p.id,
+      window,
+    );
+    if (!progress) {
+      try {
+        const combined = await api.insights(p.remote_id, METRICS.join(","));
+        for (const metric of METRICS)
+          m[metric] = parseMetric({
+            data: (combined.data || []).filter((x: any) => x.name === metric),
+          });
+      } catch (e) {
+        if ((e as any).apiCode !== 100) throw e;
+        await run(
+          env,
+          "INSERT OR IGNORE INTO insight_progress VALUES(?,?,'{}','{}',0)",
+          p.id,
+          window,
+        );
+        return;
+      }
+    } else {
+      Object.assign(m, JSON.parse(progress.metrics_json));
+      metricObserved = JSON.parse(progress.observed_json);
+      const metric = METRICS[progress.next_metric];
+      try {
+        m[metric] = parseMetric(await api.insights(p.remote_id, metric));
+      } catch (e) {
+        if ((e as any).apiCode !== 100) throw e;
         m[metric] = null;
-        await event(env, "metric_unavailable", p.id, metric);
-      } else throw e;
+      }
+      metricObserved![metric] = nowISO();
+      if (progress.next_metric < METRICS.length - 1) {
+        await run(
+          env,
+          "UPDATE insight_progress SET metrics_json=?,observed_json=?,next_metric=next_metric+1 WHERE post_id=? AND window_hours=? AND next_metric=?",
+          JSON.stringify(m),
+          JSON.stringify(metricObserved),
+          p.id,
+          window,
+          progress.next_metric,
+        );
+        return;
+      }
+    }
+  } else {
+    for (const metric of METRICS) {
+      try {
+        m[metric] = parseMetric(await api.insights(p.remote_id, metric));
+      } catch (e) {
+        if ((e as any).apiCode === 100) {
+          m[metric] = null;
+          await event(env, "metric_unavailable", p.id, metric);
+        } else throw e;
+      }
     }
   }
   await run(
@@ -129,8 +191,19 @@ export async function collectOne(env: Env, api: Meta) {
     p.id,
     window,
     nowISO(),
-    JSON.stringify({ ...m, age_hours: Math.round(age * 100) / 100 }),
+    JSON.stringify({
+      ...m,
+      age_hours: Math.round(age * 100) / 100,
+      ...(metricObserved ? { metric_observed_at: metricObserved } : {}),
+    }),
   );
+  if (zeroCost(env))
+    await run(
+      env,
+      "DELETE FROM insight_progress WHERE post_id=? AND window_hours=?",
+      p.id,
+      window,
+    );
 }
 export async function collectReplies(env: Env, api: Meta) {
   const accountId = zeroCost(env) ? api.userId : null;
@@ -145,19 +218,23 @@ export async function collectReplies(env: Env, api: Meta) {
   let after: string | undefined;
   for (let page = 0; page < (zeroCost(env) ? 1 : 3); page++) {
     const data = await api.replies(p.remote_id!, after);
+    const inserts: D1PreparedStatement[] = [];
     for (const r of (data.data || []).slice(0, zeroCost(env) ? 20 : 300)) {
       if (typeof r.id !== "string") continue;
-      await run(
-        env,
-        "INSERT INTO replies(id,post_id,text,username,classification,observed_at) VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET observed_at=excluded.observed_at",
-        r.id,
-        p.id,
-        (r.text || "").slice(0, 4000),
-        r.username || null,
-        classifyReply(r.text || ""),
-        nowISO(),
+      inserts.push(
+        env.DB.prepare(
+          "INSERT INTO replies(id,post_id,text,username,classification,observed_at) VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET observed_at=excluded.observed_at",
+        ).bind(
+          r.id,
+          p.id,
+          (r.text || "").slice(0, 4000),
+          r.username || null,
+          classifyReply(r.text || ""),
+          nowISO(),
+        ),
       );
     }
+    if (inserts.length) await env.DB.batch(inserts);
     after = data.paging?.cursors?.after;
     if (!data.paging?.next || !after) break;
   }
@@ -171,14 +248,29 @@ export async function collectAccount(env: Env, api: Meta) {
   );
   if (last && Date.parse(last.observed_at) > Date.now() - 86400000) return;
   const m: Record<string, unknown> = {};
-  for (const metric of ["followers_count", "clicks"]) {
+  if (zeroCost(env)) {
     try {
-      m[metric] = await api.account(metric);
+      const combined = await api.account("followers_count,clicks");
+      for (const metric of ["followers_count", "clicks"]) {
+        const found = (combined.data || []).filter(
+          (x: any) => x.name === metric,
+        );
+        m[metric] = found.length ? { data: found } : null;
+      }
     } catch (e) {
-      if ((e as any).apiCode === 100) m[metric] = null;
-      else throw e;
+      if ((e as any).apiCode !== 100) throw e;
+      m.followers_count = null;
+      m.clicks = null;
     }
-  }
+  } else
+    for (const metric of ["followers_count", "clicks"]) {
+      try {
+        m[metric] = await api.account(metric);
+      } catch (e) {
+        if ((e as any).apiCode === 100) m[metric] = null;
+        else throw e;
+      }
+    }
   await run(
     env,
     "INSERT INTO account_snapshots(id,observed_at,metrics_json,account_id) VALUES(?,?,?,?)",
@@ -257,14 +349,8 @@ export async function weekly(env: Env) {
       hook: p.hook_type,
       media: p.media_json === "[]" ? "text" : "media",
       link: p.campaign_link ? "link" : "no link",
-      weekday: new Intl.DateTimeFormat("en-US", {
-        timeZone: "America/New_York",
-        weekday: "long",
-      }).format(when),
-      hour: new Intl.DateTimeFormat("en-US", {
-        timeZone: "America/New_York",
-        hour: "numeric",
-      }).format(when),
+      weekday: getWeekdayFormatter().format(when),
+      hour: getHourFormatter().format(when),
       length: String(Math.floor(p.text.length / 100) * 100),
     })) {
       dimensions[dim] ||= {};

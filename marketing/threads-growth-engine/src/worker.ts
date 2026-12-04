@@ -1,4 +1,7 @@
 import { metered } from "./meter";
+import { armLive } from "./activation";
+import { monitorProvider } from "./provider-monitor";
+import { inventoryHealth } from "./live-safety";
 import {
   activeAccount,
   disconnectAccount,
@@ -23,6 +26,7 @@ import {
   run,
   settings,
   nowISO,
+  event,
   uuid,
   CATEGORIES,
 } from "./types";
@@ -113,6 +117,8 @@ async function state(env: Env) {
       [context.account_id],
     ],
     ["SELECT * FROM usage_daily ORDER BY day DESC LIMIT 7", []],
+    ["SELECT * FROM live_health WHERE account_id IS ?", [context.account_id]],
+    ["SELECT * FROM provider_health WHERE id=1", []],
   ];
   const result = await env.DB.batch(
     defs.map(([sql, args]) => env.DB.prepare(sql).bind(...args)),
@@ -134,6 +140,8 @@ async function state(env: Env) {
     pending,
     exchange,
     counters,
+    inventory,
+    providerHealth,
   ] = values;
   const s = JSON.parse(settingRows[0].value);
   const credential = credentials[0] || null;
@@ -158,6 +166,8 @@ async function state(env: Env) {
     account,
     connection: credential,
     health: {
+      inventory: inventory[0] || null,
+      provider: providerHealth[0] || null,
       mode: env.MODE || "REVIEW",
       liveConfigured: liveConfigured(env),
       paused: s.pause,
@@ -204,6 +214,12 @@ export async function postAction(env: Env, id: string, b: any) {
       id,
       p.account_id ?? null,
     );
+    if (
+      b.review_reference !== undefined &&
+      (typeof b.review_reference !== "string" ||
+        !/^[a-zA-Z0-9._:-]{1,160}$/.test(b.review_reference))
+    )
+      throw new Fault("invalid_review_reference");
     const q = quality(
       p.text,
       all.map((x) => x.text),
@@ -220,7 +236,10 @@ export async function postAction(env: Env, id: string, b: any) {
       JSON.stringify({
         ...JSON.parse(p.quality_json),
         ...q,
-        approval: { kind: "human" },
+        approval: {
+          kind: "human",
+          reference: b.review_reference || "owner_dashboard_review",
+        },
       }),
       ...fence,
     );
@@ -263,7 +282,7 @@ export async function postAction(env: Env, id: string, b: any) {
       throw new Fault("invalid_text");
     changed = await run(
       env,
-      "UPDATE posts SET text=?,scheduled_at=?,media_json=?,campaign_link=?,content_hash=?,lease_owner=NULL,lease_until=NULL,status='draft',approved_hash=NULL,container_id=NULL,children_json='[]',attempts=0,polls=0,next_attempt_at='',quality_json=?,last_error=NULL WHERE id=? AND status=? AND text=? AND media_json=? AND scheduled_at=? AND campaign_link IS ? AND account_id IS ? AND (SELECT generation FROM account_context WHERE id=1)=? AND (lease_until IS NULL OR lease_until<?)",
+      "UPDATE posts SET text=?,scheduled_at=?,media_json=?,campaign_link=?,content_hash=?,lease_owner=NULL,lease_until=NULL,status='draft',approved_hash=NULL,container_id=NULL,ready_at=NULL,children_json='[]',attempts=0,polls=0,next_attempt_at='',quality_json=?,last_error=NULL WHERE id=? AND status=? AND text=? AND media_json=? AND scheduled_at=? AND campaign_link IS ? AND account_id IS ? AND (SELECT generation FROM account_context WHERE id=1)=? AND (lease_until IS NULL OR lease_until<?)",
       text,
       at.toISOString(),
       JSON.stringify(media),
@@ -275,6 +294,18 @@ export async function postAction(env: Env, id: string, b: any) {
   } else throw new Fault("invalid_action");
   if (changed?.meta.changes !== 1)
     throw new Fault("revision_conflict_refresh_required", 409);
+  await event(
+    env,
+    "content_review",
+    id,
+    b.action +
+      ":" +
+      (await revisionHash(
+        b.action === "approve"
+          ? p
+          : (await one<Post>(env, "SELECT * FROM posts WHERE id=?", id))!,
+      )),
+  );
   return { ok: true };
 }
 async function settingsAction(env: Env, b: any) {
@@ -484,6 +515,12 @@ export async function handle(req: Request, env: Env): Promise<Response> {
       if (zeroCost(env)) throw new Fault("paid_ai_forbidden_zero_cost", 403);
       return json(await generate(env, (await body(req)).days ?? 1));
     }
+    if (path === "/api/system/arm-live" && req.method === "POST")
+      return json(await armLive(env, await body(req)));
+    if (path === "/api/system/monitor" && req.method === "POST")
+      return json(await monitorProvider(env, true));
+    if (path === "/api/system/inventory" && req.method === "POST")
+      return json(await inventoryHealth(env, true));
     if (path === "/api/tick" && req.method === "POST")
       return json(await tick(env));
     if (path === "/api/report" && req.method === "GET") {

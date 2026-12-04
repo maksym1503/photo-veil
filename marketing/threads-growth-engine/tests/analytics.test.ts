@@ -119,3 +119,69 @@ test("weekly empty report explains exploration and preserves current strategy", 
   await weekly(env);
   assert.equal((await one<any>(env, "SELECT count(*) n FROM reports")).n, 1);
 });
+
+test("zero-cost mature snapshots collect named metrics in one provider request", async () => {
+  const { env } = environment();
+  env.ZERO_COST = "true";
+  const p = await post(env);
+  await run(
+    env,
+    "UPDATE posts SET account_id='owner123',status='published',remote_id='realpost',published_at=? WHERE id=?",
+    new Date(Date.now() - 25 * 3600000).toISOString(),
+    p.id,
+  );
+  let calls = 0;
+  const api = new Meta("test", "owner123", (async (input: any) => {
+    calls++;
+    assert.equal(
+      new URL(input).searchParams.get("metric"),
+      "views,likes,replies,reposts,quotes,shares",
+    );
+    return Response.json({
+      data: [
+        { name: "views", values: [{ value: 12 }] },
+        { name: "likes", values: [{ value: 2 }] },
+      ],
+    });
+  }) as typeof fetch);
+  await collectOne(env, api);
+  assert.equal(calls, 1);
+  const snapshot = await one<any>(env, "SELECT * FROM snapshots");
+  const m = JSON.parse(snapshot.metrics_json);
+  assert.equal(m.views, 12);
+  assert.equal(m.likes, 2);
+  assert.equal(m.shares, null);
+});
+test("unsupported combined insights fall back to one metric per invocation with observed times", async () => {
+  const { env } = environment();
+  env.ZERO_COST = "true";
+  const p = await post(env);
+  await run(
+    env,
+    "UPDATE posts SET account_id='owner123',status='published',remote_id='realpost',published_at=? WHERE id=?",
+    new Date(Date.now() - 25 * 3600000).toISOString(),
+    p.id,
+  );
+  let calls = 0;
+  const api = new Meta("test", "owner123", (async (input: any) => {
+    calls++;
+    const metric = new URL(input).searchParams.get("metric")!;
+    if (metric.includes(","))
+      return Response.json({ error: { code: 100 } }, { status: 400 });
+    return Response.json({ data: [{ name: metric, values: [{ value: 1 }] }] });
+  }) as typeof fetch);
+  for (let i = 0; i < 7; i++) {
+    const before = calls;
+    await collectOne(env, api);
+    assert.equal(calls - before, 1);
+  }
+  const snapshot = await one<any>(env, "SELECT * FROM snapshots");
+  assert.equal(
+    Object.keys(JSON.parse(snapshot.metrics_json).metric_observed_at).length,
+    6,
+  );
+  assert.equal(
+    (await one<any>(env, "SELECT count(*) n FROM insight_progress")).n,
+    0,
+  );
+});
