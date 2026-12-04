@@ -161,27 +161,37 @@ export async function recoverUncertain(env: Env) {
 /** Dashboard notice plus an optional pre-existing free alert receiver; never generates content. */
 export async function inventoryHealth(env: Env, force = false) {
   if (!zeroCost(env)) return null;
-  const c = await activeAccount(env);
-  if (!c.account_id || !c.reviewed) return null;
-  const day = localDay(new Date());
-  const prev = await one<any>(
+  const capturedNow = Date.now();
+  const at = new Date(capturedNow).toISOString();
+  const freshnessCutoff = capturedNow - 3600000;
+  const snapshot = await one<any>(
     env,
-    "SELECT * FROM live_health WHERE account_id=?",
-    c.account_id,
+    `SELECT c.account_id target_account,c.reviewed,s.value settings_value,h.*,
+    CASE WHEN c.reviewed=1 AND c.account_id IS NOT NULL AND (?=1 OR h.inventory_checked_at IS NULL OR h.inventory_checked_at<=?)
+      THEN (SELECT count(*) FROM posts p WHERE p.account_id=c.account_id AND p.status IN('approved','processing') AND p.scheduled_at>=? AND p.approved_hash IS NOT NULL)
+      ELSE NULL END future_count
+    FROM account_context c CROSS JOIN settings s LEFT JOIN live_health h ON h.account_id=c.account_id
+    WHERE c.id=1 AND s.id=1`,
+    force ? 1 : 0,
+    new Date(freshnessCutoff).toISOString(),
+    at,
   );
-  if (
-    !force &&
-    prev?.inventory_checked_at &&
-    Date.parse(prev.inventory_checked_at) > Date.now() - 3600000
-  )
+  if (!snapshot?.target_account || !snapshot.reviewed) return null;
+  const c = { account_id: snapshot.target_account };
+  const prev = snapshot.inventory_checked_at
+    ? {
+        account_id: c.account_id,
+        inventory_notice_day: snapshot.inventory_notice_day,
+        inventory_low: snapshot.inventory_low,
+        inventory_count: snapshot.inventory_count,
+        inventory_days: snapshot.inventory_days,
+        inventory_checked_at: snapshot.inventory_checked_at,
+      }
+    : null;
+  if (!force && prev && Date.parse(prev.inventory_checked_at) > freshnessCutoff)
     return prev;
-  const s = await settings(env);
-  const row = await one<{ n: number; days: number }>(
-    env,
-    "SELECT count(*) n,count(DISTINCT substr(scheduled_at,1,10)) days FROM posts WHERE account_id=? AND status IN('approved','processing') AND scheduled_at>=? AND approved_hash IS NOT NULL",
-    c.account_id,
-    nowISO(),
-  );
+  const s = JSON.parse(snapshot.settings_value);
+  const row = { n: snapshot.future_count };
   // Count/3 is conservative supply, not a promise that all future slots are contiguous.
   const coverage = row!.n / Math.min(s.dailyVolume, 3),
     low = coverage < 7;
@@ -195,7 +205,10 @@ export async function inventoryHealth(env: Env, force = false) {
     coverage,
     nowISO(),
   );
-  if (low && prev?.inventory_notice_day !== day) {
+  if (low) {
+    const day = localDay(new Date());
+    if (prev?.inventory_notice_day === day)
+      return { approvedFuture: row!.n, coverageDays: coverage, low };
     await run(
       env,
       "UPDATE live_health SET inventory_notice_day=? WHERE account_id=?",
