@@ -2,6 +2,12 @@ export interface Env {
   DB: D1Database;
   MEDIA?: R2Bucket;
   ZERO_COST?: string;
+  CF_ANALYTICS_TOKEN?: string;
+  CF_ACCOUNT_ID?: string;
+  CF_WORKER_NAME?: string;
+  CF_MONITOR_START?: string;
+  LIVE_CANARY_POST_ID?: string;
+  LIVE_CANARY_ACCEPTED?: string;
   MEDIA_BACKEND?: string;
   ASSETS: Fetcher;
   ADMIN_TOKEN?: string;
@@ -70,6 +76,7 @@ export interface Post {
   approved_hash: string | null;
   status: string;
   container_id: string | null;
+  ready_at?: string | null;
   children_json: string;
   remote_id: string | null;
   permalink: string | null;

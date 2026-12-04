@@ -366,4 +366,5 @@ export async function refresh(env: Env) {
     new Date(Date.now() + result.expires_in * 1000).toISOString(),
     c.token_cipher,
   );
+  return true;
 }

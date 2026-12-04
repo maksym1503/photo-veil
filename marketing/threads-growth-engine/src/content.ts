@@ -7,29 +7,63 @@ export interface Quality {
   issues: string[];
   checks: Record<string, boolean>;
 }
-export function similarity(a: string, b: string) {
-  const words = (s: string) =>
-    new Set(
-      normalize(s)
+interface TextSignature {
+  normalized: string;
+  opening: string;
+  words: ReadonlySet<string>;
+}
+const SIGNATURE_CACHE_LIMIT = 256;
+const SIGNATURE_CACHE_MAX_LENGTH = 2048;
+// Exact input keys preserve punctuation/case distinctions. Cache derived text only, never verdicts.
+const signatures = new Map<string, TextSignature>();
+function signature(text: string): TextSignature {
+  const cacheable = text.length <= SIGNATURE_CACHE_MAX_LENGTH;
+  if (cacheable) {
+    const cached = signatures.get(text);
+    if (cached) {
+      signatures.delete(text);
+      signatures.set(text, cached);
+      return cached;
+    }
+  }
+  const normalized = normalize(text);
+  const result: TextSignature = {
+    normalized,
+    opening: normalized.split(/\s+/).slice(0, 4).join(" "),
+    words: new Set(
+      normalized
         .replace(/[^a-z0-9 ]/g, "")
         .split(" ")
         .filter((x) => x.length > 2),
-    );
-  const x = words(a),
-    y = words(b);
-  return (
-    [...x].filter((w) => y.has(w)).length /
-    Math.max(1, new Set([...x, ...y]).size)
-  );
+    ),
+  };
+  if (cacheable) {
+    signatures.set(text, result);
+    if (signatures.size > SIGNATURE_CACHE_LIMIT) {
+      const oldest = signatures.keys().next().value;
+      if (oldest !== undefined) signatures.delete(oldest);
+    }
+  }
+  return result;
 }
-export function opening(s: string) {
-  return normalize(s).split(/\s+/).slice(0, 4).join(" ");
+function signatureSimilarity(x: TextSignature, y: TextSignature): number {
+  let intersection = 0;
+  for (const word of x.words) if (y.words.has(word)) intersection++;
+  return intersection / Math.max(1, x.words.size + y.words.size - intersection);
+}
+export function similarity(a: string, b: string) {
+  return signatureSimilarity(signature(a), signature(b));
+}
+export function opening(text: string) {
+  return signature(text).opening;
 }
 export function quality(
   text: string,
   history: string[] = [],
   category = "everyday",
 ): Quality {
+  // No history means none of the three signature-dependent predicates can run.
+  const current = history.length ? signature(text) : null;
   const issues: string[] = [];
   const check = (name: string, pass: boolean) => {
     if (!pass) issues.push(name);
@@ -46,15 +80,15 @@ export function quality(
     ),
     duplicate: check(
       "duplicate",
-      !history.some((x) => normalize(x) === normalize(text)),
+      !history.some((x) => signature(x).normalized === current!.normalized),
     ),
     similarity: check(
       "similarity",
-      !history.some((x) => similarity(x, text) > 0.72),
+      !history.some((x) => signatureSimilarity(signature(x), current!) > 0.72),
     ),
     opening: check(
       "repeated_opening",
-      !history.some((x) => opening(x) === opening(text)),
+      !history.some((x) => signature(x).opening === current!.opening),
     ),
     brand: check(
       "banned_phrase",

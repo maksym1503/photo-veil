@@ -991,6 +991,12 @@ function render() {
     (loadError
       ? `<div class="error-box" role="alert">${esc(loadError)}</div>`
       : "") +
+    (state?.health?.inventory?.inventory_low
+      ? `<div class="notice">Reviewed content supply: ${number(state.health.inventory.inventory_count)} future posts (about ${Number(state.health.inventory.inventory_days).toFixed(1)} days). <a href="#exchange">Prepare and review more content</a>.</div>`
+      : "") +
+    (state?.settings?.pause && state.settings.pauseReason
+      ? `<div class="error-box" role="alert">Automation paused: ${esc(state.settings.pauseReason.replaceAll("_", " "))}. Review system health before resuming.</div>`
+      : "") +
     (state?.postPagination?.capped
       ? `<div class="notice">Showing the latest ${state.posts.length} loaded posts. Older history remains preserved; visible counts refer to this loaded history. ${button("Load more history", "load-history")}</div>`
       : "") +

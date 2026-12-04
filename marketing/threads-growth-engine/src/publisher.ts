@@ -1,5 +1,13 @@
 import { activeAccount, assertPostAccount, zeroCost } from "./accounts";
-import { tickCount } from "./free-tier";
+import { monitorProvider, assertProviderHealthy } from "./provider-monitor";
+import {
+  dayCapacity,
+  publishIntent,
+  pauseFor,
+  criticalFailure,
+  recoverUncertain,
+  inventoryHealth,
+} from "./live-safety";
 import { checkPolicyApproval, reservePolicyCapacity } from "./policy";
 import {
   Env,
@@ -68,22 +76,16 @@ async function allowed(env: Env, p: Post) {
     );
     if (!registered) throw new Fault("unregistered_media");
   }
-  const day = localDay(new Date(p.scheduled_at));
+  const capacity = await dayCapacity(env, p.account_id ?? null);
+  if (capacity.n >= capacity.daily) throw new Fault("daily_limit", 409);
+  if (p.campaign_link && capacity.links >= capacity.linked)
+    throw new Fault("promotional_limit", 409);
   const published = await rows<Post>(
     env,
-    "SELECT * FROM posts WHERE status IN ('published','publishing','ambiguous') AND id!=? AND account_id IS ? ORDER BY scheduled_at DESC LIMIT 10",
-    p.id,
+    "SELECT * FROM posts WHERE status='published' AND account_id IS ? AND published_at>? ORDER BY published_at DESC LIMIT 1",
     p.account_id ?? null,
+    new Date(Date.now() - 45 * 60000).toISOString(),
   );
-  const same = published.filter(
-    (x) => localDay(new Date(x.scheduled_at)) === day,
-  );
-  if (same.length >= s.dailyVolume) throw new Fault("daily_limit", 409);
-  if (
-    p.campaign_link &&
-    same.filter((x) => x.campaign_link).length >= s.linkTarget
-  )
-    throw new Fault("promotional_limit", 409);
   const recent = published.some(
     (x) =>
       x.published_at && Date.parse(x.published_at) > Date.now() - 45 * 60000,
@@ -182,7 +184,7 @@ export async function processPost(env: Env, p: Post, api: Meta) {
       if (!c.id) throw new Fault("missing_container");
       const saved = await run(
         env,
-        "UPDATE posts SET container_id=?,status='processing',next_attempt_at=?,attempts=attempts+1 WHERE id=? AND lease_owner=? AND approved_hash=? AND lease_until>? AND status IN ('approved','processing')",
+        "UPDATE posts SET container_id=?,ready_at=NULL,status='processing',next_attempt_at=?,attempts=attempts+1 WHERE id=? AND lease_owner=? AND approved_hash=? AND lease_until>? AND status IN ('approved','processing')",
         c.id,
         new Date(Date.now() + 60000).toISOString(),
         p.id,
@@ -193,20 +195,38 @@ export async function processPost(env: Env, p: Post, api: Meta) {
       if (saved.meta.changes !== 1) throw new Fault("lease_lost");
       return;
     }
-    const st = await api.status(p.container_id);
-    if (st.status === "IN_PROGRESS") {
-      if (p.polls >= 5) throw new Fault("media_processing_timeout");
-      await run(
-        env,
-        "UPDATE posts SET polls=polls+1,next_attempt_at=? WHERE id=? AND lease_owner=?",
-        new Date(Date.now() + 60000).toISOString(),
-        p.id,
-        p.lease_owner,
-      );
-      return;
+    if (
+      !zeroCost(env) ||
+      !p.ready_at ||
+      Date.parse(p.ready_at) < Date.now() - 10 * 60000
+    ) {
+      const st = await api.status(p.container_id);
+      if (st.status === "IN_PROGRESS") {
+        if (p.polls >= 5) throw new Fault("media_processing_timeout");
+        await run(
+          env,
+          "UPDATE posts SET polls=polls+1,next_attempt_at=? WHERE id=? AND lease_owner=?",
+          new Date(Date.now() + 60000).toISOString(),
+          p.id,
+          p.lease_owner,
+        );
+        return;
+      }
+      if (st.status !== "FINISHED")
+        throw new Fault("container_" + String(st.status));
+      if (zeroCost(env)) {
+        await run(
+          env,
+          "UPDATE posts SET ready_at=? WHERE id=? AND container_id=? AND approved_hash=? AND lease_owner=? AND status='processing'",
+          nowISO(),
+          p.id,
+          p.container_id,
+          p.approved_hash,
+          p.lease_owner,
+        );
+        return;
+      }
     }
-    if (st.status !== "FINISHED")
-      throw new Fault("container_" + String(st.status));
     // Re-read settings/revision and atomically persist irreversible intent before network egress.
     const latest = await one<Post>(env, "SELECT * FROM posts WHERE id=?", p.id);
     if (!latest || latest.lease_owner !== p.lease_owner)
@@ -215,18 +235,16 @@ export async function processPost(env: Env, p: Post, api: Meta) {
     await reservePolicyCapacity(env, latest);
     const account = await activeAccount(env);
     await assertPostAccount(env, latest, api.userId);
-    const transition = await run(
-      env,
-      "UPDATE posts SET status='publishing' WHERE id=? AND lease_owner=? AND status='processing' AND approved_hash=? AND lease_until>? AND json_extract((SELECT value FROM settings WHERE id=1),'$.pause')=0 AND (SELECT generation FROM account_context WHERE id=1)=? AND account_id IS ?",
-      p.id,
-      p.lease_owner,
-      await revisionHash(latest),
-      nowISO(),
-      account.generation,
-      p.account_id ?? null,
-    );
-    if (transition.meta.changes !== 1)
-      throw new Fault("publish_transition_conflict");
+    if (zeroCost(env)) await assertProviderHealthy(env, latest.id);
+    const reservedDay = await publishIntent(env, latest);
+    if (localDay(new Date()) !== reservedDay) {
+      await run(
+        env,
+        "UPDATE posts SET status='failed',last_error='publish_day_changed' WHERE id=? AND status='publishing'",
+        p.id,
+      );
+      throw new Fault("publish_day_changed", 409);
+    }
     irreversible = true;
     const result = await api.publish(p.container_id);
     if (!result.id) throw new Fault("publish_response_unknown", 502);
@@ -241,17 +259,18 @@ export async function processPost(env: Env, p: Post, api: Meta) {
     );
     if (saved.meta.changes !== 1) throw new Fault("publish_save_conflict");
     irreversible = false;
-    try {
-      const info = await api.info(result.id);
-      await run(
-        env,
-        "UPDATE posts SET permalink=? WHERE id=?",
-        info.permalink || null,
-        p.id,
-      );
-    } catch {
-      await event(env, "metadata_pending", p.id, "permalink");
-    }
+    if (!zeroCost(env))
+      try {
+        const info = await api.info(result.id);
+        await run(
+          env,
+          "UPDATE posts SET permalink=? WHERE id=?",
+          info.permalink || null,
+          p.id,
+        );
+      } catch {
+        await event(env, "metadata_pending", p.id, "permalink");
+      }
     await event(env, "published", p.id, "success");
   } catch (e) {
     const code = e instanceof Fault ? e.code : "internal_error";
@@ -262,17 +281,23 @@ export async function processPost(env: Env, p: Post, api: Meta) {
         code,
         p.id,
       );
+      await pauseFor(env, "ambiguous_publication");
       await event(env, "alert", p.id, "ambiguous_publication");
     } else {
+      if (criticalFailure(code)) await pauseFor(env, code);
       if (code === "spacing_limit") {
         const last = await one<{ published_at: string }>(
           env,
-          "SELECT MAX(published_at) published_at FROM posts WHERE status='published' AND account_id IS ?",
+          "SELECT MAX(at) published_at FROM (SELECT published_at at FROM posts WHERE status='published' AND account_id IS ? UNION ALL SELECT reserved_at at FROM publication_slots WHERE account_id IS ?)",
+          p.account_id ?? null,
+          p.account_id ?? null,
         );
         await run(
           env,
           "UPDATE posts SET next_attempt_at=?,last_error=? WHERE id=? AND lease_owner=? AND approved_hash=? AND status IN ('approved','processing')",
-          new Date(Date.parse(last!.published_at) + 45 * 60000).toISOString(),
+          new Date(
+            Date.parse(last?.published_at || nowISO()) + 45 * 60000,
+          ).toISOString(),
           code,
           p.id,
           p.lease_owner,
@@ -351,25 +376,27 @@ export async function reconcile(env: Env, id: string, api: Meta) {
   return { resolved: true };
 }
 export async function tick(env: Env) {
+  if (zeroCost(env)) {
+    await recoverUncertain(env);
+    if (liveConfigured(env) && new Date().getUTCMinutes() % 15 === 0) {
+      const health = await monitorProvider(env);
+      return { monitor: true, valid: health?.valid ?? 0 };
+    }
+  }
   if (zeroCost(env) && (await settings(env)).pause) {
-    await run(
-      env,
-      "UPDATE posts SET status='ambiguous',last_error='interrupted_publish' WHERE status='publishing' AND (lease_until IS NULL OR lease_until<?)",
-      nowISO(),
-    );
-    if (new Date().getUTCMinutes() === 0) await retention(env);
+    if (new Date().getUTCMinutes() === 5) await retention(env);
     return { paused: true };
   }
   const lock = await acquire(env, "tick", 55);
   if (!lock) return { busy: true };
   try {
-    await run(
-      env,
-      "UPDATE posts SET status='ambiguous',last_error='interrupted_publish' WHERE status='publishing' AND (lease_until IS NULL OR lease_until<?)",
-      nowISO(),
-    );
+    if (!zeroCost(env)) await recoverUncertain(env);
 
-    await retention(env);
+    if (!zeroCost(env) || new Date().getUTCMinutes() === 5) {
+      await inventoryHealth(env);
+      await retention(env);
+      if (zeroCost(env)) return { maintenance: true };
+    }
     const s = await settings(env);
     await run(
       env,
@@ -380,7 +407,7 @@ export async function tick(env: Env) {
     if (s.pause) return { paused: true };
     const context = await activeAccount(env);
     if (liveConfigured(env)) {
-      await refresh(env);
+      if ((await refresh(env)) && zeroCost(env)) return { refreshed: true };
       const api = await meta(env);
       const due = await one<Post>(
         env,
@@ -394,12 +421,33 @@ export async function tick(env: Env) {
         if (p) await processPost(env, p, api);
         if (zeroCost(env)) return { processed: due.id };
       }
-      if (new Date().getUTCMinutes() % 15 === 0) {
-        await collectOne(env, api);
-        if (!zeroCost(env)) await collectAccount(env, api);
+      if (zeroCost(env)) {
+        const minute = new Date().getUTCMinutes();
+        if (new Date().getUTCHours() === 13 && minute === 25) {
+          await weekly(env);
+          return { weekly: true };
+        }
+        if (minute === 10) {
+          await collectAccount(env, api);
+          return { accountInsights: true };
+        }
+        if (minute % 15 === 10) {
+          await collectOne(env, api);
+          return { postInsights: true };
+        }
+        if (minute % 15 === 5) {
+          await collectReplies(env, api);
+          return { replies: true };
+        }
+      } else {
+        if (new Date().getUTCMinutes() % 15 === 0) {
+          await collectOne(env, api);
+          if (!zeroCost(env)) await collectAccount(env, api);
+        }
+        if (new Date().getUTCMinutes() % 15 === 5)
+          await collectReplies(env, api);
+        if (new Date().getUTCMinutes() === 10) await collectAccount(env, api);
       }
-      if (new Date().getUTCMinutes() % 15 === 5) await collectReplies(env, api);
-      if (new Date().getUTCMinutes() === 10) await collectAccount(env, api);
     }
     if (
       !zeroCost(env) ||
@@ -411,6 +459,7 @@ export async function tick(env: Env) {
     return { mode: env.MODE || "REVIEW" };
   } catch (e) {
     const code = e instanceof Fault ? e.code : "tick_failed";
+    if (criticalFailure(code, false)) await pauseFor(env, code);
     await event(env, "alert", null, code);
     return { error: code };
   } finally {
