@@ -22,14 +22,21 @@ const expectedAccount = "38fb0d48cb0beef413083f534b7cf090",
   expectedUser = "29299915606355199",
   name = "vail-threads-growth-review",
   logicalCanary = "vail-live-introduction-2026-12-03";
+const recoveryPath = process.argv.includes("--recovery-canary")
+  ? ".wrangler/recovery-canary.json"
+  : null;
+const recovery = recoveryPath
+  ? JSON.parse(readFileSync(recoveryPath, "utf8"))
+  : null;
 const receiptPath = ".wrangler/intro-import-receipt.json";
 const receipt = existsSync(receiptPath)
   ? JSON.parse(readFileSync(receiptPath, "utf8"))
   : null;
 const canary =
-  receipt?.result?.post_ids?.length === 1
+  recovery?.postId ||
+  (receipt?.result?.post_ids?.length === 1
     ? receipt.result.post_ids[0]
-    : logicalCanary;
+    : logicalCanary);
 if (live && canary === logicalCanary)
   throw Error("Verified idempotent intro import receipt required");
 const authorization = "owner-full-live-launch-2026-12-03";
@@ -168,15 +175,52 @@ if (live) {
         ]),
       )
       .digest("hex");
+  let expectedText = intro;
+  if (recovery) {
+    const manifestBytes = readFileSync("content/launch-review.json");
+    const manifest = JSON.parse(manifestBytes);
+    const entries = Array.isArray(manifest) ? manifest : manifest.items;
+    const reviewed = entries?.find((x) => x.id === canary);
+    if (
+      !reviewed?.editorially_cleared ||
+      reviewed.final_text !== recovery.text ||
+      createHash("sha256").update(manifestBytes).digest("hex") !==
+        recovery.reviewManifestSha256 ||
+      recovery.accountId !== expectedUser ||
+      !Number.isFinite(Date.parse(recovery.startedAt))
+    )
+      throw Error(
+        "Recovery canary does not match the individually reviewed inventory",
+      );
+    const first = await cf(
+      "/accounts/" +
+        expectedAccount +
+        "/d1/database/" +
+        record.databaseId +
+        "/query",
+      "POST",
+      {
+        sql: "SELECT status,remote_id,permalink FROM posts WHERE id=?",
+        params: [receipt.result.post_ids[0]],
+      },
+    );
+    if (
+      first[0].results[0]?.status !== "published" ||
+      !first[0].results[0]?.remote_id ||
+      !first[0].results[0]?.permalink
+    )
+      throw Error("Original publication evidence must remain intact");
+    expectedText = recovery.text;
+  }
   if (
     !p ||
     p.account_id !== expectedUser ||
-    p.text !== intro ||
+    p.text !== expectedText ||
     p.media_json !== "[]" ||
     p.campaign_link !== null ||
     p.approved_hash !== revision
   )
-    throw Error("Exact authorized intro revision missing");
+    throw Error("Exact authorized canary revision missing");
   if (accept) {
     const slots = await cf(
       "/accounts/" +
@@ -190,6 +234,14 @@ if (live) {
         params: [canary],
       },
     );
+    if (
+      recovery &&
+      Date.parse(state.health.provider.window_start) >
+        Date.parse(recovery.startedAt)
+    )
+      throw Error(
+        "Recovery telemetry must cover preparation as well as dispatch",
+      );
     const evidence = certifyCanaryTelemetry(
       state.health.provider,
       p,

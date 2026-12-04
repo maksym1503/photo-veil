@@ -95,9 +95,8 @@ export function learn(
     groups,
   };
 }
-export async function collectOne(env: Env, api: Meta) {
-  const accountId = zeroCost(env) ? api.userId : null;
-  const p = await one<Post>(
+export async function snapshotCandidate(env: Env, accountId: string | null) {
+  return one<Post>(
     env,
     `SELECT p.* FROM posts p WHERE p.status='published' AND (
  (p.published_at<=? AND p.published_at>=? AND NOT EXISTS(SELECT 1 FROM snapshots s WHERE s.post_id=p.id AND s.window_hours=24)) OR
@@ -108,7 +107,15 @@ export async function collectOne(env: Env, api: Meta) {
     new Date(Date.now() - 96 * 3600000).toISOString(),
     accountId,
   );
+}
+export async function collectOne(env: Env, api: Meta, candidate?: Post | null) {
+  const p =
+    candidate === undefined
+      ? await snapshotCandidate(env, zeroCost(env) ? api.userId : null)
+      : candidate;
   if (!p?.remote_id) return;
+  if (zeroCost(env) && p.account_id !== api.userId)
+    throw new Error("snapshot_account_mismatch");
   const age = (Date.now() - Date.parse(p.published_at!)) / 3600000,
     window = age >= 72 ? 72 : 24;
   const m: Record<string, number | null> = {};
@@ -338,14 +345,8 @@ export async function weekly(env: Env) {
       hook: p.hook_type,
       media: p.media_json === "[]" ? "text" : "media",
       link: p.campaign_link ? "link" : "no link",
-      weekday: new Intl.DateTimeFormat("en-US", {
-        timeZone: "America/New_York",
-        weekday: "long",
-      }).format(when),
-      hour: new Intl.DateTimeFormat("en-US", {
-        timeZone: "America/New_York",
-        hour: "numeric",
-      }).format(when),
+      weekday: weekdayFormatter.format(when),
+      hour: hourFormatter.format(when),
       length: String(Math.floor(p.text.length / 100) * 100),
     })) {
       dimensions[dim] ||= {};

@@ -131,13 +131,109 @@ export async function run(env: Env, sql: string, ...args: unknown[]) {
     .bind(...args)
     .run();
 }
-export async function settings(env: Env): Promise<Settings> {
-  const r = await one<{ value: string }>(
-    env,
-    "SELECT value FROM settings WHERE id=1",
+export type RequestReadKey = "settings" | "account" | "credentials";
+const requestReads = new WeakMap<Env, Map<RequestReadKey, Promise<unknown>>>();
+const readKeys = new Set<RequestReadKey>([
+  "settings",
+  "account",
+  "credentials",
+]);
+function assertReadKey(key: RequestReadKey) {
+  if (!readKeys.has(key)) throw new Error("request_read_key_invalid");
+}
+/** Enable only on a fresh request wrapper; the original Env is never enabled by metered(). */
+export function enableRequestReads(env: Env) {
+  if (!requestReads.has(env)) requestReads.set(env, new Map());
+}
+export function hasRequestReads(env: Env) {
+  return requestReads.has(env);
+}
+export function invalidateRequestReads(env: Env) {
+  if (requestReads.has(env)) requestReads.set(env, new Map());
+}
+function credentialRowOnly(value: unknown) {
+  if (value === null) return true;
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const row = value as Record<string, unknown>;
+  // Cipher validation/decryption belongs to meta/unseal. Never retain a decrypted token object.
+  return (
+    typeof row.token_cipher === "string" &&
+    Object.keys(row).every((k) =>
+      [
+        "id",
+        "user_id",
+        "username",
+        "token_cipher",
+        "issued_at",
+        "expires_at",
+      ].includes(k),
+    )
   );
-  if (!r) throw new Error("schema_missing");
-  return JSON.parse(r.value);
+}
+function readSnapshot<T>(
+  key: RequestReadKey,
+  value: T,
+): { value: T; cacheable: boolean } {
+  if (key === "credentials" && !credentialRowOnly(value))
+    return { value, cacheable: false };
+  try {
+    return { value: structuredClone(value), cacheable: true };
+  } catch {
+    return { value, cacheable: false };
+  }
+}
+export function primeRequestRead<T>(env: Env, key: RequestReadKey, value: T) {
+  assertReadKey(key);
+  const cache = requestReads.get(env);
+  if (!cache) return;
+  const snapshot = readSnapshot(key, value);
+  if (snapshot.cacheable) cache.set(key, Promise.resolve(snapshot.value));
+  else cache.delete(key);
+}
+export async function requestRead<T>(
+  env: Env,
+  key: RequestReadKey,
+  loader: () => Promise<T> | T,
+): Promise<T> {
+  assertReadKey(key);
+  const cache = requestReads.get(env);
+  if (!cache) return loader();
+  let pending = cache.get(key) as Promise<T> | undefined;
+  if (!pending) {
+    pending = Promise.resolve()
+      .then(loader)
+      .then(
+        (value) => {
+          const snapshot = readSnapshot(key, value);
+          if (
+            !snapshot.cacheable &&
+            requestReads.get(env) === cache &&
+            cache.get(key) === pending
+          )
+            cache.delete(key);
+          return snapshot.value;
+        },
+        (error) => {
+          if (requestReads.get(env) === cache && cache.get(key) === pending)
+            cache.delete(key);
+          throw error;
+        },
+      );
+    cache.set(key, pending);
+  }
+  const value = await pending;
+  // Callers historically receive independent row/settings objects; mutation must not poison the snapshot.
+  return readSnapshot(key, value).value;
+}
+export async function settings(env: Env): Promise<Settings> {
+  return requestRead(env, "settings", async () => {
+    const r = await one<{ value: string }>(
+      env,
+      "SELECT value FROM settings WHERE id=1",
+    );
+    if (!r) throw new Error("schema_missing");
+    return JSON.parse(r.value) as Settings;
+  });
 }
 export async function event(
   env: Env,
