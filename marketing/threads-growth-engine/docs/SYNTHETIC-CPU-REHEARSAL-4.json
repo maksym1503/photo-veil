@@ -1,0 +1,169 @@
+{
+  "kind": "synthetic transport rehearsal; NOT real publication evidence",
+  "variant": "eager-single-eastern-clock",
+  "runtimeSourceSha256": "267cc67af58ff2de7ad98a4471e60611b450c03078090482057f3f1306cc67af",
+  "startedAt": "2026-12-04T23:38:09.694Z",
+  "finishedAt": "2026-12-04T23:40:44.577Z",
+  "name": "vail-cpu-rehearsal-2141387f",
+  "phases": [
+    {
+      "phase": "quota",
+      "version": "bd753aff-5b62-4695-aa4e-45638d5af801",
+      "samples": 1,
+      "maxP99Ms": 9.902,
+      "errors": 0
+    },
+    {
+      "phase": "create",
+      "version": "5f6381c4-1b20-46e4-ae52-8c558a5b302d",
+      "samples": 1,
+      "maxP99Ms": 6.915,
+      "errors": 0
+    },
+    {
+      "phase": "ready",
+      "version": "32f2f649-4846-4491-a678-0f2e56f02c82",
+      "samples": 1,
+      "maxP99Ms": 7.349,
+      "errors": 0
+    },
+    {
+      "phase": "publish",
+      "version": "2cf70296-c1b6-446c-8a66-3d0bb7e9edbc",
+      "samples": 1,
+      "maxP99Ms": 12.175,
+      "errors": 0
+    },
+    {
+      "phase": "image-quota",
+      "version": "ae430070-5fdb-4f74-9158-53cb832b6550",
+      "samples": 1,
+      "maxP99Ms": 6.6,
+      "errors": 0
+    },
+    {
+      "phase": "image-create",
+      "version": "0da5e9cf-3db9-483f-9dd7-b5828e474e48",
+      "samples": 1,
+      "maxP99Ms": 8.406,
+      "errors": 0
+    },
+    {
+      "phase": "image-ready",
+      "version": "1623bdf8-7b2e-42ff-bb03-dc27a250e7d1",
+      "samples": 1,
+      "maxP99Ms": 9.959,
+      "errors": 0
+    },
+    {
+      "phase": "image-publish",
+      "version": "2063b69c-7cd1-4423-b341-bba88f08b7a0",
+      "samples": 1,
+      "maxP99Ms": 11.916,
+      "errors": 0
+    }
+  ],
+  "startups": [
+    {
+      "phase": "quota",
+      "startupMs": 3,
+      "bridges": {
+        "reads": 231,
+        "writes": 10,
+        "queries": 18,
+        "bridges": 3,
+        "fixtureExtraBridges": 0,
+        "fixtureSQLOverhead": 9
+      }
+    },
+    {
+      "phase": "create",
+      "startupMs": 4,
+      "bridges": {
+        "reads": 334,
+        "writes": 12,
+        "queries": 18,
+        "bridges": 3,
+        "fixtureExtraBridges": 0,
+        "fixtureSQLOverhead": 9
+      }
+    },
+    {
+      "phase": "ready",
+      "startupMs": 3,
+      "bridges": {
+        "reads": 332,
+        "writes": 9,
+        "queries": 18,
+        "bridges": 3,
+        "fixtureExtraBridges": 0,
+        "fixtureSQLOverhead": 9
+      }
+    },
+    {
+      "phase": "publish",
+      "startupMs": 4,
+      "bridges": {
+        "reads": 541,
+        "writes": 28,
+        "queries": 24,
+        "bridges": 4,
+        "fixtureExtraBridges": 0,
+        "fixtureSQLOverhead": 12
+      }
+    },
+    {
+      "phase": "image-quota",
+      "startupMs": 3,
+      "bridges": {
+        "reads": 332,
+        "writes": 10,
+        "queries": 18,
+        "bridges": 3,
+        "fixtureExtraBridges": 0,
+        "fixtureSQLOverhead": 9
+      }
+    },
+    {
+      "phase": "image-create",
+      "startupMs": 4,
+      "bridges": {
+        "reads": 435,
+        "writes": 12,
+        "queries": 18,
+        "bridges": 3,
+        "fixtureExtraBridges": 0,
+        "fixtureSQLOverhead": 9
+      }
+    },
+    {
+      "phase": "image-ready",
+      "startupMs": 3,
+      "bridges": {
+        "reads": 433,
+        "writes": 9,
+        "queries": 18,
+        "bridges": 3,
+        "fixtureExtraBridges": 0,
+        "fixtureSQLOverhead": 9
+      }
+    },
+    {
+      "phase": "image-publish",
+      "startupMs": 2,
+      "bridges": {
+        "reads": 642,
+        "writes": 28,
+        "queries": 24,
+        "bridges": 4,
+        "fixtureExtraBridges": 0,
+        "fixtureSQLOverhead": 12
+      }
+    }
+  ],
+  "cleanup": {
+    "worker": true,
+    "database": true
+  },
+  "liveAccepted": false
+}

@@ -1,3 +1,4 @@
+import type { ProviderHealth } from "./provider-monitor";
 import {
   Env,
   Post,
@@ -10,7 +11,7 @@ import {
   uuid,
 } from "./types";
 import { activeAccount, zeroCost } from "./accounts";
-import { localDay, localToUTC, nextDay } from "./schedule";
+import { localDay, easternClock } from "./schedule";
 import { revisionHash } from "./security";
 
 export async function pauseFor(env: Env, reason: string) {
@@ -29,8 +30,11 @@ export function criticalFailure(code: string, publishing = true) {
     [
       "threads_not_connected",
       "token_expired",
+      "token_decryption_failed",
+      "encryption_key_missing",
       "account_mismatch",
       "post_account_mismatch",
+      "invalid_schedule_clock",
       "publish_transition_conflict",
       "publish_day_changed",
       "ambiguous_publication",
@@ -61,10 +65,15 @@ export async function dayCapacity(
   return { ...limits, n: count!.n, links: count!.links, day: localDay(at) };
 }
 /** Reserve capacity and irreversible intent in one D1 transaction. No slot is released on uncertainty. */
-export async function publishIntent(env: Env, p: Post, at = new Date()) {
-  const day = localDay(at);
-  if (Date.parse(localToUTC(nextDay(day), 0, 0)) - at.getTime() <= 120000)
-    throw new Fault("day_boundary_guard", 409);
+export async function publishIntent(
+  env: Env,
+  p: Post,
+  at = new Date(),
+  health?: ProviderHealth,
+) {
+  const clock = easternClock(at),
+    day = clock.day;
+  if (clock.minuteOfDay >= 1438) throw new Fault("day_boundary_guard", 409);
   const account = await activeAccount(env);
   if (
     zeroCost(env) &&
@@ -73,9 +82,16 @@ export async function publishIntent(env: Env, p: Post, at = new Date()) {
       account.account_id !== p.account_id)
   )
     throw new Fault("post_account_mismatch", 409);
-  const cap = await dayCapacity(env, p.account_id ?? null, at);
-  if (cap.n >= cap.daily) throw new Fault("daily_limit", 409);
-  if (p.campaign_link && cap.links >= cap.linked)
+  const s = await settings(env);
+  const cap = zeroCost(env)
+    ? {
+        day,
+        daily: Math.min(s.dailyVolume, 3),
+        linked: Math.min(s.linkTarget, 1),
+      }
+    : await dayCapacity(env, p.account_id ?? null, at);
+  if ("n" in cap && cap.n >= cap.daily) throw new Fault("daily_limit", 409);
+  if ("links" in cap && p.campaign_link && cap.links >= cap.linked)
     throw new Fault("promotional_limit", 409);
   const guard = uuid(),
     now = at.toISOString(),
@@ -84,7 +100,7 @@ export async function publishIntent(env: Env, p: Post, at = new Date()) {
   try {
     await env.DB.batch([
       env.DB.prepare(
-        "INSERT INTO operation_guards VALUES(?,CASE WHEN (SELECT count(*) FROM publication_slots WHERE account_id IS ? AND local_day=?)<MIN(?,json_extract((SELECT value FROM settings WHERE id=1),'$.dailyVolume')) AND (?=0 OR (SELECT COALESCE(sum(linked),0) FROM publication_slots WHERE account_id IS ? AND local_day=?)<MIN(?,json_extract((SELECT value FROM settings WHERE id=1),'$.linkTarget'))) AND EXISTS(SELECT 1 FROM posts WHERE id=? AND lease_owner=? AND status='processing' AND approved_hash=? AND lease_until>? AND account_id IS ?) AND json_extract((SELECT value FROM settings WHERE id=1),'$.pause')=0 AND (SELECT generation FROM account_context WHERE id=1)=? AND NOT EXISTS(SELECT 1 FROM publication_slots s JOIN posts o ON o.id=s.post_id WHERE s.account_id IS ? AND (o.status IN ('publishing','ambiguous') OR s.reserved_at>?)) AND NOT EXISTS(SELECT 1 FROM posts o WHERE o.account_id IS ? AND o.status='published' AND o.published_at>?) THEN 1 ELSE 0 END)",
+        "INSERT INTO operation_guards VALUES(?,CASE WHEN (SELECT count(*) FROM publication_slots WHERE account_id IS ? AND local_day=?)<MIN(?,json_extract((SELECT value FROM settings WHERE id=1),'$.dailyVolume')) AND (?=0 OR (SELECT COALESCE(sum(linked),0) FROM publication_slots WHERE account_id IS ? AND local_day=?)<MIN(?,json_extract((SELECT value FROM settings WHERE id=1),'$.linkTarget'))) AND EXISTS(SELECT 1 FROM posts WHERE id=? AND lease_owner=? AND status='processing' AND approved_hash=? AND lease_until>? AND account_id IS ? AND text=? AND media_json=? AND scheduled_at=? AND campaign_link IS ? AND category=? AND container_id IS ? AND ready_at IS ?) AND (?=0 OR EXISTS(SELECT 1 FROM provider_health WHERE id=1 AND valid=1 AND incidents_json='[]' AND checked_at IS ? AND checked_at>=?)) AND json_extract((SELECT value FROM settings WHERE id=1),'$.pause')=0 AND (SELECT generation FROM account_context WHERE id=1)=? AND (?=0 OR EXISTS(SELECT 1 FROM account_context WHERE id=1 AND reviewed=1 AND account_id IS ?)) AND NOT EXISTS(SELECT 1 FROM publication_slots s JOIN posts o ON o.id=s.post_id WHERE s.account_id IS ? AND (o.status IN ('publishing','ambiguous') OR s.reserved_at>?)) AND NOT EXISTS(SELECT 1 FROM posts o WHERE o.account_id IS ? AND o.status='published' AND o.published_at>?) THEN 1 ELSE 0 END)",
       ).bind(
         guard,
         p.account_id ?? null,
@@ -99,7 +115,19 @@ export async function publishIntent(env: Env, p: Post, at = new Date()) {
         revision,
         now,
         p.account_id ?? null,
+        p.text,
+        p.media_json,
+        p.scheduled_at,
+        p.campaign_link,
+        p.category,
+        p.container_id,
+        p.ready_at ?? null,
+        health ? 1 : 0,
+        health?.checked_at ?? null,
+        new Date(at.getTime() - 20 * 60000).toISOString(),
         account.generation,
+        zeroCost(env) ? 1 : 0,
+        p.account_id ?? null,
         p.account_id ?? null,
         new Date(at.getTime() - 45 * 60000).toISOString(),
         p.account_id ?? null,

@@ -45,7 +45,8 @@ export function metered(env: Env) {
   const db = env.DB;
   let reads = 0,
     writes = 0,
-    queries = 0;
+    queries = 0,
+    bridges = 0;
   let requestEnv: Env;
   const statements = new WeakMap<object, { raw: any; invalidates: boolean }>();
   const collect = (r: any) => {
@@ -77,12 +78,15 @@ export function metered(env: Env) {
         }
       },
       async all() {
+        bridges++;
         return execute(invalidates, async () => collect(await raw.all()));
       },
       async run() {
+        bridges++;
         return execute(invalidates, async () => collect(await raw.run()));
       },
       async first(column?: string) {
+        bridges++;
         return execute(invalidates, async () => {
           const r = collect(await raw.all());
           const row = r.results?.[0] ?? null;
@@ -104,6 +108,7 @@ export function metered(env: Env) {
       }
     },
     async batch(stmts: any[]) {
+      bridges++;
       const invalidates = stmts.some(
         (s) =>
           !s ||
@@ -124,8 +129,10 @@ export function metered(env: Env) {
   enableRequestReads(requestEnv);
   return {
     env: requestEnv,
+    snapshot: () => ({ reads, writes, queries, bridges }),
     async flush() {
       if (!queries) return;
+      bridges++;
       await db
         .prepare(
           "INSERT INTO usage_daily(day,invocations,db_reads,db_writes) VALUES(?,1,?,?) ON CONFLICT(day) DO UPDATE SET invocations=invocations+1,db_reads=db_reads+excluded.db_reads,db_writes=db_writes+excluded.db_writes",

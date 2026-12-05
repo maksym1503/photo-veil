@@ -1,3 +1,4 @@
+import { queueMetaAudit } from "./audit-buffer";
 import { activeAccount, zeroCost } from "./accounts";
 import {
   Env,
@@ -52,14 +53,13 @@ function transportDiagnostic(error: unknown) {
   return "transport_unknown";
 }
 function auditFor(env: Env): MetaAudit {
-  return async (path, status, diagnostic) =>
-    event(
-      env,
-      "meta_api",
-      null,
-      safeRoute(path) + ":" + status + (diagnostic ? ":" + diagnostic : ""),
-    );
+  return async (path, status, diagnostic) => {
+    const code =
+      safeRoute(path) + ":" + status + (diagnostic ? ":" + diagnostic : "");
+    if (!queueMetaAudit(env, code)) await event(env, "meta_api", null, code);
+  };
 }
+
 function numericCode(value: unknown, fallback: number) {
   const n = Number(value);
   return Number.isSafeInteger(n) && n > 0 ? n : fallback;
@@ -190,7 +190,7 @@ export class Meta {
     });
   }
 }
-export async function meta(env: Env) {
+export async function meta(env: Env, fetcher: typeof fetch = fetch) {
   const c = await requestRead(env, "credentials", () =>
     one<Credential>(env, "SELECT * FROM credentials WHERE id=1"),
   );
@@ -211,7 +211,7 @@ export async function meta(env: Env) {
   return new Meta(
     await unseal(env, c.token_cipher, c.user_id),
     c.user_id,
-    fetch,
+    fetcher,
     auditFor(env),
   );
 }
@@ -220,6 +220,7 @@ async function tokenRequest(
   path: string,
   params: Record<string, string>,
   method = "GET",
+  fetcher: typeof fetch = fetch,
 ) {
   const u = new URL(GRAPH + path);
   let body: URLSearchParams | undefined;
@@ -233,7 +234,7 @@ async function tokenRequest(
   const audit = auditFor(env);
   let r: Response;
   try {
-    r = await fetch(u, {
+    r = await fetcher(u, {
       method,
       headers,
       body,
@@ -359,7 +360,7 @@ export async function connect(
   );
   return profile;
 }
-export async function refresh(env: Env) {
+export async function refresh(env: Env, fetcher: typeof fetch = fetch) {
   const c = await requestRead(env, "credentials", () =>
     one<Credential>(env, "SELECT * FROM credentials WHERE id=1"),
   );
@@ -367,10 +368,16 @@ export async function refresh(env: Env) {
   if (Date.parse(c.expires_at) <= Date.now())
     throw new Fault("token_expired", 503);
   if (Date.parse(c.issued_at) > Date.now() - 86400000) return;
-  const result = await tokenRequest(env, "/refresh_access_token", {
-    grant_type: "th_refresh_token",
-    access_token: await unseal(env, c.token_cipher, c.user_id),
-  });
+  const result = await tokenRequest(
+    env,
+    "/refresh_access_token",
+    {
+      grant_type: "th_refresh_token",
+      access_token: await unseal(env, c.token_cipher, c.user_id),
+    },
+    "GET",
+    fetcher,
+  );
   await run(
     env,
     "UPDATE credentials SET token_cipher=?,issued_at=?,expires_at=? WHERE id=1 AND token_cipher=?",

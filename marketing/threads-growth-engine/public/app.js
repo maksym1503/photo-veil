@@ -222,12 +222,27 @@ function stats(items) {
 function postRow(p) {
   return `<div class="post-row"><div class="post-time">${esc(fmt(p.scheduled_at))}<br>${esc(time(p.scheduled_at))}</div><div class="copy"><div class="meta">${badge(p.status)}<span>${esc(p.category)}</span></div><p>${esc(p.text)}</p><div class="meta">${p.campaign_link ? "↗ App Store link" : ""}${parse(p.media_json, []).length ? " · Image attached" : ""}</div></div><button class="button" data-post="${esc(p.id)}">Review</button></div>`;
 }
-function overview() {
-  const scheduled = posts().filter((p) =>
-    ["approved", "scheduled"].includes(p.status),
+function hasPostTotals() {
+  const totals = state?.postTotals;
+  return (
+    totals !== null &&
+    typeof totals === "object" &&
+    !Array.isArray(totals) &&
+    Object.values(totals).every(
+      (value) => Number.isSafeInteger(value) && value >= 0,
+    )
   );
-  const drafts = posts().filter((p) => p.status === "draft");
-  const published = posts().filter((p) => p.status === "published");
+}
+function postCount(statuses) {
+  if (!state) return null;
+  return hasPostTotals()
+    ? statuses.reduce((sum, status) => sum + (state.postTotals[status] ?? 0), 0)
+    : posts().filter((post) => statuses.includes(post.status)).length;
+}
+function postCountLabel(label) {
+  return state && !hasPostTotals() ? `${label} (loaded)` : label;
+}
+function overview() {
   const next = posts()
     .filter((p) => !["published", "cancelled", "failed"].includes(p.status))
     .sort((a, b) =>
@@ -248,18 +263,18 @@ function overview() {
       : "") +
     stats([
       [
-        "Published posts",
-        state ? number(published.length) : "—",
+        postCountLabel("Published posts"),
+        number(postCount(["published"])),
         "From this workspace",
       ],
       [
-        "Ready to publish",
-        state ? number(scheduled.length) : "—",
-        "Approved queue",
+        postCountLabel("Queued posts"),
+        number(postCount(["approved", "processing", "scheduled"])),
+        "Approved and preparing",
       ],
       [
-        "Drafts to review",
-        state ? number(drafts.length) : "—",
+        postCountLabel("Drafts to review"),
+        number(postCount(["draft"])),
         "Your editorial attention",
       ],
       [
@@ -268,7 +283,7 @@ function overview() {
         "Threads account data",
       ],
     ]) +
-    `<div class="columns">${card("Publishing pulse", "A clear picture, when real numbers arrive.", state?.snapshots?.length ? trendChart(state.snapshots) : `<div class="chart-empty">${empty("Your next chapter starts here", state ? "No account metric snapshots yet. Connect Threads and sync to begin measuring." : "Live analytics will appear after you connect.")}</div>`, `<a class="mini-link" href="#analytics">View analytics ↗</a>`)}${card("Workspace health", "The things that keep your engine moving.", `<div class="card-body"><div class="health-row"><span>Publishing mode</span><span class="badge">${state?.health?.mode === "LIVE" ? "Live server gate" : "Review only"}</span></div><div class="health-row"><span>Threads connection</span><span>${esc(account.username ? "@" + account.username : "Not connected")}</span></div><div class="health-row"><span>Automation</span><span>${state?.settings?.pause === false ? "Unpaused" : "Paused"}</span></div><div class="health-row"><span>Schedule timezone</span><span>US Eastern</span></div><div class="callout"><h3>Approval follows your scope.</h3><p>${state?.health?.autonomousPolicy ? "An owner-scoped automatic approval policy is active. Runtime health shows its allowed categories and daily limit. Other drafts need manual approval." : "Review every draft, check every image, and approve with intention. Live activation is a separate owner step."}</p></div></div>`)}</div><div class="columns">${card("Up next", "A look at your editorial queue.", next.length ? next.map(postRow).join("") : empty("Nothing in the queue yet", state ? "Import a reviewed draft package or load the prepared calendar." : "Connect to see your upcoming posts."), `<a class="mini-link" href="#calendar">Full calendar ↗</a>`)}${card("The content balance", "Useful first. Promotional by design, not by default.", contentMix())}</div>`
+    `<div class="columns">${card("Publishing pulse", "A clear picture, when real numbers arrive.", state?.snapshots?.length ? trendChart(state.snapshots) : `<div class="chart-empty">${empty("Your next chapter starts here", state ? "No 24-hour or 72-hour post observations collected yet. Measurements appear after collection at those windows." : "Post measurements will appear after you connect.")}</div>`, `<a class="mini-link" href="#analytics">View analytics ↗</a>`)}${card("Workspace health", "The things that keep your engine moving.", `<div class="card-body"><div class="health-row"><span>Publishing mode</span><span class="badge">${state?.health?.mode === "LIVE" ? "Live server gate" : "Review only"}</span></div><div class="health-row"><span>Threads connection</span><span>${esc(account.username ? "@" + account.username : "Not connected")}</span></div><div class="health-row"><span>Automation</span><span>${state?.settings?.pause === false ? "Unpaused" : "Paused"}</span></div><div class="health-row"><span>Schedule timezone</span><span>US Eastern</span></div><div class="callout"><h3>Approval follows your scope.</h3><p>${state?.health?.autonomousPolicy ? "An owner-scoped automatic approval policy is active. Runtime health shows its allowed categories and daily limit. Other drafts need manual approval." : "Review every draft, check every image, and approve with intention. Live activation is a separate owner step."}</p></div></div>`)}</div><div class="columns">${card("Up next", "A look at your editorial queue.", next.length ? next.map(postRow).join("") : empty("Nothing in the queue yet", state ? "Import a reviewed draft package or load the prepared calendar." : "Connect to see your upcoming posts."), `<a class="mini-link" href="#calendar">Full calendar ↗</a>`)}${card("The content balance", "Useful first. Promotional by design, not by default.", contentMix())}</div>`
   );
 }
 function contentMix() {
@@ -539,13 +554,11 @@ function analytics() {
       [
         "Snapshots",
         state ? number(state.snapshots?.length || 0) : "—",
-        "Recorded account observations",
+        "Recorded post observations",
       ],
       [
-        "Published",
-        state
-          ? number(posts().filter((p) => p.status === "published").length)
-          : "—",
+        postCountLabel("Published"),
+        number(postCount(["published"])),
         "Confirmed remote publications",
       ],
       [
@@ -998,7 +1011,7 @@ function render() {
       ? `<div class="error-box" role="alert">Automation paused: ${esc(state.settings.pauseReason.replaceAll("_", " "))}. Review system health before resuming.</div>`
       : "") +
     (state?.postPagination?.capped
-      ? `<div class="notice">Showing the latest ${state.posts.length} loaded posts. Older history remains preserved; visible counts refer to this loaded history. ${button("Load more history", "load-history")}</div>`
+      ? `<div class="notice">Showing the latest ${state.posts.length} loaded posts. Older history remains preserved; the calendar and lists show loaded posts. ${hasPostTotals() ? "Status totals cover the full workspace." : "Status counts cover loaded posts only."} ${button("Load more history", "load-history")}</div>`
       : "") +
     {
       overview,

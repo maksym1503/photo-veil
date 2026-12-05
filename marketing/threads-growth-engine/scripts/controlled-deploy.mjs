@@ -146,17 +146,39 @@ if (
   throw Error(
     "Pause service before controlled deployment; automatic policy must remain disabled",
   );
+let verifiedGeneration;
 if (live) {
   if (
     !state.accountContext.reviewed ||
     state.accountContext.account_id !== expectedUser ||
-    state.connection?.username !== "viral.football24" ||
-    state.connection.user_id !== expectedUser ||
+    state.connection?.user_id !== expectedUser ||
     Date.parse(state.connection.expires_at) <= Date.now() ||
     state.settings.dailyVolume !== 3 ||
     state.settings.linkTarget !== 1
   )
     throw Error("Reviewed identity/token/3-per-day policy mismatch");
+  // Aliases are mutable display metadata; the reviewed immutable provider ID is authoritative.
+  const identityResponse = await fetch(origin + "/api/accounts/verify", {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + admin,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      account_id: expectedUser,
+      expected_generation: state.accountContext.generation,
+    }),
+  });
+  const identity = await identityResponse.json();
+  if (
+    !identityResponse.ok ||
+    identity.verified !== true ||
+    identity.account_id !== expectedUser ||
+    identity.generation !== state.accountContext.generation
+  )
+    throw Error("Fresh official Threads identity verification failed");
+  verifiedGeneration = identity.generation;
+
   const q = await cf(
     "/accounts/" +
       expectedAccount +
@@ -332,7 +354,11 @@ if (
   result.health.mode !== (live ? "LIVE" : "REVIEW") ||
   result.health.liveConfigured !== live ||
   !result.settings.pause ||
-  result.health.aiConfigured
+  result.health.aiConfigured ||
+  (live &&
+    (!result.accountContext.reviewed ||
+      result.accountContext.account_id !== expectedUser ||
+      result.accountContext.generation !== verifiedGeneration))
 )
   throw Error("Post-deploy safety acceptance failed; do not unpause");
 writeFileSync(

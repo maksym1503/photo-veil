@@ -1,27 +1,57 @@
+import { Fault } from "./types";
 // Daytime slots are generated in local wall time then converted using the IANA zone.
 export const ZONE = "America/New_York";
-let dayFormatter: Intl.DateTimeFormat | undefined;
-const getDayFormatter = () =>
-  (dayFormatter ??= new Intl.DateTimeFormat("en-CA", {
-    timeZone: ZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }));
-export function localDay(date: Date) {
-  return getDayFormatter().format(date);
+// Shared immutable locale machinery initializes once per isolate, never from account/request data.
+const timeFormatter = new Intl.DateTimeFormat("en-US", {
+  timeZone: ZONE,
+  calendar: "gregory",
+  numberingSystem: "latn",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+const getTimeFormatter = () => timeFormatter;
+/** One IANA formatter supplies both date and wall-clock guards; no guessed UTC offsets. */
+export function easternClock(date: Date) {
+  if (!Number.isFinite(date.getTime()))
+    throw new Fault("invalid_schedule_clock", 503);
+  const parts = Object.fromEntries(
+    getTimeFormatter()
+      .formatToParts(date)
+      .map((p) => [p.type, p.value]),
+  );
+  const year = parts.year,
+    month = parts.month,
+    day = parts.day,
+    hour = Number(parts.hour),
+    minute = Number(parts.minute);
+  if (
+    !/^\d{4}$/.test(year || "") ||
+    !/^\d{2}$/.test(month || "") ||
+    !/^\d{2}$/.test(day || "") ||
+    !/^\d{2}$/.test(parts.hour || "") ||
+    !/^\d{2}$/.test(parts.minute || "") ||
+    Number(month) < 1 ||
+    Number(month) > 12 ||
+    Number(day) < 1 ||
+    Number(day) > 31 ||
+    hour < 0 ||
+    hour > 23 ||
+    minute < 0 ||
+    minute > 59
+  )
+    throw new Fault("invalid_schedule_clock", 503);
+  return {
+    day: year + "-" + month + "-" + day,
+    minuteOfDay: hour * 60 + minute,
+  };
 }
-let timeFormatter: Intl.DateTimeFormat | undefined;
-const getTimeFormatter = () =>
-  (timeFormatter ??= new Intl.DateTimeFormat("en-US", {
-    timeZone: ZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }));
+export function localDay(date: Date) {
+  return easternClock(date).day;
+}
 const daylightOffsets = new Map<string, number>();
 export function localToUTC(day: string, hour: number, minute: number) {
   let t = new Date(

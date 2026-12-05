@@ -1,3 +1,5 @@
+import { beginMetaAudits, auditBatch, flushMetaAudits } from "./audit-buffer";
+import { prepareTick, type PublicationView } from "./tick-context";
 import { activeAccount, assertPostAccount, zeroCost } from "./accounts";
 import { monitorProvider, assertProviderHealthy } from "./provider-monitor";
 import {
@@ -45,7 +47,7 @@ export function liveConfigured(env: Env) {
     !!env.PUBLIC_ORIGIN?.startsWith("https://")
   );
 }
-async function preparationAllowed(env: Env, p: Post) {
+async function preparationAllowed(env: Env, p: Post, view?: PublicationView) {
   await assertPostAccount(env, p);
   await checkPolicyApproval(env, p);
   const s = await settings(env);
@@ -57,34 +59,44 @@ async function preparationAllowed(env: Env, p: Post) {
   if (media.length > (zeroCost(env) ? 4 : 20)) throw new Fault("media_count");
   for (const m of media) {
     if (!validateMedia(m)) throw new Fault("invalid_media");
-    const registered = await one<Media>(
-      env,
-      "SELECT * FROM media WHERE key=? AND sha256=? AND approved=1",
-      m.key,
-      m.sha256,
-    );
+    const registered = view
+      ? view.media.find(
+          (x) => x.key === m.key && x.sha256 === m.sha256 && x.approved,
+        )
+      : await one<Media>(
+          env,
+          "SELECT * FROM media WHERE key=? AND sha256=? AND approved=1",
+          m.key,
+          m.sha256,
+        );
     if (!registered) throw new Fault("unregistered_media");
   }
-  const published = await rows<Post>(
-    env,
-    "SELECT * FROM posts WHERE status='published' AND account_id IS ? AND published_at>? ORDER BY published_at DESC LIMIT 1",
-    p.account_id ?? null,
-    new Date(Date.now() - 45 * 60000).toISOString(),
-  );
+  const published = view
+    ? view.recentPublishedAt
+      ? [{ published_at: view.recentPublishedAt }]
+      : []
+    : await rows<Post>(
+        env,
+        "SELECT * FROM posts WHERE status='published' AND account_id IS ? AND published_at>? ORDER BY published_at DESC LIMIT 1",
+        p.account_id ?? null,
+        new Date(Date.now() - 45 * 60000).toISOString(),
+      );
   const recent = published.some(
     (x) =>
       x.published_at && Date.parse(x.published_at) > Date.now() - 45 * 60000,
   );
   if (recent) throw new Fault("spacing_limit", 409);
 }
-async function allowed(env: Env, p: Post) {
-  await preparationAllowed(env, p);
-  const history = await rows<{ text: string }>(
-    env,
-    "SELECT text FROM posts WHERE id!=? AND status NOT IN ('cancelled','failed') AND account_id IS ? ORDER BY scheduled_at DESC LIMIT 100",
-    p.id,
-    p.account_id ?? null,
-  );
+async function allowed(env: Env, p: Post, view?: PublicationView) {
+  await preparationAllowed(env, p, view);
+  const history = view
+    ? view.history.map((text) => ({ text }))
+    : await rows<{ text: string }>(
+        env,
+        "SELECT text FROM posts WHERE id!=? AND status NOT IN ('cancelled','failed') AND account_id IS ? ORDER BY scheduled_at DESC LIMIT 100",
+        p.id,
+        p.account_id ?? null,
+      );
   if (
     !quality(
       p.text,
@@ -93,10 +105,12 @@ async function allowed(env: Env, p: Post) {
     ).pass
   )
     throw new Fault("quality_failed", 409);
-  const capacity = await dayCapacity(env, p.account_id ?? null);
-  if (capacity.n >= capacity.daily) throw new Fault("daily_limit", 409);
-  if (p.campaign_link && capacity.links >= capacity.linked)
-    throw new Fault("promotional_limit", 409);
+  if (!view) {
+    const capacity = await dayCapacity(env, p.account_id ?? null);
+    if (capacity.n >= capacity.daily) throw new Fault("daily_limit", 409);
+    if (p.campaign_link && capacity.links >= capacity.linked)
+      throw new Fault("promotional_limit", 409);
+  }
 }
 async function delivery(env: Env, m: Media) {
   const expires = Math.floor(Date.now() / 1000) + 3600;
@@ -111,31 +125,67 @@ export async function claim(env: Env, id: string) {
     .first<Post>();
   return p;
 }
-export async function processPost(env: Env, p: Post, api: Meta) {
-  let irreversible = false;
+export async function processPost(
+  env: Env,
+  p: Post,
+  api: Meta,
+  op?: { owner: string; view: PublicationView },
+) {
+  let irreversible = false,
+    cleaned = false;
+  const cleanup = () => [
+    env.DB.prepare(
+      "UPDATE posts SET lease_owner=NULL,lease_until=NULL WHERE id=? AND lease_owner=? AND status!='publishing'",
+    ).bind(p.id, p.lease_owner),
+    ...(op
+      ? [
+          env.DB.prepare(
+            "DELETE FROM locks WHERE name='tick' AND owner=?",
+          ).bind(op.owner),
+        ]
+      : []),
+  ];
+  const phaseWrite = async (statement: D1PreparedStatement) => {
+    if (!op) return statement.run();
+    const results = await auditBatch(env, [statement, ...cleanup()]);
+    cleaned = true;
+    return results[0];
+  };
   try {
+    if (
+      op &&
+      (op.view.postId !== p.id ||
+        op.view.leaseOwner !== p.lease_owner ||
+        op.view.approvedHash !== p.approved_hash ||
+        op.owner !== p.lease_owner)
+    )
+      throw new Fault("dispatch_snapshot_mismatch", 409);
     await assertPostAccount(env, p, api.userId);
     const finalPhase =
       zeroCost(env) &&
       p.container_id &&
       p.ready_at &&
-      Date.parse(p.ready_at) >= Date.now() - 10 * 60000;
+      Date.parse(p.ready_at) >= Date.now() - 10 * 60000 &&
+      Date.parse(p.ready_at) <=
+        (op ? Date.parse(op.view.observedAt) : Date.now());
     if (!zeroCost(env)) await allowed(env, p);
-    else if (!finalPhase) await preparationAllowed(env, p);
+    else if (!finalPhase) await preparationAllowed(env, p, op?.view);
     if (Date.parse(p.scheduled_at) > Date.now()) return;
     if (!p.container_id) {
       if (zeroCost(env)) {
         const account = await activeAccount(env);
-        const checkpoint = await one<{
-          used: number;
-          total: number;
-          checked_at: string;
-        }>(
-          env,
-          "SELECT * FROM meta_quota WHERE account_id=? AND generation=?",
-          api.userId,
-          account.generation,
-        );
+        const checkpoint = op
+          ? op.view.quota
+          : await one<{
+              used: number;
+              total: number;
+              checked_at: string;
+            }>(
+              env,
+              "SELECT * FROM meta_quota WHERE account_id=? AND generation=?",
+              api.userId,
+              account.generation,
+            );
         if (
           !checkpoint ||
           Date.parse(checkpoint.checked_at) < Date.now() - 15 * 60000 ||
@@ -150,14 +200,16 @@ export async function processPost(env: Env, p: Post, api: Meta) {
             item.config.quota_total <= 0
           )
             throw new Fault("publishing_quota", 429);
-          await run(
-            env,
-            "INSERT INTO meta_quota VALUES(?,?,?,?,?) ON CONFLICT(account_id) DO UPDATE SET generation=excluded.generation,used=excluded.used,total=excluded.total,checked_at=excluded.checked_at",
-            api.userId,
-            account.generation,
-            item.quota_usage,
-            item.config.quota_total,
-            nowISO(),
+          await phaseWrite(
+            env.DB.prepare(
+              "INSERT INTO meta_quota VALUES(?,?,?,?,?) ON CONFLICT(account_id) DO UPDATE SET generation=excluded.generation,used=excluded.used,total=excluded.total,checked_at=excluded.checked_at",
+            ).bind(
+              api.userId,
+              account.generation,
+              item.quota_usage,
+              item.config.quota_total,
+              nowISO(),
+            ),
           );
           return;
         }
@@ -187,16 +239,18 @@ export async function processPost(env: Env, p: Post, api: Meta) {
           typeof x === "string" ? { id: x, ready: false } : x,
         );
         const saveProgress = async () => {
-          const save = await run(
-            env,
-            "UPDATE posts SET children_json=?,next_attempt_at=?,polls=? WHERE id=? AND lease_owner=? AND approved_hash=? AND lease_until>? AND status IN ('approved','processing')",
-            JSON.stringify(children),
-            new Date(Date.now() + 60000).toISOString(),
-            p.polls,
-            p.id,
-            p.lease_owner,
-            p.approved_hash,
-            nowISO(),
+          const save = await phaseWrite(
+            env.DB.prepare(
+              "UPDATE posts SET children_json=?,next_attempt_at=?,polls=? WHERE id=? AND lease_owner=? AND approved_hash=? AND lease_until>? AND status IN ('approved','processing')",
+            ).bind(
+              JSON.stringify(children),
+              new Date(Date.now() + 60000).toISOString(),
+              p.polls,
+              p.id,
+              p.lease_owner,
+              p.approved_hash,
+              nowISO(),
+            ),
           );
           if (save.meta.changes !== 1) throw new Fault("lease_lost");
         };
@@ -235,61 +289,72 @@ export async function processPost(env: Env, p: Post, api: Meta) {
       }
       const c = await api.create(params);
       if (!c.id) throw new Fault("missing_container");
-      const saved = await run(
-        env,
-        "UPDATE posts SET container_id=?,ready_at=NULL,status='processing',next_attempt_at=?,attempts=attempts+1 WHERE id=? AND lease_owner=? AND approved_hash=? AND lease_until>? AND status IN ('approved','processing')",
-        c.id,
-        new Date(Date.now() + 60000).toISOString(),
-        p.id,
-        p.lease_owner,
-        p.approved_hash,
-        nowISO(),
+      const saved = await phaseWrite(
+        env.DB.prepare(
+          "UPDATE posts SET container_id=?,ready_at=NULL,status='processing',next_attempt_at=?,attempts=attempts+1 WHERE id=? AND lease_owner=? AND approved_hash=? AND lease_until>? AND status IN ('approved','processing')",
+        ).bind(
+          c.id,
+          new Date(Date.now() + 60000).toISOString(),
+          p.id,
+          p.lease_owner,
+          p.approved_hash,
+          nowISO(),
+        ),
       );
       if (saved.meta.changes !== 1) throw new Fault("lease_lost");
       return;
     }
-    if (
-      !zeroCost(env) ||
-      !p.ready_at ||
-      Date.parse(p.ready_at) < Date.now() - 10 * 60000
-    ) {
+    if (!zeroCost(env) || !finalPhase) {
       const st = await api.status(p.container_id);
       if (st.status === "IN_PROGRESS") {
         if (p.polls >= 5) throw new Fault("media_processing_timeout");
-        await run(
-          env,
-          "UPDATE posts SET polls=polls+1,next_attempt_at=? WHERE id=? AND lease_owner=?",
-          new Date(Date.now() + 60000).toISOString(),
-          p.id,
-          p.lease_owner,
+        await phaseWrite(
+          env.DB.prepare(
+            "UPDATE posts SET polls=polls+1,next_attempt_at=? WHERE id=? AND lease_owner=?",
+          ).bind(
+            new Date(Date.now() + 60000).toISOString(),
+            p.id,
+            p.lease_owner,
+          ),
         );
         return;
       }
       if (st.status !== "FINISHED")
         throw new Fault("container_" + String(st.status));
       if (zeroCost(env)) {
-        await run(
-          env,
-          "UPDATE posts SET ready_at=? WHERE id=? AND container_id=? AND approved_hash=? AND lease_owner=? AND status='processing'",
-          nowISO(),
-          p.id,
-          p.container_id,
-          p.approved_hash,
-          p.lease_owner,
+        await phaseWrite(
+          env.DB.prepare(
+            "UPDATE posts SET ready_at=? WHERE id=? AND container_id=? AND approved_hash=? AND lease_owner=? AND status='processing'",
+          ).bind(
+            nowISO(),
+            p.id,
+            p.container_id,
+            p.approved_hash,
+            p.lease_owner,
+          ),
         );
         return;
       }
     }
     // Re-read settings/revision and atomically persist irreversible intent before network egress.
-    const latest = await one<Post>(env, "SELECT * FROM posts WHERE id=?", p.id);
+    const latest = op
+      ? p
+      : await one<Post>(env, "SELECT * FROM posts WHERE id=?", p.id);
     if (!latest || latest.lease_owner !== p.lease_owner)
       throw new Fault("lease_lost");
-    await allowed(env, latest);
+    await allowed(env, latest, op?.view);
     await reservePolicyCapacity(env, latest);
     const account = await activeAccount(env);
     await assertPostAccount(env, latest, api.userId);
-    if (zeroCost(env)) await assertProviderHealthy(env, latest.id);
-    const reservedDay = await publishIntent(env, latest);
+    const provider = zeroCost(env)
+      ? await assertProviderHealthy(env, latest.id, op?.view.providerHealth)
+      : undefined;
+    const reservedDay = await publishIntent(
+      env,
+      latest,
+      new Date(),
+      op ? provider : undefined,
+    );
     if (localDay(new Date()) !== reservedDay) {
       await run(
         env,
@@ -302,14 +367,48 @@ export async function processPost(env: Env, p: Post, api: Meta) {
     const result = await api.publish(p.container_id);
     if (!result.id) throw new Fault("publish_response_unknown", 502);
     // Save remote identity before optional metadata fetch.
-    const saved = await run(
-      env,
-      "UPDATE posts SET status='published',remote_id=?,published_at=?,last_error=NULL WHERE id=? AND lease_owner=? AND status='publishing'",
-      result.id,
-      nowISO(),
-      p.id,
-      p.lease_owner,
-    );
+    let saved;
+    if (op) {
+      const guard = uuid(),
+        at = nowISO();
+      const results = await auditBatch(env, [
+        env.DB.prepare(
+          "INSERT INTO operation_guards VALUES(?,CASE WHEN EXISTS(SELECT 1 FROM posts WHERE id=? AND lease_owner=? AND status='publishing' AND account_id IS ? AND approved_hash=?) THEN 1 ELSE 0 END)",
+        ).bind(
+          guard,
+          p.id,
+          p.lease_owner,
+          p.account_id ?? null,
+          p.approved_hash,
+        ),
+        env.DB.prepare(
+          "UPDATE posts SET status='published',remote_id=?,published_at=?,last_error=NULL,lease_owner=NULL,lease_until=NULL WHERE id=? AND lease_owner=? AND status='publishing'",
+        ).bind(result.id, at, p.id, p.lease_owner),
+        env.DB.prepare("INSERT INTO events VALUES(?,?,?,?,?)").bind(
+          uuid(),
+          at,
+          "published",
+          p.id,
+          "success",
+        ),
+        env.DB.prepare("DELETE FROM operation_guards WHERE id=?").bind(guard),
+        env.DB.prepare("DELETE FROM locks WHERE name='tick' AND owner=?").bind(
+          op.owner,
+        ),
+      ]);
+      saved = results[1];
+      cleaned = true;
+    } else {
+      saved = await run(
+        env,
+        "UPDATE posts SET status='published',remote_id=?,published_at=?,last_error=NULL WHERE id=? AND lease_owner=? AND status='publishing'",
+        result.id,
+        nowISO(),
+        p.id,
+        p.lease_owner,
+      );
+      if (saved.meta.changes !== 1) throw new Fault("publish_save_conflict");
+    }
     if (saved.meta.changes !== 1) throw new Fault("publish_save_conflict");
     irreversible = false;
     if (!zeroCost(env))
@@ -324,7 +423,7 @@ export async function processPost(env: Env, p: Post, api: Meta) {
       } catch {
         await event(env, "metadata_pending", p.id, "permalink");
       }
-    await event(env, "published", p.id, "success");
+    if (!op) await event(env, "published", p.id, "success");
   } catch (e) {
     const code = e instanceof Fault ? e.code : "internal_error";
     if (irreversible) {
@@ -391,12 +490,16 @@ export async function processPost(env: Env, p: Post, api: Meta) {
       );
     }
   } finally {
-    await run(
-      env,
-      "UPDATE posts SET lease_owner=NULL,lease_until=NULL WHERE id=? AND lease_owner=? AND status!='publishing'",
-      p.id,
-      p.lease_owner,
-    );
+    if (!cleaned) {
+      if (op) await auditBatch(env, cleanup());
+      else
+        await run(
+          env,
+          "UPDATE posts SET lease_owner=NULL,lease_until=NULL WHERE id=? AND lease_owner=? AND status!='publishing'",
+          p.id,
+          p.lease_owner,
+        );
+    }
   }
 }
 export async function reconcile(env: Env, id: string, api: Meta) {
@@ -428,7 +531,126 @@ export async function reconcile(env: Env, id: string, api: Meta) {
   );
   return { resolved: true };
 }
-export async function tick(env: Env) {
+export async function tick(env: Env, transport: typeof fetch = fetch) {
+  if (!zeroCost(env)) return legacyTick(env, transport);
+  const minute = new Date().getUTCMinutes();
+  const monitoring = liveConfigured(env) && minute % 15 === 0;
+  const state = await prepareTick(env, {
+    acquire: !monitoring,
+    claim: !monitoring && minute !== 5 && liveConfigured(env),
+  });
+  if (monitoring) {
+    const health = await monitorProvider(env);
+    return { monitor: true, valid: health?.valid ?? 0 };
+  }
+  if (state.paused) {
+    if (minute === 5) await retention(env);
+    return { paused: true };
+  }
+  if (!state.held) return { busy: true };
+  beginMetaAudits(env);
+  let handedOff = false;
+  try {
+    if (minute === 5) {
+      await inventoryHealth(env);
+      await retention(env);
+      return { maintenance: true };
+    }
+    const context = state.account;
+    if (liveConfigured(env)) {
+      if (await refresh(env, transport)) return { refreshed: true };
+      if (state.post && state.view) {
+        const api = await meta(env, transport);
+        handedOff = true;
+        await processPost(env, state.post, api, {
+          owner: state.owner,
+          view: state.view,
+        });
+        return { processed: state.post.id };
+      }
+      const minute = new Date().getUTCMinutes();
+      if (new Date().getUTCHours() === 13 && minute === 25) {
+        await weekly(env);
+        return { weekly: true };
+      }
+      if (minute === 10) {
+        const last = await one<{ observed_at: string }>(
+          env,
+          "SELECT observed_at FROM account_snapshots WHERE account_id IS ? ORDER BY observed_at DESC LIMIT 1",
+          context.account_id,
+        );
+        if (last && Date.parse(last.observed_at) > Date.now() - 86400000)
+          return { accountInsights: false };
+        await collectAccount(env, await meta(env, transport));
+        return { accountInsights: true };
+      }
+      if (minute % 15 === 10) {
+        const candidate = await snapshotCandidate(env, context.account_id);
+        if (candidate?.remote_id) {
+          await collectOne(env, await meta(env, transport), candidate);
+          return { postInsights: true };
+        }
+        // No mature snapshot: use this reachable cron slot for one deferred permalink.
+      }
+      if (minute % 15 === 5) {
+        const hasPosts = await one(
+          env,
+          "SELECT id FROM posts WHERE status='published' AND account_id IS ? AND published_at>? LIMIT 1",
+          context.account_id,
+          new Date(Date.now() - 7 * 86400000).toISOString(),
+        );
+        if (hasPosts) await collectReplies(env, await meta(env, transport));
+        return { replies: !!hasPosts };
+      }
+      const pending = await one<Post>(
+        env,
+        "SELECT * FROM posts WHERE status='published' AND remote_id IS NOT NULL AND permalink IS NULL AND account_id IS ? ORDER BY published_at LIMIT 1",
+        context.account_id,
+      );
+      if (pending) {
+        const info = await (
+          await meta(env, transport)
+        ).info(pending.remote_id!);
+        if (
+          info.id === pending.remote_id &&
+          typeof info.permalink === "string" &&
+          /^https:\/\/(www\.)?threads\.(net|com)\//.test(info.permalink)
+        )
+          await run(
+            env,
+            "UPDATE posts SET permalink=? WHERE id=? AND remote_id=? AND status='published'",
+            info.permalink,
+            pending.id,
+            pending.remote_id,
+          );
+        return { metadata: true };
+      }
+    }
+    if (new Date().getUTCHours() === 13 && minute === 25) await weekly(env);
+    return { mode: env.MODE || "REVIEW" };
+  } catch (error) {
+    const code = error instanceof Fault ? error.code : "tick_failed";
+    if (criticalFailure(code, false)) await pauseFor(env, code);
+    await event(env, "alert", null, code);
+    return { error: code };
+  } finally {
+    if (!handedOff) {
+      await auditBatch(env, [
+        ...(state.post
+          ? [
+              env.DB.prepare(
+                "UPDATE posts SET lease_owner=NULL,lease_until=NULL WHERE id=? AND lease_owner=? AND status!='publishing'",
+              ).bind(state.post.id, state.owner),
+            ]
+          : []),
+        env.DB.prepare("DELETE FROM locks WHERE name='tick' AND owner=?").bind(
+          state.owner,
+        ),
+      ]);
+    } else await flushMetaAudits(env);
+  }
+}
+async function legacyTick(env: Env, transport: typeof fetch = fetch) {
   if (zeroCost(env) && hasRequestReads(env)) {
     const [s, a, c] = await env.DB.batch([
       env.DB.prepare("SELECT value FROM settings WHERE id=1"),
@@ -475,7 +697,8 @@ export async function tick(env: Env) {
     if (s.pause) return { paused: true };
     const context = await activeAccount(env);
     if (liveConfigured(env)) {
-      if ((await refresh(env)) && zeroCost(env)) return { refreshed: true };
+      if ((await refresh(env, transport)) && zeroCost(env))
+        return { refreshed: true };
       const due = await one<Post>(
         env,
         "SELECT * FROM posts WHERE status IN ('approved','processing') AND scheduled_at<=? AND next_attempt_at<=? AND account_id IS ? ORDER BY scheduled_at LIMIT 1",
@@ -484,7 +707,7 @@ export async function tick(env: Env) {
         zeroCost(env) ? context.account_id : null,
       );
       if (due) {
-        const api = await meta(env);
+        const api = await meta(env, transport);
         const p = await claim(env, due.id);
         if (p) await processPost(env, p, api);
         if (zeroCost(env)) return { processed: due.id };
@@ -503,13 +726,13 @@ export async function tick(env: Env) {
           );
           if (last && Date.parse(last.observed_at) > Date.now() - 86400000)
             return { accountInsights: false };
-          await collectAccount(env, await meta(env));
+          await collectAccount(env, await meta(env, transport));
           return { accountInsights: true };
         }
         if (minute % 15 === 10) {
           const candidate = await snapshotCandidate(env, context.account_id);
           if (candidate?.remote_id) {
-            await collectOne(env, await meta(env), candidate);
+            await collectOne(env, await meta(env, transport), candidate);
             return { postInsights: true };
           }
           // No mature snapshot: use this reachable cron slot for one deferred permalink.
@@ -521,7 +744,7 @@ export async function tick(env: Env) {
             context.account_id,
             new Date(Date.now() - 7 * 86400000).toISOString(),
           );
-          if (hasPosts) await collectReplies(env, await meta(env));
+          if (hasPosts) await collectReplies(env, await meta(env, transport));
           return { replies: !!hasPosts };
         }
         const pending = await one<Post>(
@@ -530,7 +753,9 @@ export async function tick(env: Env) {
           context.account_id,
         );
         if (pending) {
-          const info = await (await meta(env)).info(pending.remote_id!);
+          const info = await (
+            await meta(env, transport)
+          ).info(pending.remote_id!);
           if (
             info.id === pending.remote_id &&
             typeof info.permalink === "string" &&
@@ -546,7 +771,7 @@ export async function tick(env: Env) {
           return { metadata: true };
         }
       } else {
-        const api = await meta(env);
+        const api = await meta(env, transport);
         if (new Date().getUTCMinutes() % 15 === 0) {
           await collectOne(env, api);
           if (!zeroCost(env)) await collectAccount(env, api);
