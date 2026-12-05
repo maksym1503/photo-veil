@@ -1,0 +1,15 @@
+{
+  "kind": "synthetic transport rehearsal; NOT real publication evidence",
+  "variant": "seven-snapshot-envelopes-fused-quality",
+  "runtimeSourceSha256": "b785b7a4c8d4f81d44e0de6f787273bd2c6b77394e273364428df2dbb8846172",
+  "startedAt": "2026-12-05T08:02:14.801Z",
+  "finishedAt": "2026-12-05T08:02:47.529Z",
+  "name": "vail-cpu-rehearsal-edc3565d",
+  "phases": [],
+  "failure": "The operation was aborted due to timeout",
+  "cleanup": {
+    "database": true
+  },
+  "liveAccepted": false,
+  "note": "Infrastructure timeout before any Worker deployment or phase test; database deleted. One bounded retry followed a successful read-only subdomain check."
+}

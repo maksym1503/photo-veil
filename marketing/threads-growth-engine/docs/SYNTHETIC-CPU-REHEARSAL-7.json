@@ -1,0 +1,89 @@
+{
+  "kind": "synthetic transport rehearsal; NOT real publication evidence",
+  "variant": "seven-snapshot-envelopes-fused-quality-after-infra-timeout",
+  "runtimeSourceSha256": "b785b7a4c8d4f81d44e0de6f787273bd2c6b77394e273364428df2dbb8846172",
+  "startedAt": "2026-12-05T08:03:17.135Z",
+  "finishedAt": "2026-12-05T08:08:27.792Z",
+  "name": "vail-cpu-rehearsal-040a77d6",
+  "phases": [
+    {
+      "phase": "quota",
+      "scenario": "control-active-text",
+      "eligibleHistoryRows": 98,
+      "version": "4c7cea09-f5cd-4be8-8221-7308f272bdae",
+      "samples": 1,
+      "maxP99Ms": 7.915,
+      "errors": 0
+    },
+    {
+      "phase": "create",
+      "scenario": "control-active-text",
+      "eligibleHistoryRows": 98,
+      "version": "1da50e11-7eae-4a08-b44e-39cdc5282fd1",
+      "samples": 1,
+      "maxP99Ms": 7.61,
+      "errors": 0
+    },
+    {
+      "phase": "ready",
+      "scenario": "control-active-text",
+      "eligibleHistoryRows": 98,
+      "version": "15249b10-af74-49c7-9957-f7d2e551dba6",
+      "samples": 1,
+      "maxP99Ms": 8.394,
+      "errors": 0
+    },
+    {
+      "phase": "publish",
+      "scenario": "control-active-text",
+      "eligibleHistoryRows": 98,
+      "version": "4d4f8c5d-a947-4014-8eab-99f06b5d9d60",
+      "samples": 1,
+      "maxP99Ms": 14.566,
+      "errors": 0
+    },
+    {
+      "phase": "image-quota",
+      "scenario": "control-active-image",
+      "eligibleHistoryRows": 98,
+      "version": "1773a2dd-31b1-4a9d-b9af-ae31f95421f3",
+      "samples": 1,
+      "maxP99Ms": 8.206,
+      "errors": 0
+    },
+    {
+      "phase": "image-create",
+      "scenario": "control-active-image",
+      "eligibleHistoryRows": 98,
+      "version": "c0b97a10-93fe-4a7f-8167-e812049f9cb3",
+      "samples": 1,
+      "maxP99Ms": 10.685,
+      "errors": 0
+    },
+    {
+      "phase": "image-ready",
+      "scenario": "control-active-image",
+      "eligibleHistoryRows": 98,
+      "version": "a13faa6b-69f2-4f91-aabe-93fb5431b314",
+      "samples": 1,
+      "maxP99Ms": 8.08,
+      "errors": 0
+    },
+    {
+      "phase": "image-publish",
+      "scenario": "control-active-image",
+      "eligibleHistoryRows": 98,
+      "version": "3fa2989b-7669-406a-bec4-bfbd39ff154e",
+      "samples": 1,
+      "maxP99Ms": 12.812,
+      "errors": 0
+    }
+  ],
+  "failure": null,
+  "cleanup": {
+    "worker": true,
+    "database": true
+  },
+  "liveAccepted": false,
+  "note": "All eight cold phase observations retained. Free 10ms compatibility NOT established; production stays paused. Includes fixture guard/proof SQL; no subtracted overhead."
+}

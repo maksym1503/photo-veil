@@ -1,0 +1,118 @@
+{
+  "kind": "synthetic transport rehearsal; NOT real publication evidence",
+  "variant": "isolated-sqlite-do-shared-version-feasibility",
+  "name": "vail-cpu-rehearsal-81f3246b",
+  "startedAt": "2026-12-05T13:57:59.852Z",
+  "finishedAt": "2026-12-05T14:00:52.835Z",
+  "runtimeSourceSha256": "080b36908b644d474d042582f1653ed43135825c3f231b8f78a2c5e3b462e401",
+  "sharedVersion": "f10156cb-d778-4804-a273-f6a10cd28f94",
+  "sharedStartupMs": 3,
+  "phases": [
+    {
+      "phase": "quota",
+      "version": "f10156cb-d778-4804-a273-f6a10cd28f94",
+      "httpStatus": 201,
+      "committedProof": true,
+      "startedAt": "2026-12-05T13:58:29.368Z",
+      "finishedAt": "2026-12-05T13:58:29.886Z"
+    },
+    {
+      "phase": "create",
+      "version": "f10156cb-d778-4804-a273-f6a10cd28f94",
+      "httpStatus": 202,
+      "committedProof": true,
+      "startedAt": "2026-12-05T13:58:30.154Z",
+      "finishedAt": "2026-12-05T13:58:30.327Z"
+    },
+    {
+      "phase": "ready",
+      "version": "f10156cb-d778-4804-a273-f6a10cd28f94",
+      "httpStatus": 203,
+      "committedProof": true,
+      "startedAt": "2026-12-05T13:58:30.541Z",
+      "finishedAt": "2026-12-05T13:58:30.705Z"
+    },
+    {
+      "phase": "publish",
+      "version": "f10156cb-d778-4804-a273-f6a10cd28f94",
+      "httpStatus": 200,
+      "committedProof": true,
+      "startedAt": "2026-12-05T13:58:30.902Z",
+      "finishedAt": "2026-12-05T13:58:31.203Z"
+    },
+    {
+      "phase": "image-quota",
+      "version": "f10156cb-d778-4804-a273-f6a10cd28f94",
+      "httpStatus": 201,
+      "committedProof": true,
+      "startedAt": "2026-12-05T13:58:32.122Z",
+      "finishedAt": "2026-12-05T13:58:32.295Z"
+    },
+    {
+      "phase": "image-create",
+      "version": "f10156cb-d778-4804-a273-f6a10cd28f94",
+      "httpStatus": 202,
+      "committedProof": true,
+      "startedAt": "2026-12-05T13:58:32.565Z",
+      "finishedAt": "2026-12-05T13:58:32.773Z"
+    },
+    {
+      "phase": "image-ready",
+      "version": "f10156cb-d778-4804-a273-f6a10cd28f94",
+      "httpStatus": 203,
+      "committedProof": true,
+      "startedAt": "2026-12-05T13:58:33.016Z",
+      "finishedAt": "2026-12-05T13:58:33.168Z"
+    },
+    {
+      "phase": "image-publish",
+      "version": "f10156cb-d778-4804-a273-f6a10cd28f94",
+      "httpStatus": 200,
+      "committedProof": true,
+      "startedAt": "2026-12-05T13:58:33.392Z",
+      "finishedAt": "2026-12-05T13:58:33.577Z"
+    }
+  ],
+  "caller": {
+    "version": "f10156cb-d778-4804-a273-f6a10cd28f94",
+    "samples": 8,
+    "maxP99Ms": 0.997,
+    "errors": 0,
+    "attribution": "shared version aggregate; includes rejected readiness probes; per-phase CPU unavailable"
+  },
+  "callerCoverage": {
+    "complete": true,
+    "finalProbeBucket": "2026-12-05T13:58:33.000Z",
+    "lastObservedAt": "2026-12-05T13:58:33Z",
+    "scope": "sampled shared-version interval through final probe bucket; not proof of every invocation"
+  },
+  "durable": {
+    "version": "f10156cb-d778-4804-a273-f6a10cd28f94",
+    "samples": 0,
+    "maxP99Ms": null,
+    "errors": null,
+    "attribution": "warm/shared-version aggregate; per-phase CPU unavailable"
+  },
+  "durableCoverage": {
+    "complete": false,
+    "finalProbeBucket": "2026-12-05T13:58:33.000Z",
+    "lastObservedAt": null,
+    "scope": "sampled shared-version interval through final probe bucket; not proof of every invocation"
+  },
+  "durableUsage": {
+    "durationGBSeconds": null,
+    "rowsRead": null,
+    "rowsWritten": null,
+    "source": "official GraphQL namespace observations; missing is unavailable, not zero",
+    "cpuUnits": "microseconds converted to milliseconds for invocation p99",
+    "durationUnits": "GB*s per provider schema",
+    "coverageComplete": false
+  },
+  "cleanup": {
+    "durableNamespace": true,
+    "worker": true,
+    "database": true
+  },
+  "liveAccepted": false,
+  "note": "All eight synthetic transitions completed. Caller CPU is not executor CPU. Missing DO measurements and unresolved Free entitlement prevent production adoption. No billing or production changes."
+}
