@@ -35,6 +35,12 @@ const key = Buffer.alloc(32, 7).toString("base64");
 const fakeAccount = "synthetic-cpu-account",
   fakeToken = "synthetic-token-never-valid";
 const started = Date.now();
+const matchedHistoryDiagnostic = process.argv.includes(
+  "--matched-history-diagnostic",
+);
+const historyTexts = Array.from({ length: 98 }, () =>
+  Array.from({ length: 24 }, () => randomBytes(5).toString("hex")).join(" "),
+);
 const record = {
   version: 1,
   kind: "synthetic transport rehearsal; NOT real publication evidence",
@@ -46,6 +52,13 @@ const record = {
   phases: [],
   cleanup: {},
   liveAccepted: false,
+  matchedHistoryDiagnostic,
+  historyDatasetSha256: createHash("sha256")
+    .update(historyTexts.join("\n"))
+    .digest("hex"),
+  variant: process.argv.includes("--label")
+    ? process.argv[process.argv.indexOf("--label") + 1]
+    : "baseline",
   runtimeSourceSha256: createHash("sha256")
     .update(
       [
@@ -58,6 +71,8 @@ const record = {
     )
     .digest("hex"),
 };
+if (!/^[a-z0-9-]{1,100}$/.test(record.variant || ""))
+  throw Error("Invalid rehearsal label");
 const persist = () =>
   writeFileSync(receiptPath, JSON.stringify(record, null, 2), { mode: 0o600 });
 persist();
@@ -112,7 +127,7 @@ function command(args, input) {
   }
 }
 let config, origin;
-async function seed(media) {
+async function seed(media, cancelled = false) {
   await sql(
     "DELETE FROM publication_slots; DELETE FROM posts; DELETE FROM locks; DELETE FROM meta_quota; DELETE FROM events; DELETE FROM media;",
   );
@@ -168,9 +183,7 @@ async function seed(media) {
     : [];
   const posts = [];
   for (let i = 0; i < 98; i++) {
-    const text = Array.from({ length: 24 }, () =>
-      randomBytes(5).toString("hex"),
-    ).join(" ");
+    const text = historyTexts[i];
     posts.push({
       id: "synthetic-history-" + String(i).padStart(3, "0"),
       text,
@@ -179,7 +192,7 @@ async function seed(media) {
       scheduled_at: new Date(Date.now() + 86400000 + i * 60000).toISOString(),
       media_json: "[]",
       quality_json: "{}",
-      status: "draft",
+      status: cancelled ? "cancelled" : "draft",
       account_id: fakeAccount,
       content_hash: await contentHash(text),
       approved_hash: null,
@@ -208,20 +221,26 @@ async function seed(media) {
   );
   return p.id;
 }
-async function probe(phase, postId) {
+async function probe(phase, postId, scenario = "control-active") {
   await sql("UPDATE posts SET next_attempt_at='' WHERE id=?", [postId]);
   await sql(
     "UPDATE provider_health SET checked_at=?,valid=1,incidents_json='[]',max_p99_ms=1,errors=0,sample_count=1 WHERE id=1",
     [new Date().toISOString()],
   );
   config.vars.REHEARSAL_PHASE = phase;
+  config.vars.REHEARSAL_RUN_NONCE = randomBytes(16).toString("hex");
   writeFileSync(configPath, JSON.stringify(config, null, 2));
   const output = command(["deploy"]);
   const version = output.match(/Current Version ID:\s*([a-f0-9-]{36})/)?.[1];
   if (!version) throw Error("No deployment version receipt");
   const observation = {
     phase,
+    scenario,
+    eligibleHistoryRows: scenario.includes("cancelled") ? 0 : 98,
     version,
+    startupMs: output.match(/Worker Startup Time:\s*([0-9.]+)\s*ms/)
+      ? Number(output.match(/Worker Startup Time:\s*([0-9.]+)\s*ms/)[1])
+      : null,
     startedAt: new Date().toISOString(),
     isolation: "dedicated synthetic DB and rejecting transport",
   };
@@ -231,7 +250,11 @@ async function probe(phase, postId) {
   while (true) {
     const r = await fetch(origin + "/probe", {
       method: "POST",
-      headers: { Authorization: "Bearer " + admin, "x-rehearsal-phase": phase },
+      headers: {
+        Authorization: "Bearer " + admin,
+        "x-rehearsal-phase": phase,
+        "x-rehearsal-run-nonce": config.vars.REHEARSAL_RUN_NONCE,
+      },
       signal: AbortSignal.timeout(30000),
     });
     const body = await r
@@ -265,6 +288,7 @@ async function probe(phase, postId) {
           : 200;
     const route = phase.replace("image-", "");
     const proof =
+      body.proof?.committedPhase === true &&
       body.syntheticOnly === true &&
       body.account === fakeAccount &&
       body.phase === phase &&
@@ -323,6 +347,8 @@ async function collectMetricsBeforeCleanup() {
         );
         return {
           phase: p.phase,
+          scenario: p.scenario,
+          eligibleHistoryRows: p.eligibleHistoryRows,
           version: p.version,
           samples: matching.length,
           maxP99Ms: matching.length
@@ -405,10 +431,33 @@ try {
     ["secret", "bulk"],
     JSON.stringify({ ADMIN_TOKEN: admin, TOKEN_ENCRYPTION_KEY: key }),
   );
-  for (const media of [false, true]) {
-    const postId = await seed(media);
+  const cases = matchedHistoryDiagnostic
+    ? [
+        { media: false, cancelled: false, scenario: "control-active-text" },
+        {
+          media: false,
+          cancelled: true,
+          scenario: "diagnostic-cancelled-text",
+        },
+        {
+          media: true,
+          cancelled: true,
+          scenario: "diagnostic-cancelled-image",
+        },
+        { media: true, cancelled: false, scenario: "control-active-image" },
+      ]
+    : [
+        { media: false, cancelled: false, scenario: "control-active-text" },
+        { media: true, cancelled: false, scenario: "control-active-image" },
+      ];
+  for (const entry of cases) {
+    const postId = await seed(entry.media, entry.cancelled);
     for (const phase of ["quota", "create", "ready", "publish"])
-      await probe((media ? "image-" : "") + phase, postId);
+      await probe(
+        (entry.media ? "image-" : "") + phase,
+        postId,
+        entry.scenario,
+      );
   }
   record.transitionsComplete = true;
 } catch (error) {

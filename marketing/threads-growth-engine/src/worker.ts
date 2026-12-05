@@ -1,3 +1,4 @@
+import { verifyConnectedProfile } from "./connection-health";
 import { metered } from "./meter";
 import { armLive } from "./activation";
 import { monitorProvider } from "./provider-monitor";
@@ -119,6 +120,10 @@ async function state(env: Env) {
     ["SELECT * FROM usage_daily ORDER BY day DESC LIMIT 7", []],
     ["SELECT * FROM live_health WHERE account_id IS ?", [context.account_id]],
     ["SELECT * FROM provider_health WHERE id=1", []],
+    [
+      "SELECT status,count(*) n FROM posts WHERE account_id IS ? OR account_id IS NULL GROUP BY status",
+      [context.account_id],
+    ],
   ];
   const result = await env.DB.batch(
     defs.map(([sql, args]) => env.DB.prepare(sql).bind(...args)),
@@ -142,6 +147,7 @@ async function state(env: Env) {
     counters,
     inventory,
     providerHealth,
+    statusTotals,
   ] = values;
   const s = JSON.parse(settingRows[0].value);
   const credential = credentials[0] || null;
@@ -151,6 +157,22 @@ async function state(env: Env) {
       generation: context.generation,
     },
     accountContext: context,
+    postTotals: Object.fromEntries(
+      [
+        "draft",
+        "approved",
+        "processing",
+        "publishing",
+        "published",
+        "ambiguous",
+        "failed",
+        "cancelled",
+        "missed",
+      ].map((status) => [
+        status,
+        statusTotals.find((r) => r.status === status)?.n ?? 0,
+      ]),
+    ),
     pendingConnection: pending[0] || null,
     exchange,
     freeTier: await freeTierState(env, counters),
@@ -454,6 +476,8 @@ export async function handle(req: Request, env: Env): Promise<Response> {
   if (path.startsWith("/api/") || path.startsWith("/media/")) {
     if (!(await authorized(req, env))) throw new Fault("unauthorized", 401);
     if (path.startsWith("/media/")) return env.ASSETS.fetch(req);
+    if (path === "/api/accounts/verify" && req.method === "POST")
+      return json(await verifyConnectedProfile(env, await body(req)));
     if (path === "/api/accounts/switch" && req.method === "POST")
       return json(await switchAccount(env, await body(req)));
     if (path === "/api/accounts/confirm" && req.method === "POST")

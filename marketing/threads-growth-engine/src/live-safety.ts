@@ -11,7 +11,7 @@ import {
   uuid,
 } from "./types";
 import { activeAccount, zeroCost } from "./accounts";
-import { localDay, localToUTC, nextDay } from "./schedule";
+import { localDay, easternClock } from "./schedule";
 import { revisionHash } from "./security";
 
 export async function pauseFor(env: Env, reason: string) {
@@ -30,8 +30,11 @@ export function criticalFailure(code: string, publishing = true) {
     [
       "threads_not_connected",
       "token_expired",
+      "token_decryption_failed",
+      "encryption_key_missing",
       "account_mismatch",
       "post_account_mismatch",
+      "invalid_schedule_clock",
       "publish_transition_conflict",
       "publish_day_changed",
       "ambiguous_publication",
@@ -68,9 +71,9 @@ export async function publishIntent(
   at = new Date(),
   health?: ProviderHealth,
 ) {
-  const day = localDay(at);
-  if (Date.parse(localToUTC(nextDay(day), 0, 0)) - at.getTime() <= 120000)
-    throw new Fault("day_boundary_guard", 409);
+  const clock = easternClock(at),
+    day = clock.day;
+  if (clock.minuteOfDay >= 1438) throw new Fault("day_boundary_guard", 409);
   const account = await activeAccount(env);
   if (
     zeroCost(env) &&

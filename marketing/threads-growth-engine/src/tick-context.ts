@@ -41,6 +41,70 @@ export interface TickPreparation {
   view: PublicationView | null;
 }
 
+// Repository-owned column names only; never interpolate caller input into SQL.
+function objectSQL(alias: string, columns: string) {
+  return (
+    "json_object(" +
+    columns
+      .split(" ")
+      .map((k) => `'${k}',${alias}.${k}`)
+      .join(",") +
+    ")"
+  );
+}
+const PROVIDER_STRINGS =
+  "observation_state statuses_json event_types_json incidents_json diagnostics_json";
+const PROVIDER_NULL_STRINGS =
+  "attempted_at checked_at window_start window_end account_day last_sample_at lease_owner lease_until";
+const PROVIDER_NUMBERS = "id valid sample_count";
+const PROVIDER_NULL_NUMBERS =
+  "observed_requests max_p99_ms errors last_observed_p99_ms workers_requests d1_rows_read d1_rows_written storage_bytes max_database_bytes storage_databases";
+const PROVIDER_COLUMNS = [
+  PROVIDER_STRINGS,
+  PROVIDER_NULL_STRINGS,
+  PROVIDER_NUMBERS,
+  PROVIDER_NULL_NUMBERS,
+].join(" ");
+function record(value: any): value is Record<string, any> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+function nullableString(value: unknown) {
+  return value === null || typeof value === "string";
+}
+function fields(value: any, numbers: string, strings: string) {
+  return (
+    record(value) &&
+    (!numbers ||
+      numbers
+        .split(" ")
+        .every(
+          (k) => typeof value[k] === "number" && Number.isFinite(value[k]),
+        )) &&
+    (!strings || strings.split(" ").every((k) => typeof value[k] === "string"))
+  );
+}
+function validProvider(value: any): value is ProviderHealth {
+  return (
+    fields(value, PROVIDER_NUMBERS, PROVIDER_STRINGS) &&
+    PROVIDER_NULL_STRINGS.split(" ").every((k) => nullableString(value[k])) &&
+    PROVIDER_NULL_NUMBERS.split(" ").every(
+      (k) =>
+        value[k] === null ||
+        (typeof value[k] === "number" && Number.isFinite(value[k])),
+    )
+  );
+}
+function decodeJSON(value: unknown, nullable = false): any {
+  if (nullable && value === null) return null;
+  if (typeof value !== "string")
+    throw new Fault("tick_snapshot_malformed", 503);
+  try {
+    return JSON.parse(value);
+  } catch {
+    throw new Fault("tick_snapshot_malformed", 503);
+  }
+}
+
 /** A single transactional request snapshot. All views are advisory; final SQL fences remain authoritative. */
 export async function prepareTick(
   env: Env,
@@ -92,47 +156,96 @@ export async function prepareTick(
       now,
     ),
     env.DB.prepare(
-      "SELECT value,EXISTS(SELECT 1 FROM posts WHERE status='ambiguous') ambiguous FROM settings WHERE id=1",
+      `SELECT
+      (SELECT value FROM settings WHERE id=1) settings_value,
+      EXISTS(SELECT 1 FROM posts WHERE status='ambiguous') ambiguous,
+      (SELECT ${objectSQL("a", "id account_id generation reviewed")} FROM account_context a WHERE id=1) account_json,
+      (SELECT ${objectSQL("c", "user_id username token_cipher issued_at expires_at")} FROM credentials c WHERE id=1) credential_json,
+      (SELECT json_group_array(${objectSQL("m", "key sha256 mime bytes width height alt approved")}) FROM (
+        SELECT m.* FROM (${owned}) p JOIN json_each(p.media_json) j JOIN media m
+          ON m.key=json_extract(j.value,'$.key') AND m.sha256=json_extract(j.value,'$.sha256') AND m.approved=1
+          ORDER BY CAST(j.key AS INTEGER)) m) media_json,
+      (SELECT o.published_at FROM posts o JOIN (${owned}) p ON o.account_id IS p.account_id
+        WHERE o.status='published' AND o.published_at>? ORDER BY o.published_at DESC LIMIT 1) recent_published_at,
+      (SELECT json_group_array(text) FROM (SELECT h.text FROM posts h JOIN (${finalOwned}) p ON h.account_id IS p.account_id
+        WHERE h.id!=p.id AND h.status NOT IN ('cancelled','failed') ORDER BY h.scheduled_at DESC LIMIT 100)) history_json,
+      (SELECT ${objectSQL("q", "account_id generation used total checked_at")} FROM meta_quota q
+        JOIN account_context a ON a.id=1 AND a.account_id=q.account_id AND a.generation=q.generation WHERE EXISTS(${owned})) quota_json,
+      (SELECT ${objectSQL("h", PROVIDER_COLUMNS)} FROM provider_health h WHERE h.id=1 AND EXISTS(${finalOwned})) provider_json
+    `,
+    ).bind(
+      owner,
+      now,
+      owner,
+      now,
+      earlier(45 * 60000),
+      owner,
+      now,
+      earlier(10 * 60000),
+      now,
+      owner,
+      now,
+      owner,
+      now,
+      earlier(10 * 60000),
+      now,
     ),
-    env.DB.prepare("SELECT * FROM account_context WHERE id=1"),
-    env.DB.prepare("SELECT * FROM credentials WHERE id=1"),
-    env.DB.prepare(
-      `SELECT m.* FROM (${owned}) p JOIN json_each(p.media_json) j JOIN media m ON m.key=json_extract(j.value,'$.key') AND m.sha256=json_extract(j.value,'$.sha256') AND m.approved=1 ORDER BY CAST(j.key AS INTEGER)`,
-    ).bind(owner, now),
-    env.DB.prepare(
-      `SELECT o.published_at FROM posts o JOIN (${owned}) p ON o.account_id IS p.account_id WHERE o.status='published' AND o.published_at>? ORDER BY o.published_at DESC LIMIT 1`,
-    ).bind(owner, now, earlier(45 * 60000)),
-    env.DB.prepare(
-      `SELECT h.text FROM posts h JOIN (${finalOwned}) p ON h.account_id IS p.account_id WHERE h.id!=p.id AND h.status NOT IN ('cancelled','failed') ORDER BY h.scheduled_at DESC LIMIT 100`,
-    ).bind(owner, now, earlier(10 * 60000), now),
-    env.DB.prepare(
-      `SELECT q.* FROM meta_quota q JOIN account_context a ON a.id=1 AND a.account_id=q.account_id AND a.generation=q.generation WHERE EXISTS(${owned})`,
-    ).bind(owner, now),
-    env.DB.prepare(
-      `SELECT h.* FROM provider_health h WHERE h.id=1 AND EXISTS(${finalOwned})`,
-    ).bind(owner, now, earlier(10 * 60000), now),
   ]);
   const first = <T>(index: number) =>
     (result[index].results[0] as T | undefined) ?? null;
-  const row = first<{ value: string; ambiguous: number }>(6),
-    context = first<AccountContext>(7);
-  if (!row) throw new Fault("settings_schema_missing", 503);
-  if (!context) throw new Fault("account_schema_missing", 503);
-  const settings = JSON.parse(row.value) as Settings,
-    credential = first<Credential>(8),
-    post = first<Post>(5);
+  const row = first<Record<string, unknown>>(6);
+  if (!row || row.settings_value === null)
+    throw new Fault("settings_schema_missing", 503);
+  if (row.account_json === null) throw new Fault("account_schema_missing", 503);
+  // Decode the entire advisory snapshot before priming any request cache. A malformed
+  // array must never silently become empty publication history or an absent guard.
+  const settings = decodeJSON(row.settings_value),
+    context = decodeJSON(row.account_json),
+    credential = decodeJSON(row.credential_json, true),
+    media = decodeJSON(row.media_json),
+    history = decodeJSON(row.history_json),
+    quota = decodeJSON(row.quota_json, true),
+    provider = decodeJSON(row.provider_json, true);
+  if (
+    !record(settings) ||
+    typeof settings.pause !== "boolean" ||
+    !fields(context, "id generation reviewed", "") ||
+    context.id !== 1 ||
+    ![0, 1].includes(context.reviewed) ||
+    !nullableString(context.account_id) ||
+    (credential !== null &&
+      (!fields(credential, "", "user_id token_cipher issued_at expires_at") ||
+        !nullableString(credential.username))) ||
+    !Array.isArray(media) ||
+    !media.every(
+      (m) =>
+        fields(m, "bytes width height approved", "key sha256 mime alt") &&
+        m.approved === 1,
+    ) ||
+    !Array.isArray(history) ||
+    history.length > 100 ||
+    !history.every((t) => typeof t === "string") ||
+    !nullableString(row.recent_published_at) ||
+    ![0, 1].includes(row.ambiguous as number) ||
+    (quota !== null &&
+      !fields(quota, "generation used total", "account_id checked_at")) ||
+    (provider !== null && !validProvider(provider))
+  )
+    throw new Fault("tick_snapshot_malformed", 503);
+  const post = first<Post>(5);
   primeRequestRead(env, "settings", settings);
   primeRequestRead(env, "account", context);
   primeRequestRead(env, "credentials", credential);
+
   return {
     owner,
     held: first<{ owner: string }>(3)?.owner === owner,
     paused: settings.pause,
     ambiguous: !!row.ambiguous,
     pauseChanged: result[1].results.length > 0,
-    settings,
-    account: context,
-    credential,
+    settings: settings as unknown as Settings,
+    account: context as unknown as AccountContext,
+    credential: credential as unknown as Credential | null,
     post,
     view: post
       ? {
@@ -140,17 +253,11 @@ export async function prepareTick(
           observedAt: now,
           leaseOwner: owner,
           approvedHash: post.approved_hash,
-          media: result[9].results.map((m) => ({
-            ...(m as Record<string, unknown>),
-            approved: true,
-          })) as unknown as Media[],
-          recentPublishedAt:
-            first<{ published_at: string }>(10)?.published_at ?? null,
-          history: (result[11].results as unknown as { text: string }[]).map(
-            (h) => h.text,
-          ),
-          quota: first<NonNullable<PublicationView["quota"]>>(12),
-          providerHealth: first<ProviderHealth>(13),
+          media: media.map((m) => ({ ...m, approved: true })) as Media[],
+          recentPublishedAt: row.recent_published_at as string | null,
+          history,
+          quota: quota as PublicationView["quota"],
+          providerHealth: provider as ProviderHealth | null,
         }
       : null,
   };

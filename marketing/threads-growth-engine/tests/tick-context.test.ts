@@ -312,3 +312,165 @@ test("stale or absent readiness never loads history/provider and mismatched quot
   assert.equal(r.view?.providerHealth, null);
   assert.equal(r.view?.quota, null);
 });
+
+test("consolidated snapshot uses seven statements and matches authoritative optional rows", async () => {
+  const { env } = await fixture();
+  await due(
+    env,
+    "current",
+    "status='processing',container_id='container',ready_at='2026-12-04T16:12:00.000Z'",
+  );
+  const media = ["z.png", "a.png"];
+  for (const key of media)
+    await run(
+      env,
+      "INSERT INTO media VALUES(?,?,'image/png',1024,320,320,?,1)",
+      key,
+      "f".repeat(64),
+      key,
+    );
+  await run(
+    env,
+    "UPDATE posts SET media_json=? WHERE id='current'",
+    JSON.stringify(media.map((key) => ({ key, sha256: "f".repeat(64) }))),
+  );
+  for (let i = 0; i < 105; i++)
+    await due(
+      env,
+      `history-${i}`,
+      `status='draft',scheduled_at='2026-12-05T${String(Math.floor(i / 60)).padStart(2, "0")}:${String(i % 60).padStart(2, "0")}:00.000Z'`,
+    );
+  await run(
+    env,
+    "INSERT INTO meta_quota VALUES('account-a',4,3,250,'2026-12-04T16:11:00.000Z')",
+  );
+  const raw = env.DB;
+  env.DB = {
+    ...raw,
+    batch: async (stmts: any[]) => {
+      assert.equal(stmts.length, 7);
+      return raw.batch(stmts);
+    },
+  } as D1Database;
+  const r = await prepareTick(env, { acquire: true, claim: true, at });
+  assert.deepEqual(
+    r.view?.media.map((m) => m.key),
+    media,
+  );
+  const expected = await raw
+    .prepare(
+      "SELECT text FROM posts WHERE account_id='account-a' AND id!='current' AND status NOT IN ('cancelled','failed') ORDER BY scheduled_at DESC LIMIT 100",
+    )
+    .all();
+  assert.deepEqual(
+    r.view?.history,
+    expected.results.map((h: any) => h.text),
+  );
+  assert.deepEqual(
+    r.account,
+    await raw.prepare("SELECT * FROM account_context").first(),
+  );
+  const credential: any = await raw
+    .prepare("SELECT * FROM credentials")
+    .first();
+  delete credential.id;
+  assert.deepEqual(r.credential, credential);
+  assert.deepEqual(
+    r.view?.quota,
+    await raw.prepare("SELECT * FROM meta_quota").first(),
+  );
+  assert.deepEqual(
+    r.view?.providerHealth,
+    await raw.prepare("SELECT * FROM provider_health").first(),
+  );
+});
+
+test("malformed consolidated values fail closed before any request cache is primed", async () => {
+  const corruptions: Record<string, unknown>[] = [
+    { history_json: null },
+    { history_json: "{}" },
+    { history_json: "[null]" },
+    { media_json: "[{}]" },
+    { media_json: "not json" },
+    { credential_json: "{}" },
+    { quota_json: "{}" },
+    { provider_json: "{}" },
+    { account_json: "{}" },
+    { recent_published_at: 42 },
+    { settings_value: "{}" },
+    { ambiguous: null },
+  ];
+  for (const corruption of corruptions) {
+    const { env } = await fixture();
+    enableRequestReads(env);
+    await due(env);
+    const raw = env.DB;
+    env.DB = {
+      ...raw,
+      batch: async (stmts: any[]) => {
+        const r = await raw.batch(stmts);
+        Object.assign(r[6].results[0]!, corruption);
+        return r;
+      },
+    } as D1Database;
+    await assert.rejects(prepareTick(env, { acquire: true, claim: true, at }), {
+      code: "tick_snapshot_malformed",
+    });
+    assert.equal(
+      await requestRead(env, "account", async () => "not primed"),
+      "not primed",
+    );
+  }
+});
+
+test("missing settings/context are distinct failures and batch failure rolls back leases", async () => {
+  for (const table of ["settings", "account_context"]) {
+    const { env } = await fixture();
+    await run(env, `DELETE FROM ${table}`);
+    await assert.rejects(prepareTick(env, { acquire: true, claim: true, at }), {
+      code:
+        table === "settings"
+          ? "settings_schema_missing"
+          : "account_schema_missing",
+    });
+  }
+  const { env } = await fixture();
+  await due(env);
+  const raw = env.DB;
+  env.DB = {
+    ...raw,
+    batch: async (stmts: any[]) =>
+      raw.batch([
+        ...stmts,
+        raw.prepare("INSERT INTO operation_guards VALUES('bad',0)"),
+      ]),
+  } as D1Database;
+  await assert.rejects(prepareTick(env, { acquire: true, claim: true, at }));
+  assert.equal(
+    (await raw
+      .prepare("SELECT lease_owner FROM posts WHERE id='current'")
+      .first<any>())!.lease_owner,
+    null,
+  );
+  assert.equal(await raw.prepare("SELECT owner FROM locks").first(), null);
+});
+
+test("readiness window endpoints include exactly ten minutes ago through now, never the future", async () => {
+  for (const [ready, eligible] of [
+    ["2026-12-04T16:02:00.000Z", true],
+    ["2026-12-04T16:01:59.999Z", false],
+    ["2026-12-04T16:12:00.000Z", true],
+    ["2026-12-04T16:12:00.001Z", false],
+  ] as const) {
+    const { env } = await fixture();
+    await due(
+      env,
+      "current",
+      `status='processing',container_id='container',ready_at='${ready}'`,
+    );
+    await due(env, "history", "status='draft'");
+    const r = await prepareTick(env, { acquire: true, claim: true, at });
+    assert.equal(r.view?.history.length, eligible ? 1 : 0);
+    assert.equal(!!r.view?.providerHealth, eligible);
+  }
+});

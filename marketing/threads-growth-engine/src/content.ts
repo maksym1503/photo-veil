@@ -48,7 +48,9 @@ function signature(text: string): TextSignature {
 }
 function signatureSimilarity(x: TextSignature, y: TextSignature): number {
   let intersection = 0;
-  for (const word of x.words) if (y.words.has(word)) intersection++;
+  const smaller = x.words.size <= y.words.size ? x.words : y.words;
+  const larger = x.words.size <= y.words.size ? y.words : x.words;
+  for (const word of smaller) if (larger.has(word)) intersection++;
   return intersection / Math.max(1, x.words.size + y.words.size - intersection);
 }
 export function similarity(a: string, b: string) {
@@ -64,6 +66,19 @@ export function quality(
 ): Quality {
   // No history means none of the three signature-dependent predicates can run.
   const current = history.length ? signature(text) : null;
+  let duplicate = false,
+    similar = false,
+    repeatedOpening = false;
+  // Share each history signature across the three predicates. Retain all independent
+  // results; only stop once every original some() predicate has found its match.
+  for (let index = 0, length = history.length; index < length; index++) {
+    if (!(index in history)) continue; // Array.some() skips sparse slots.
+    const previous = signature(history[index]);
+    duplicate ||= previous.normalized === current!.normalized;
+    similar ||= signatureSimilarity(previous, current!) > 0.72;
+    repeatedOpening ||= previous.opening === current!.opening;
+    if (duplicate && similar && repeatedOpening) break;
+  }
   const issues: string[] = [];
   const check = (name: string, pass: boolean) => {
     if (!pass) issues.push(name);
@@ -78,18 +93,9 @@ export function quality(
       "category",
       CATEGORIES.includes(category as (typeof CATEGORIES)[number]),
     ),
-    duplicate: check(
-      "duplicate",
-      !history.some((x) => signature(x).normalized === current!.normalized),
-    ),
-    similarity: check(
-      "similarity",
-      !history.some((x) => signatureSimilarity(signature(x), current!) > 0.72),
-    ),
-    opening: check(
-      "repeated_opening",
-      !history.some((x) => signature(x).opening === current!.opening),
-    ),
+    duplicate: check("duplicate", !duplicate),
+    similarity: check("similarity", !similar),
+    opening: check("repeated_opening", !repeatedOpening),
     brand: check(
       "banned_phrase",
       !/delve|game.changer|in today.s digital|unlock the power|peace of mind|you won.t believe|comment yes|like and share|tag three|100% (safe|secure)|military.grade/i.test(

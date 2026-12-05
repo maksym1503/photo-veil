@@ -361,11 +361,11 @@ test("future readiness is probed once before a new tick can use a fresh final-ph
       )
     ) {
       freshPreparation++;
+      assert.ok(sql.some((s) => s.includes("SELECT h.text FROM posts h JOIN")));
       assert.ok(
-        sql.some((s) => s.startsWith("SELECT h.text FROM posts h JOIN")),
-      );
-      assert.ok(
-        sql.some((s) => s.startsWith("SELECT h.* FROM provider_health h")),
+        sql.some((s) =>
+          s.includes("FROM provider_health h WHERE h.id=1 AND EXISTS"),
+        ),
       );
     }
   });

@@ -1,0 +1,161 @@
+{
+  "kind": "synthetic transport rehearsal; NOT real publication evidence",
+  "variant": "diagnostic-matched-history-abba",
+  "runtimeSourceSha256": "ac8ae02905906dbbdb2216d5e9ca5ba0438be67b4eaa660e6713e84e81fff07a",
+  "historyDatasetSha256": "8b5738c5658c82c68e153ecabca99dfd361aa0c99ce01dacf5b17cf42865662f",
+  "startedAt": "2026-12-05T07:55:19.164Z",
+  "finishedAt": "2026-12-05T08:00:23.709Z",
+  "name": "vail-cpu-rehearsal-775312e8",
+  "phases": [
+    {
+      "phase": "quota",
+      "scenario": "control-active-text",
+      "eligibleHistoryRows": 98,
+      "version": "45f64e12-0648-4e3b-a81e-5ffe393caf01",
+      "samples": 1,
+      "maxP99Ms": 8.723,
+      "errors": 0
+    },
+    {
+      "phase": "create",
+      "scenario": "control-active-text",
+      "eligibleHistoryRows": 98,
+      "version": "9d9f5d85-250b-4e2c-9ca2-d94a44af9e87",
+      "samples": 1,
+      "maxP99Ms": 7.469,
+      "errors": 0
+    },
+    {
+      "phase": "ready",
+      "scenario": "control-active-text",
+      "eligibleHistoryRows": 98,
+      "version": "cad4f607-481a-48c4-8aee-e66d9df6192c",
+      "samples": 1,
+      "maxP99Ms": 7.841,
+      "errors": 0
+    },
+    {
+      "phase": "publish",
+      "scenario": "control-active-text",
+      "eligibleHistoryRows": 98,
+      "version": "94259c3f-fac4-4d88-8e03-36c8612386a2",
+      "samples": 1,
+      "maxP99Ms": 10.965,
+      "errors": 0
+    },
+    {
+      "phase": "quota",
+      "scenario": "diagnostic-cancelled-text",
+      "eligibleHistoryRows": 0,
+      "version": "4e4524fc-122a-49cd-86b6-cb763800e349",
+      "samples": 1,
+      "maxP99Ms": 6.65,
+      "errors": 0
+    },
+    {
+      "phase": "create",
+      "scenario": "diagnostic-cancelled-text",
+      "eligibleHistoryRows": 0,
+      "version": "940be4ee-e324-41fa-a96a-bc2fc7c76401",
+      "samples": 1,
+      "maxP99Ms": 10.017,
+      "errors": 0
+    },
+    {
+      "phase": "ready",
+      "scenario": "diagnostic-cancelled-text",
+      "eligibleHistoryRows": 0,
+      "version": "ccfa9604-6ed9-4fb2-b535-d71bd3164549",
+      "samples": 1,
+      "maxP99Ms": 8.83,
+      "errors": 0
+    },
+    {
+      "phase": "publish",
+      "scenario": "diagnostic-cancelled-text",
+      "eligibleHistoryRows": 0,
+      "version": "af596b02-c45f-4e84-8882-915332bdbda8",
+      "samples": 1,
+      "maxP99Ms": 10.067,
+      "errors": 0
+    },
+    {
+      "phase": "image-quota",
+      "scenario": "diagnostic-cancelled-image",
+      "eligibleHistoryRows": 0,
+      "version": "2f8d8490-2a6a-492f-bad4-aca1f0b8e910",
+      "samples": 1,
+      "maxP99Ms": 7.976,
+      "errors": 0
+    },
+    {
+      "phase": "image-create",
+      "scenario": "diagnostic-cancelled-image",
+      "eligibleHistoryRows": 0,
+      "version": "fd65d713-31ef-4d6e-9d76-f18a0283a873",
+      "samples": 1,
+      "maxP99Ms": 9.976,
+      "errors": 0
+    },
+    {
+      "phase": "image-ready",
+      "scenario": "diagnostic-cancelled-image",
+      "eligibleHistoryRows": 0,
+      "version": "8eaa8611-6937-43c1-a404-bdfc4e48f307",
+      "samples": 1,
+      "maxP99Ms": 12.315,
+      "errors": 0
+    },
+    {
+      "phase": "image-publish",
+      "scenario": "diagnostic-cancelled-image",
+      "eligibleHistoryRows": 0,
+      "version": "105add57-12a5-4b83-9db1-7109587b99c5",
+      "samples": 1,
+      "maxP99Ms": 9.883,
+      "errors": 0
+    },
+    {
+      "phase": "image-quota",
+      "scenario": "control-active-image",
+      "eligibleHistoryRows": 98,
+      "version": "dadd848a-7e77-4a0f-9835-a4293e1525cb",
+      "samples": 1,
+      "maxP99Ms": 8.667,
+      "errors": 0
+    },
+    {
+      "phase": "image-create",
+      "scenario": "control-active-image",
+      "eligibleHistoryRows": 98,
+      "version": "5b162cd9-4c5e-49ed-bcbb-ff899f3c89c4",
+      "samples": 1,
+      "maxP99Ms": 9.589,
+      "errors": 0
+    },
+    {
+      "phase": "image-ready",
+      "scenario": "control-active-image",
+      "eligibleHistoryRows": 98,
+      "version": "c1702243-9ba9-4dae-a581-6fe9a8c3d823",
+      "samples": 1,
+      "maxP99Ms": 10.356,
+      "errors": 0
+    },
+    {
+      "phase": "image-publish",
+      "scenario": "control-active-image",
+      "eligibleHistoryRows": 98,
+      "version": "447a5ab4-8f3d-40e9-b442-a11af07c5ef2",
+      "samples": 1,
+      "maxP99Ms": 12.401,
+      "errors": 0
+    }
+  ],
+  "cleanup": {
+    "worker": true,
+    "database": true
+  },
+  "liveAccepted": false,
+  "note": "Directional ABBA comparison, one observation per phase. Identical 98 texts retained; only history eligibility changed. Includes fixture SQL overhead. No production acceptance."
+}

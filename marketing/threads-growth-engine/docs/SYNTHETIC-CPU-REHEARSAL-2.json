@@ -1,0 +1,161 @@
+{
+  "kind": "synthetic transport rehearsal; NOT real publication evidence",
+  "variant": "recorded source variant",
+  "runtimeSourceSha256": "9d33147459d507538da4f97efc0d4411f954b9dfadb62e909d357643ee4729d5",
+  "startedAt": "2026-12-04T23:06:18.639Z",
+  "finishedAt": "2026-12-04T23:08:53.554Z",
+  "name": "vail-cpu-rehearsal-4d087033",
+  "phases": [
+    {
+      "phase": "quota",
+      "version": "08840760-3595-4c27-a9de-0322ff1d5d2f",
+      "samples": 1,
+      "maxP99Ms": 10.887,
+      "errors": 0
+    },
+    {
+      "phase": "create",
+      "version": "6fbf2dbe-0c67-41cd-a225-8bd8bea61400",
+      "samples": 1,
+      "maxP99Ms": 14.565,
+      "errors": 0
+    },
+    {
+      "phase": "ready",
+      "version": "7e4217e0-0236-45cd-972b-9d4157955116",
+      "samples": 1,
+      "maxP99Ms": 8.04,
+      "errors": 0
+    },
+    {
+      "phase": "publish",
+      "version": "18b0635a-fe0a-4b34-90c9-f505727bf388",
+      "samples": 1,
+      "maxP99Ms": 14.19,
+      "errors": 0
+    },
+    {
+      "phase": "image-quota",
+      "version": "2bbb7ee2-331d-46ee-bb7f-58746d0cb0e0",
+      "samples": 1,
+      "maxP99Ms": 7.98,
+      "errors": 0
+    },
+    {
+      "phase": "image-create",
+      "version": "efbcbcf2-b02b-4b79-9f10-9e32d9deca94",
+      "samples": 1,
+      "maxP99Ms": 9.581,
+      "errors": 0
+    },
+    {
+      "phase": "image-ready",
+      "version": "ff1a0d31-f331-4bbc-b8b1-7628fcd0e775",
+      "samples": 1,
+      "maxP99Ms": 7.989,
+      "errors": 0
+    },
+    {
+      "phase": "image-publish",
+      "version": "24484701-039a-4d3c-8290-013589b151db",
+      "samples": 1,
+      "maxP99Ms": 14.426,
+      "errors": 0
+    }
+  ],
+  "startups": [
+    {
+      "phase": "quota",
+      "startupMs": null,
+      "bridges": {
+        "reads": 231,
+        "writes": 10,
+        "queries": 18,
+        "bridges": 3,
+        "fixtureExtraBridges": 2
+      }
+    },
+    {
+      "phase": "create",
+      "startupMs": null,
+      "bridges": {
+        "reads": 334,
+        "writes": 12,
+        "queries": 18,
+        "bridges": 3,
+        "fixtureExtraBridges": 2
+      }
+    },
+    {
+      "phase": "ready",
+      "startupMs": null,
+      "bridges": {
+        "reads": 332,
+        "writes": 9,
+        "queries": 18,
+        "bridges": 3,
+        "fixtureExtraBridges": 2
+      }
+    },
+    {
+      "phase": "publish",
+      "startupMs": null,
+      "bridges": {
+        "reads": 541,
+        "writes": 28,
+        "queries": 24,
+        "bridges": 4,
+        "fixtureExtraBridges": 2
+      }
+    },
+    {
+      "phase": "image-quota",
+      "startupMs": null,
+      "bridges": {
+        "reads": 332,
+        "writes": 10,
+        "queries": 18,
+        "bridges": 3,
+        "fixtureExtraBridges": 2
+      }
+    },
+    {
+      "phase": "image-create",
+      "startupMs": null,
+      "bridges": {
+        "reads": 435,
+        "writes": 12,
+        "queries": 18,
+        "bridges": 3,
+        "fixtureExtraBridges": 2
+      }
+    },
+    {
+      "phase": "image-ready",
+      "startupMs": null,
+      "bridges": {
+        "reads": 433,
+        "writes": 9,
+        "queries": 18,
+        "bridges": 3,
+        "fixtureExtraBridges": 2
+      }
+    },
+    {
+      "phase": "image-publish",
+      "startupMs": null,
+      "bridges": {
+        "reads": 642,
+        "writes": 28,
+        "queries": 24,
+        "bridges": 4,
+        "fixtureExtraBridges": 2
+      }
+    }
+  ],
+  "cleanup": {
+    "worker": true,
+    "database": true
+  },
+  "liveAccepted": false
+}

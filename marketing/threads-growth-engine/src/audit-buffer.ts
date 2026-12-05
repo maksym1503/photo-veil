@@ -15,7 +15,9 @@ export function queueMetaAudit(env: Env, code: string) {
   if (!/^[a-z0-9_/:.-]{1,100}$/.test(code) || buffer.length >= 20)
     throw new Fault("meta_audit_invalid", 503);
   buffer.push({ id: uuid(), at: nowISO(), code });
-  console.log(JSON.stringify({ kind: "meta_api", entity: null, code }));
+  // Successful observations are durably audited with the phase commit. Mirror failures only.
+  if (!/^[a-z_/]+:2[0-9]{2}$/.test(code))
+    console.log(JSON.stringify({ kind: "meta_api", entity: null, code }));
   return true;
 }
 /** API audit and phase result share one atomic persistence boundary. Failure retains the audit buffer. */
