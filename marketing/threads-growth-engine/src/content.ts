@@ -1,5 +1,6 @@
 import { APP_STORE, CATEGORIES, Media, Post } from "./types";
 import { normalize } from "./security";
+import { EDITORIAL_TEXT_CORPUS } from "./editorial-corpus";
 export const FACTS = `Vail iPhone photo editor: face blur, license plate redaction, manual rectangle/ellipse/brush, custom text watermarks, optional Remove metadata, Save and Share processed copies. Detection can miss details; review the image. Originals unchanged. No promise of perfect anonymity, no video editing, no background monitoring, no universal removal of online photos, no free-unlimited claim. Core editing works on device. Never invent UI, testimonials, personal experience, trial length or pricing.`;
 export interface Quality {
   score: number;
@@ -46,6 +47,20 @@ function signature(text: string): TextSignature {
   }
   return result;
 }
+/** Derive bounded text signatures only; warming never evaluates or records approval/quality. */
+export function warmTextSignatures(texts: readonly string[]): void {
+  for (
+    let index = 0, limit = Math.min(texts.length, SIGNATURE_CACHE_LIMIT);
+    index < limit;
+    index++
+  ) {
+    const text = texts[index];
+    if (typeof text === "string" && text.length <= SIGNATURE_CACHE_MAX_LENGTH)
+      signature(text);
+  }
+}
+warmTextSignatures(EDITORIAL_TEXT_CORPUS);
+
 function signatureSimilarity(x: TextSignature, y: TextSignature): number {
   let intersection = 0;
   const smaller = x.words.size <= y.words.size ? x.words : y.words;
