@@ -7,6 +7,7 @@ import {
   certifyDashboardPlanEvidence,
   parseWranglerConfig,
 } from "./deployment-guards.mjs";
+import { sharedCoverage, periodicCoverage } from "./rehearsal-evidence.mjs";
 import { seal, contentHash, revisionHash } from "../src/security.ts";
 const production = parseWranglerConfig(readFileSync("wrangler.jsonc", "utf8"));
 const account = production.account_id;
@@ -34,6 +35,9 @@ const admin = randomBytes(32).toString("base64url");
 const key = Buffer.alloc(32, 7).toString("base64");
 const fakeAccount = "synthetic-cpu-account",
   fakeToken = "synthetic-token-never-valid";
+const durableRunnerFeasibility = process.argv.includes(
+  "--durable-runner-feasibility",
+);
 const started = Date.now();
 const matchedHistoryDiagnostic = process.argv.includes(
   "--matched-history-diagnostic",
@@ -53,6 +57,11 @@ const record = {
   cleanup: {},
   liveAccepted: false,
   matchedHistoryDiagnostic,
+  durableRunnerFeasibility,
+  cpuAttribution: durableRunnerFeasibility
+    ? "warm shared-version aggregate; per-phase CPU unavailable"
+    : "cold phase-version observations",
+  durableNamespaceId: null,
   historyDatasetSha256: createHash("sha256")
     .update(historyTexts.join("\n"))
     .digest("hex"),
@@ -67,6 +76,9 @@ const record = {
           .sort()
           .map((f) => readFileSync("src/" + f, "utf8")),
         readFileSync("tests/workerd/live-rehearsal.ts", "utf8"),
+        ...(durableRunnerFeasibility
+          ? [readFileSync("tests/workerd/durable-rehearsal.ts", "utf8")]
+          : []),
       ].join("\n"),
     )
     .digest("hex"),
@@ -110,8 +122,15 @@ async function sql(query, params = []) {
     params,
   });
 }
-function command(args, input) {
-  if (Date.now() - started > 15 * 60000)
+function command(args, input, cleanup = false) {
+  if (
+    cleanup &&
+    (!durableRunnerFeasibility ||
+      config?.durable_objects ||
+      config?.exports?.SyntheticRehearsalRunner?.state !== "deleted")
+  )
+    throw Error("Cleanup command guard failed");
+  if (!cleanup && Date.now() - started > 15 * 60000)
     throw Error("Rehearsal lifetime exceeded");
   try {
     return execFileSync("npx", ["wrangler", ...args, "--config", configPath], {
@@ -119,7 +138,9 @@ function command(args, input) {
       encoding: "utf8",
       stdio: ["pipe", "pipe", "pipe"],
       env: { ...process.env, WRANGLER_SEND_METRICS: "false" },
-      timeout: Math.max(1, 15 * 60000 - (Date.now() - started)),
+      timeout: cleanup
+        ? 120000
+        : Math.max(1, 15 * 60000 - (Date.now() - started)),
       killSignal: "SIGTERM",
     });
   } catch {
@@ -127,6 +148,69 @@ function command(args, input) {
   }
 }
 let config, origin;
+async function namespaces() {
+  const all = [];
+  for (let page = 1; page <= 10; page++) {
+    const result = await cf(
+      base + "/workers/durable_objects/namespaces?per_page=100&page=" + page,
+    );
+    if (!Array.isArray(result)) throw Error("Namespace listing malformed");
+    all.push(...result);
+    if (result.length < 100) return all;
+  }
+  throw Error("Namespace listing truncated");
+}
+async function discoverNamespace() {
+  assertOwned();
+  const candidates = (await namespaces()).filter(
+    (n) => n.script === name && n.class === "SyntheticRehearsalRunner",
+  );
+  if (candidates.length !== 1 || !/^[a-f0-9]{32}$/.test(candidates[0].id))
+    throw Error("Owned namespace not verified");
+  record.durableNamespaceId = candidates[0].id;
+  persist();
+}
+async function deleteNamespace() {
+  assertOwned();
+  // Discover even after a partially successful first deploy. Never tombstone another script/class.
+  const current = (await namespaces()).filter(
+    (n) => n.script === name && n.class === "SyntheticRehearsalRunner",
+  );
+  if (!current.length) {
+    if (record.durableNamespaceId)
+      throw Error("Namespace disappeared without owned tombstone");
+    return;
+  }
+  if (
+    current.length !== 1 ||
+    (record.durableNamespaceId && current[0].id !== record.durableNamespaceId)
+  )
+    throw Error("Namespace ownership mismatch");
+  record.durableNamespaceId = current[0].id;
+  persist();
+  const cleanupEntry = directory + "-cleanup.ts";
+  writeFileSync(
+    cleanupEntry,
+    "export default { fetch(){return new Response('synthetic runner removed',{status:410});} };\n",
+  );
+  config.main = resolve(cleanupEntry);
+  delete config.durable_objects;
+  config.exports = {
+    SyntheticRehearsalRunner: { type: "durable-object", state: "deleted" },
+  };
+  writeFileSync(configPath, JSON.stringify(config, null, 2));
+  command(["deploy"], undefined, true);
+  const remaining = await namespaces();
+  if (
+    remaining.some(
+      (n) =>
+        n.id === record.durableNamespaceId ||
+        (n.script === name && n.class === "SyntheticRehearsalRunner"),
+    )
+  )
+    throw Error("Namespace deletion not verified");
+}
+
 async function seed(media, cancelled = false) {
   await sql(
     "DELETE FROM publication_slots; DELETE FROM posts; DELETE FROM locks; DELETE FROM meta_quota; DELETE FROM events; DELETE FROM media;",
@@ -227,11 +311,16 @@ async function probe(phase, postId, scenario = "control-active") {
     "UPDATE provider_health SET checked_at=?,valid=1,incidents_json='[]',max_p99_ms=1,errors=0,sample_count=1 WHERE id=1",
     [new Date().toISOString()],
   );
-  config.vars.REHEARSAL_PHASE = phase;
-  config.vars.REHEARSAL_RUN_NONCE = randomBytes(16).toString("hex");
-  writeFileSync(configPath, JSON.stringify(config, null, 2));
-  const output = command(["deploy"]);
-  const version = output.match(/Current Version ID:\s*([a-f0-9-]{36})/)?.[1];
+  let output = "";
+  if (!durableRunnerFeasibility) {
+    config.vars.REHEARSAL_PHASE = phase;
+    config.vars.REHEARSAL_RUN_NONCE = randomBytes(16).toString("hex");
+    writeFileSync(configPath, JSON.stringify(config, null, 2));
+    output = command(["deploy"]);
+  }
+  const version = durableRunnerFeasibility
+    ? record.sharedVersion
+    : output.match(/Current Version ID:\s*([a-f0-9-]{36})/)?.[1];
   if (!version) throw Error("No deployment version receipt");
   const observation = {
     phase,
@@ -339,6 +428,29 @@ async function collectMetricsBeforeCleanup() {
       if (!Array.isArray(rows)) throw Error("metrics_unavailable");
       record.metrics = rows;
       record.metricsError = false;
+      if (durableRunnerFeasibility) {
+        const matching = rows.filter(
+          (r) => r.dimensions.scriptVersion === record.sharedVersion,
+        );
+        record.callerCoverage = sharedCoverage(
+          matching,
+          record.sharedVersion,
+          record.phases.at(-1),
+          "worker",
+        );
+        record.callerAggregate = {
+          version: record.sharedVersion,
+          samples: matching.length,
+          maxP99Ms: matching.length
+            ? Math.max(...matching.map((r) => r.quantiles.cpuTimeP99)) / 1000
+            : null,
+          errors: matching.length
+            ? matching.reduce((n, r) => n + r.sum.errors, 0)
+            : null,
+          attribution:
+            "shared version aggregate; includes rejected readiness probes; per-phase CPU unavailable",
+        };
+      }
       record.phaseMeasurements = record.phases.map((p) => {
         const matching = rows.filter(
           (r) =>
@@ -350,18 +462,24 @@ async function collectMetricsBeforeCleanup() {
           scenario: p.scenario,
           eligibleHistoryRows: p.eligibleHistoryRows,
           version: p.version,
-          samples: matching.length,
-          maxP99Ms: matching.length
-            ? Math.max(...matching.map((r) => r.quantiles.cpuTimeP99)) / 1000
-            : null,
-          errors: matching.length
-            ? matching.reduce((n, r) => n + r.sum.errors, 0)
-            : null,
+          samples: durableRunnerFeasibility ? 0 : matching.length,
+          maxP99Ms: durableRunnerFeasibility
+            ? null
+            : matching.length
+              ? Math.max(...matching.map((r) => r.quantiles.cpuTimeP99)) / 1000
+              : null,
+          errors: durableRunnerFeasibility
+            ? null
+            : matching.length
+              ? matching.reduce((n, r) => n + r.sum.errors, 0)
+              : null,
         };
       });
       persist();
       if (
-        record.phaseMeasurements.every((p) => p.samples > 0) ||
+        (durableRunnerFeasibility
+          ? record.callerCoverage?.complete === true
+          : record.phaseMeasurements.every((p) => p.samples > 0)) ||
         Date.now() >= deadline
       )
         break;
@@ -373,6 +491,105 @@ async function collectMetricsBeforeCleanup() {
     await new Promise((resolve) =>
       setTimeout(resolve, Math.min(10000, Math.max(1, deadline - Date.now()))),
     );
+  }
+}
+
+async function collectDurableMetricsBeforeCleanup() {
+  if (
+    !durableRunnerFeasibility ||
+    !record.durableNamespaceId ||
+    !record.phases.length
+  )
+    return;
+  const deadline = Math.min(started + 14 * 60000, Date.now() + 90000);
+  while (true) {
+    try {
+      const filter = `namespaceId:${JSON.stringify(record.durableNamespaceId)},datetime_geq:${JSON.stringify(record.startedAt)},datetime_leq:${JSON.stringify(new Date().toISOString())}`;
+      const query = `{viewer{accounts(filter:{accountTag:${JSON.stringify(account)}}){ invocations:durableObjectsInvocationsAdaptiveGroups(limit:1000,filter:{${filter}}){dimensions{datetime namespaceId scriptName scriptVersion status type} quantiles{cpuTimeP99} sum{requests errors wallTime}} periodic:durableObjectsPeriodicGroups(limit:1000,filter:{${filter}}){dimensions{datetime namespaceId objectId} sum{cpuTime activeTime duration rowsRead rowsWritten exceededCpuErrors exceededMemoryErrors fatalInternalErrors}}}}}`;
+      const response = await fetch(
+        "https://api.cloudflare.com/client/v4/graphql",
+        {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer " + credential.token,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ query }),
+          signal: AbortSignal.timeout(15000),
+        },
+      );
+      const body = await response.json();
+      if (!response.ok || body.errors)
+        throw Error("durable_metrics_unavailable");
+      const data = body.data?.viewer?.accounts?.[0];
+      if (
+        !Array.isArray(data?.invocations) ||
+        !Array.isArray(data?.periodic) ||
+        data.invocations.length >= 1000 ||
+        data.periodic.length >= 1000
+      )
+        throw Error("durable_metrics_malformed");
+      record.durableMetrics = data;
+      record.durableMetricsError = false;
+      const matching = data.invocations.filter(
+        (r) =>
+          r.dimensions.namespaceId === record.durableNamespaceId &&
+          r.dimensions.scriptName === name &&
+          r.dimensions.scriptVersion === record.sharedVersion,
+      );
+      record.durableCoverage = sharedCoverage(
+        matching,
+        record.sharedVersion,
+        record.phases.at(-1),
+        "durable",
+      );
+      record.durableAggregate = {
+        version: record.sharedVersion,
+        samples: matching.length,
+        maxP99Ms: matching.length
+          ? Math.max(...matching.map((r) => r.quantiles.cpuTimeP99)) / 1000
+          : null,
+        errors: matching.length
+          ? matching.reduce((n, r) => n + r.sum.errors, 0)
+          : null,
+        attribution: "warm/shared-version aggregate; per-phase CPU unavailable",
+      };
+      record.durablePhaseMeasurements = record.phases.map((p) => ({
+        phase: p.phase,
+        version: p.version,
+        samples: 0,
+        maxP99Ms: null,
+        errors: null,
+        reason:
+          "shared deployment aggregate cannot be assigned to an individual phase",
+      }));
+      record.durableUsage = {
+        durationGBSeconds: data.periodic.length
+          ? data.periodic.reduce((n, r) => n + r.sum.duration, 0)
+          : null,
+        rowsRead: data.periodic.length
+          ? data.periodic.reduce((n, r) => n + r.sum.rowsRead, 0)
+          : null,
+        rowsWritten: data.periodic.length
+          ? data.periodic.reduce((n, r) => n + r.sum.rowsWritten, 0)
+          : null,
+        source:
+          "official GraphQL namespace observations; missing is unavailable, not zero",
+        cpuUnits: "microseconds converted to milliseconds for invocation p99",
+        durationUnits: "GB*s per provider schema",
+      };
+      persist();
+      record.durableUsage.coverageComplete =
+        record.durableCoverage.complete &&
+        periodicCoverage(data.periodic, record.phases.at(-1));
+      persist();
+      if (record.durableUsage.coverageComplete) break;
+    } catch {
+      record.durableMetricsError = true;
+      persist();
+    }
+    if (Date.now() >= deadline) break;
+    await new Promise((resolve) => setTimeout(resolve, 3000));
   }
 }
 
@@ -395,7 +612,29 @@ try {
   config = {
     name,
     account_id: account,
-    main: resolve("tests/workerd/live-rehearsal.ts"),
+    main: resolve(
+      durableRunnerFeasibility
+        ? "tests/workerd/durable-rehearsal.ts"
+        : "tests/workerd/live-rehearsal.ts",
+    ),
+    ...(durableRunnerFeasibility
+      ? {
+          durable_objects: {
+            bindings: [
+              {
+                name: "INTERNAL_RUNNER",
+                class_name: "SyntheticRehearsalRunner",
+              },
+            ],
+          },
+          exports: {
+            SyntheticRehearsalRunner: {
+              type: "durable-object",
+              storage: "sqlite",
+            },
+          },
+        }
+      : {}),
     compatibility_date: production.compatibility_date,
     workers_dev: true,
     preview_urls: false,
@@ -411,7 +650,10 @@ try {
     vars: {
       REHEARSAL: "synthetic-only",
       REHEARSAL_DB_NAME: name,
-      REHEARSAL_PHASE: "bootstrap",
+      REHEARSAL_PHASE: durableRunnerFeasibility ? "quota" : "bootstrap",
+      ...(durableRunnerFeasibility
+        ? { REHEARSAL_RUN_NONCE: randomBytes(16).toString("hex") }
+        : {}),
       MODE: "LIVE",
       LIVE_PUBLISHING: "true",
       ZERO_COST: "true",
@@ -426,11 +668,36 @@ try {
   command(["d1", "migrations", "apply", name, "--remote"]);
   record.workerReserved = true;
   persist();
-  command(["deploy"]);
+  const bootstrap = command(["deploy"]);
+  if (durableRunnerFeasibility) {
+    record.sharedVersion = bootstrap.match(
+      /Current Version ID:\s*([a-f0-9-]{36})/,
+    )?.[1];
+    if (!record.sharedVersion)
+      throw Error("No shared deployment version receipt");
+    record.sharedStartupMs = Number(
+      bootstrap.match(/Worker Startup Time:\s*([0-9.]+)\s*ms/)?.[1] ?? NaN,
+    );
+    await discoverNamespace();
+  }
   command(
     ["secret", "bulk"],
     JSON.stringify({ ADMIN_TOKEN: admin, TOKEN_ENCRYPTION_KEY: key }),
   );
+  if (durableRunnerFeasibility) {
+    config.vars.REHEARSAL_RUN_NONCE = randomBytes(16).toString("hex");
+    writeFileSync(configPath, JSON.stringify(config, null, 2));
+    const final = command(["deploy"]);
+    record.sharedVersion = final.match(
+      /Current Version ID:\s*([a-f0-9-]{36})/,
+    )?.[1];
+    if (!record.sharedVersion)
+      throw Error("No final shared deployment version receipt");
+    record.sharedStartupMs = Number(
+      final.match(/Worker Startup Time:\s*([0-9.]+)\s*ms/)?.[1] ?? NaN,
+    );
+    persist();
+  }
   const cases = matchedHistoryDiagnostic
     ? [
         { media: false, cancelled: false, scenario: "control-active-text" },
@@ -465,8 +732,21 @@ try {
   process.exitCode = 1;
 } finally {
   await collectMetricsBeforeCleanup();
+  await collectDurableMetricsBeforeCleanup();
   assertOwned();
-  if (record.workerReserved) {
+  if (record.workerReserved && durableRunnerFeasibility) {
+    try {
+      await deleteNamespace();
+      record.cleanup.durableNamespace = true;
+    } catch {
+      record.cleanup.durableNamespace = false;
+      process.exitCode = 1;
+    }
+  }
+  if (
+    record.workerReserved &&
+    (!durableRunnerFeasibility || record.cleanup.durableNamespace)
+  ) {
     try {
       await cf(base + "/workers/scripts/" + name, "DELETE", undefined, true);
       record.cleanup.worker = true;

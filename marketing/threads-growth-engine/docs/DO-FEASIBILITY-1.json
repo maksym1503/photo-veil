@@ -1,0 +1,80 @@
+{
+  "kind": "synthetic transport rehearsal; NOT real publication evidence",
+  "variant": "isolated-sqlite-do-feasibility",
+  "name": "vail-cpu-rehearsal-3e4cf85b",
+  "startedAt": "2026-12-05T08:14:49.180Z",
+  "finishedAt": "2026-12-05T08:19:26.071Z",
+  "runtimeSourceSha256": "9dc919d09237a9b13e2afe1c0c2cc87ed4fadf43392b3bcab1f68d5509b9c818",
+  "phases": [
+    {
+      "phase": "quota",
+      "version": "9f772421-a62d-4718-ad7c-4fac617b9998",
+      "httpStatus": 201,
+      "committedProof": true,
+      "startedAt": "2026-12-05T08:15:31.443Z",
+      "finishedAt": "2026-12-05T08:16:00.463Z",
+      "error": null
+    },
+    {
+      "phase": "create",
+      "version": "eeb8781e-3ed1-40b4-a844-ff324a8671fe",
+      "httpStatus": 409,
+      "committedProof": false,
+      "startedAt": "2026-12-05T08:16:10.487Z",
+      "finishedAt": "2026-12-05T08:17:42.042Z",
+      "error": "version_propagating"
+    }
+  ],
+  "callerMeasurements": [
+    {
+      "phase": "quota",
+      "scenario": "control-active-text",
+      "eligibleHistoryRows": 98,
+      "version": "9f772421-a62d-4718-ad7c-4fac617b9998",
+      "samples": 1,
+      "maxP99Ms": 0.882,
+      "errors": 0
+    },
+    {
+      "phase": "create",
+      "scenario": "control-active-text",
+      "eligibleHistoryRows": 98,
+      "version": "eeb8781e-3ed1-40b4-a844-ff324a8671fe",
+      "samples": 26,
+      "maxP99Ms": 1.453,
+      "errors": 0
+    }
+  ],
+  "durableMeasurements": [
+    {
+      "phase": "quota",
+      "version": "9f772421-a62d-4718-ad7c-4fac617b9998",
+      "samples": 0,
+      "maxP99Ms": null,
+      "errors": null
+    },
+    {
+      "phase": "create",
+      "version": "eeb8781e-3ed1-40b4-a844-ff324a8671fe",
+      "samples": 0,
+      "maxP99Ms": null,
+      "errors": null
+    }
+  ],
+  "durableUsage": {
+    "durationGBSeconds": null,
+    "rowsRead": null,
+    "rowsWritten": null,
+    "source": "official GraphQL namespace observations; missing is unavailable, not zero",
+    "cpuUnits": "microseconds converted to milliseconds for invocation p99",
+    "durationUnits": "GB*s per provider schema"
+  },
+  "failure": "Synthetic phase did not match expected transition proof",
+  "cleanup": {
+    "durableNamespace": true,
+    "worker": true,
+    "database": true
+  },
+  "liveAccepted": false,
+  "note": "Quota transaction completed; next cold deployment failed its 90-second routing-readiness gate before execution. Caller-only CPU is not DO CPU. Missing DO observations remain unavailable. This does not resolve Free CPU limits or authorize production."
+}
