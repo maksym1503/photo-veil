@@ -283,7 +283,7 @@ function overview() {
         "Threads account data",
       ],
     ]) +
-    `<div class="columns">${card("Publishing pulse", "A clear picture, when real numbers arrive.", state?.snapshots?.length ? trendChart(state.snapshots) : `<div class="chart-empty">${empty("Your next chapter starts here", state ? "No 24-hour or 72-hour post observations collected yet. Measurements appear after collection at those windows." : "Post measurements will appear after you connect.")}</div>`, `<a class="mini-link" href="#analytics">View analytics ↗</a>`)}${card("Workspace health", "The things that keep your engine moving.", `<div class="card-body"><div class="health-row"><span>Publishing mode</span><span class="badge">${state?.health?.mode === "LIVE" ? "Live server gate" : "Review only"}</span></div><div class="health-row"><span>Threads connection</span><span>${esc(account.username ? "@" + account.username : "Not connected")}</span></div><div class="health-row"><span>Automation</span><span>${state?.settings?.pause === false ? "Unpaused" : "Paused"}</span></div><div class="health-row"><span>Schedule timezone</span><span>US Eastern</span></div><div class="callout"><h3>Approval follows your scope.</h3><p>${state?.health?.autonomousPolicy ? "An owner-scoped automatic approval policy is active. Runtime health shows its allowed categories and daily limit. Other drafts need manual approval." : "Review every draft, check every image, and approve with intention. Live activation is a separate owner step."}</p></div></div>`)}</div><div class="columns">${card("Up next", "A look at your editorial queue.", next.length ? next.map(postRow).join("") : empty("Nothing in the queue yet", state ? "Import a reviewed draft package or load the prepared calendar." : "Connect to see your upcoming posts."), `<a class="mini-link" href="#calendar">Full calendar ↗</a>`)}${card("The content balance", "Useful first. Promotional by design, not by default.", contentMix())}</div>`
+    `<div class="columns">${card("Publishing pulse", "A clear picture, when real numbers arrive.", state?.snapshots?.length ? trendChart(state.snapshots) : `<div class="chart-empty">${empty("Your next chapter starts here", state ? "No 24-hour or 72-hour post observations collected yet. Measurements appear after collection at those windows." : "Post measurements will appear after you connect.")}</div>`, `<a class="mini-link" href="#analytics">View analytics ↗</a>`)}${card("Workspace health", "The things that keep your engine moving.", `<div class="card-body"><div class="health-row"><span>Publishing mode</span><span class="badge">${state?.health?.mode === "LIVE" ? (state?.health?.executor === "github-actions" ? "GitHub Actions" : "Live server gate") : "Review only"}</span></div><div class="health-row"><span>Threads connection</span><span>${esc(account.username ? "@" + account.username : "Not connected")}</span></div><div class="health-row"><span>Automation</span><span>${state?.settings?.pause === false ? "Unpaused" : "Paused"}</span></div><div class="health-row"><span>Schedule timezone</span><span>US Eastern</span></div><div class="callout"><h3>Approval follows your scope.</h3><p>${state?.health?.autonomousPolicy ? "An owner-scoped automatic approval policy is active. Runtime health shows its allowed categories and daily limit. Other drafts need manual approval." : "Review every draft, check every image, and approve with intention. Live activation is a separate owner step."}</p></div></div>`)}</div><div class="columns">${card("Up next", "A look at your editorial queue.", next.length ? next.map(postRow).join("") : empty("Nothing in the queue yet", state ? "Import a reviewed draft package or load the prepared calendar." : "Connect to see your upcoming posts."), `<a class="mini-link" href="#calendar">Full calendar ↗</a>`)}${card("The content balance", "Useful first. Promotional by design, not by default.", contentMix())}</div>`
   );
 }
 function contentMix() {
@@ -543,6 +543,44 @@ function trendChart(rows) {
       "",
     )}<text x="58" y="247" font-size="11" fill="#74807d">${esc(fmt(new Date(low).toISOString()))} ET</text><text x="728" y="247" text-anchor="end" font-size="11" fill="#74807d">${esc(fmt(new Date(high).toISOString()))} ET</text></svg><p class="muted">Publication date on the x-axis · views on the y-axis. Hover or focus a point for the post, maturity window, and UTC observation time.</p></div>`;
 }
+function performanceSummary() {
+  const all = state?.performance || [],
+    published = all.filter((p) => p.status === "published");
+  const measured = published
+    .filter((p) => p.metrics_json)
+    .map((p) => ({ ...p, m: parse(p.metrics_json, {}) }));
+  const groups = {};
+  measured.forEach((p) => {
+    const g = (groups[p.category] ||= { n: 0, views: 0, likes: 0 });
+    g.n++;
+    g.views += p.m.views || 0;
+    g.likes += p.m.likes || 0;
+  });
+  const ago = (days) => Date.now() - days * 86400000;
+  const weeks = [0, 1].map(
+    (w) =>
+      published.filter(
+        (p) =>
+          Date.parse(p.published_at) >= ago((w + 1) * 7) &&
+          Date.parse(p.published_at) < ago(w * 7),
+      ).length,
+  );
+  const best = measured
+    .sort((a, b) => (b.m.views || 0) - (a.m.views || 0))
+    .slice(0, 5);
+  return card(
+    "Delivery and performance",
+    "Latest observed cumulative metrics per post; missing measurements remain unavailable.",
+    `<div class="card-body"><p>${published.length} confirmed publications · ${all.length ? Math.round((100 * published.length) / all.length) + "%" : "—"} delivery success among published, failed, ambiguous and missed outcomes.</p><p>Published this week: ${weeks[0]} · Previous week: ${weeks[1]}</p><p>Runner: ${esc(state?.health?.runnerHeartbeat?.code || "No heartbeat yet")} · ${esc(fmt(state?.health?.runnerHeartbeat?.at))}</p><h3>Best observed posts by views</h3>${best.length ? best.map((p) => `<p><a href="${esc(p.permalink || "#")}" target="_blank" rel="noopener">${esc(p.text.slice(0, 100))}</a> — ${number(p.m.views)} views, ${number(p.m.likes)} likes, ${number(p.m.replies)} replies, ${number(p.m.reposts)} reposts</p>`).join("") : "<p>No measured posts yet.</p>"}<h3>Categories with observations</h3>${
+      Object.entries(groups)
+        .map(
+          ([name, g]) =>
+            `<p>${esc(name)}: ${g.n} measured posts, ${g.views} observed views, ${g.likes} likes</p>`,
+        )
+        .join("") || "<p>Unavailable until post measurements arrive.</p>"
+    }<p class="muted">Ranks depend on measurement age and small samples. Weekly counts compare delivery, not attributable installs.</p></div>`,
+  );
+}
 function analytics() {
   return (
     heading(
@@ -572,6 +610,7 @@ function analytics() {
         esc(acquisitionSummary().note),
       ],
     ]) +
+    performanceSummary() +
     card(
       "Post view history",
       "Separate 24-hour and 72-hour observations per post; never summed.",
@@ -853,7 +892,14 @@ function healthBody() {
   if (!h) return '<p class="muted">No runtime health data loaded.</p>';
   return [
     ["Server mode", h.mode],
-    ["Live configured", h.liveConfigured ? "Yes" : "No"],
+    [
+      "Live configured",
+      h.executor === "github-actions"
+        ? "Actions repository switch"
+        : h.liveConfigured
+          ? "Yes"
+          : "No",
+    ],
     ["Scheduler", h.paused ? "Paused" : "Unpaused"],
     ["Threads", h.connected ? "Connected" : "Not connected"],
     ["AI configuration", h.aiConfigured ? "Configured" : "Not configured"],

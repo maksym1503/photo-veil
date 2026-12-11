@@ -1,3 +1,5 @@
+> Current execution (2026-12-11): the existing TypeScript publisher runs in GitHub Actions / Node24; Cloudflare retains D1, dashboard, OAuth and static assets with no publishing cron. Three reviewed posts/day, at most one App Store link/day. See [current operations](docs/RUNBOOK.md). Historical Worker canary/DO benchmarks are not launch requirements or active dependencies. Paid AI remains disabled.
+
 # Vail Growth Engine 2.0
 
 The existing Worker/D1 publishing service now supports a **zero additional recurring cost** operating profile. Dot supplies research/copy/strategy through supported GitHub or JSON/Markdown exchange; Cloudflare executes the durable queue; Threads supplies official distribution/feedback. There is no assumed Dot invocation API. Paid generation/critic paths are blocked in this profile, including when keys are accidentally present.

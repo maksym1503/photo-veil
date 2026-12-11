@@ -66,7 +66,7 @@ test("deployment refuses resource identities and existing live services", () => 
     ),
   );
 });
-test("production free config has no billing services, five-minute cron and disabled paid AI", () => {
+test("production free config disables competing cron and paid AI for Actions execution", () => {
   const c = parseWranglerConfig(
     readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8"),
   );
@@ -74,7 +74,8 @@ test("production free config has no billing services, five-minute cron and disab
   assert.equal(c.vars.AI_ENABLED, "false");
   assert.equal(c.vars.LIVE_PUBLISHING, "false");
   assert.equal(c.r2_buckets, undefined);
-  assert.deepEqual(c.triggers.crons, ["*/5 * * * *"]);
+  assert.deepEqual(c.triggers.crons, []);
+  assert.equal(c.vars.PUBLISHER_EXECUTOR, "github-actions");
 });
 
 test("account-bound recent owner evidence is accepted only with explicit provenance", () => {

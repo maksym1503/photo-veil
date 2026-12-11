@@ -1,3 +1,19 @@
+# Current execution: GitHub Actions (December 11, 2026)
+
+The active publisher is `.github/workflows/threads-publisher.yml`, using Node24 on a standard public-repository Linux runner. It checks every15 minutes (07/22/37/52), processes only due, individually approved account-bound content, and obeys D1's 3/day, one-link/day and45-minute spacing fences. GitHub may delay runs; this is a target, not an exact-time SLA. Posts more than2hours overdue are marked missed, never burst-published. Scheduled public-repository workflows can be disabled by GitHub after60days without repository activity; review Actions availability when replenishing content.
+
+The existing Worker remains REVIEW, its cron is empty, and `/api/tick` rejects execution. Its sole new private endpoint `/internal/runner-db` accepts bounded prepared statements against the existing isolated DB, authenticated with a separate random runner token. Native D1 batch transactions are preserved. No automatic replay of a failed database HTTP request. Node retains the existing publisher; Worker CPU/canary monitoring does not apply to Node. No DO/receipt/prewarming path is active. No migrations are added.
+
+Secrets: `GROWTH_RUNNER_TOKEN` in both Worker and GitHub, and existing `TOKEN_ENCRYPTION_KEY` in GitHub; Meta App Secret stays in the Worker. Only schedule/workflow_dispatch runs receive secrets, never PR tests. `THREADS_PUBLISHING_ENABLED=true` is the repository variable enabling live Node execution. AI remains disabled with a zero budget. No new services, paid plans, caches or artifact uploads. Standard public GitHub runners are free: https://docs.github.com/en/actions/concepts/billing-and-usage . Keep this repository public; reassess cost before changing visibility.
+
+**Emergency stop:** click emergency pause in dashboard Settings (authoritative D1 setting), then disable the Threads publisher workflow or set `THREADS_PUBLISHING_ENABLED=false`. Pause prevents a new irreversible publication intent; an API request already in flight cannot be recalled. Do not retry unknown publication outcomes: inspect the post/Meta account and reconcile through existing tools. Resume only after resolving the cause and confirming exact account identity.
+
+Dashboard Analytics shows actual latest snapshots, category totals, best observed posts and weekly publication counts. Missing metrics remain unavailable; counts are not installs. Existing approximately24/72h collectors and token refresh run in Node. Sophisticated strategy updates and paid generation are not called. Dot remains a supported file exchange, not an API; follow DOT-OPERATIONS.md when reviewed supply falls below7days. When eligible content runs out, no filler is generated.
+
+The older sections below describe historical execution and features; this section owns the active execution path.
+
+---
+
 > Growth 2.0 update (December 2): ADR-002 supersedes paid generation/R2/7-post assumptions below. Current operation uses zero-cost guards, static media, 3/day (max5), account-bound approvals and versioned exchange. See SETUP.md, FREE-OPERATIONS.md and GROWTH2-ACCEPTANCE.md. The retained text records v1 behavior/evidence where explicitly historical.
 
 # Operations and recovery
