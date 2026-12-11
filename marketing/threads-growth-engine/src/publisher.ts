@@ -346,9 +346,10 @@ export async function processPost(
     await reservePolicyCapacity(env, latest);
     const account = await activeAccount(env);
     await assertPostAccount(env, latest, api.userId);
-    const provider = zeroCost(env)
-      ? await assertProviderHealthy(env, latest.id, op?.view.providerHealth)
-      : undefined;
+    const provider =
+      zeroCost(env) && env.WORKERS_PAID !== "true"
+        ? await assertProviderHealthy(env, latest.id, op?.view.providerHealth)
+        : undefined;
     const reservedDay = await publishIntent(
       env,
       latest,
@@ -534,7 +535,8 @@ export async function reconcile(env: Env, id: string, api: Meta) {
 export async function tick(env: Env, transport: typeof fetch = fetch) {
   if (!zeroCost(env)) return legacyTick(env, transport);
   const minute = new Date().getUTCMinutes();
-  const monitoring = liveConfigured(env) && minute % 15 === 0;
+  const monitoring =
+    env.WORKERS_PAID !== "true" && liveConfigured(env) && minute % 15 === 0;
   const state = await prepareTick(env, {
     acquire: !monitoring,
     claim: !monitoring && minute !== 5 && liveConfigured(env),
