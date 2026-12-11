@@ -13,16 +13,28 @@ export const FREE_LIMITS = {
 // Dashboard counters are this application's measured database statements, not account billing totals.
 export async function freeTierState(env: Env, observed?: unknown[]) {
   return {
-    mode: "ZERO_COST",
+    mode: env.WORKERS_PAID === "true" ? "WORKERS_PAID" : "ZERO_COST",
     cronMinutes: 5,
-    limits: FREE_LIMITS,
+    limits:
+      env.WORKERS_PAID === "true"
+        ? {
+            cpuMs: 100,
+            cronMinutes: 5,
+            maxDailyPosts: 3,
+            maxPromotionalPosts: 1,
+            maxCarousel: 4,
+          }
+        : FREE_LIMITS,
     usage:
       observed ??
       (await rows(env, "SELECT * FROM usage_daily ORDER BY day DESC LIMIT 7")),
     providerUsageVerified: false,
     paidAI: "blocked",
     media: "reviewed static assets",
-    note: "Provider account totals and remote CPU require authenticated Cloudflare metrics. Exhaustion stops work; no upgrades.",
+    note:
+      env.WORKERS_PAID === "true"
+        ? "Workers Paid: $5/month base plus excess usage. CPU cap 100ms. Paid AI blocked. Account spending controls are managed in Cloudflare Billing."
+        : "Provider account totals and remote CPU require authenticated Cloudflare metrics. Exhaustion stops work; no upgrades.",
   };
 }
 export async function tickCount(env: Env) {

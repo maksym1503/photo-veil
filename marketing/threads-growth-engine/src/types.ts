@@ -2,6 +2,7 @@ export interface Env {
   DB: D1Database;
   MEDIA?: R2Bucket;
   ZERO_COST?: string;
+  WORKERS_PAID?: string;
   CF_ANALYTICS_TOKEN?: string;
   CF_ACCOUNT_ID?: string;
   CF_WORKER_NAME?: string;

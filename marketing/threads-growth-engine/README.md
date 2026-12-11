@@ -1,3 +1,5 @@
+> Current owner decision (December 11): restore the existing Cloudflare-native publisher and five-minute Cron on Workers Paid ($5/month base), with a 100ms CPU cap. Paid AI remains disabled. `ZERO_COST=true` is retained solely for its existing AI prohibition, reviewed-account and 3/day / one-link safeguards; it no longer describes infrastructure billing. `WORKERS_PAID=true` removes the obsolete Free 10ms monitoring/canary gate. PR #16 and experiments remain separate. Historical free-tier setup/deployment scripts below must not be used for this paid launch. Keep REVIEW/pause until the paid plan and required CI are verified; then deploy the existing LIVE gates and resume reviewed content.
+
 # Vail Growth Engine 2.0
 
 The existing Worker/D1 publishing service now supports a **zero additional recurring cost** operating profile. Dot supplies research/copy/strategy through supported GitHub or JSON/Markdown exchange; Cloudflare executes the durable queue; Threads supplies official distribution/feedback. There is no assumed Dot invocation API. Paid generation/critic paths are blocked in this profile, including when keys are accidentally present.
