@@ -580,7 +580,6 @@ export async function tick(env: Env, transport: typeof fetch = fetch) {
         await retention(env);
         if (minute < 15) await collectReplies(env, api);
       }
-      const minute = new Date().getUTCMinutes();
       if (!actions && new Date().getUTCHours() === 13 && minute === 25) {
         await weekly(env);
         return { weekly: true };
