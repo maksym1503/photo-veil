@@ -346,9 +346,10 @@ export async function processPost(
     await reservePolicyCapacity(env, latest);
     const account = await activeAccount(env);
     await assertPostAccount(env, latest, api.userId);
-    const provider = zeroCost(env)
-      ? await assertProviderHealthy(env, latest.id, op?.view.providerHealth)
-      : undefined;
+    const provider =
+      zeroCost(env) && env.PUBLISHER_EXECUTOR !== "github-actions"
+        ? await assertProviderHealthy(env, latest.id, op?.view.providerHealth)
+        : undefined;
     const reservedDay = await publishIntent(
       env,
       latest,
@@ -534,24 +535,25 @@ export async function reconcile(env: Env, id: string, api: Meta) {
 export async function tick(env: Env, transport: typeof fetch = fetch) {
   if (!zeroCost(env)) return legacyTick(env, transport);
   const minute = new Date().getUTCMinutes();
-  const monitoring = liveConfigured(env) && minute % 15 === 0;
+  const actions = env.PUBLISHER_EXECUTOR === "github-actions";
+  const monitoring = !actions && liveConfigured(env) && minute % 15 === 0;
   const state = await prepareTick(env, {
     acquire: !monitoring,
-    claim: !monitoring && minute !== 5 && liveConfigured(env),
+    claim: !monitoring && (actions || minute !== 5) && liveConfigured(env),
   });
   if (monitoring) {
     const health = await monitorProvider(env);
     return { monitor: true, valid: health?.valid ?? 0 };
   }
   if (state.paused) {
-    if (minute === 5) await retention(env);
+    if (actions || minute === 5) await retention(env);
     return { paused: true };
   }
   if (!state.held) return { busy: true };
   beginMetaAudits(env);
   let handedOff = false;
   try {
-    if (minute === 5) {
+    if (!actions && minute === 5) {
       await inventoryHealth(env);
       await retention(env);
       return { maintenance: true };
@@ -568,12 +570,21 @@ export async function tick(env: Env, transport: typeof fetch = fetch) {
         });
         return { processed: state.post.id };
       }
-      const minute = new Date().getUTCMinutes();
-      if (new Date().getUTCHours() === 13 && minute === 25) {
+      if (actions) {
+        // Node has no Workers CPU ceiling. Keep only the existing real-metric collectors.
+        const api = await meta(env, transport);
+        const candidate = await snapshotCandidate(env, context.account_id);
+        if (candidate?.remote_id) await collectOne(env, api, candidate);
+        await collectAccount(env, api);
+        await inventoryHealth(env);
+        await retention(env);
+        if (minute < 15) await collectReplies(env, api);
+      }
+      if (!actions && new Date().getUTCHours() === 13 && minute === 25) {
         await weekly(env);
         return { weekly: true };
       }
-      if (minute === 10) {
+      if (!actions && minute === 10) {
         const last = await one<{ observed_at: string }>(
           env,
           "SELECT observed_at FROM account_snapshots WHERE account_id IS ? ORDER BY observed_at DESC LIMIT 1",
@@ -584,7 +595,7 @@ export async function tick(env: Env, transport: typeof fetch = fetch) {
         await collectAccount(env, await meta(env, transport));
         return { accountInsights: true };
       }
-      if (minute % 15 === 10) {
+      if (!actions && minute % 15 === 10) {
         const candidate = await snapshotCandidate(env, context.account_id);
         if (candidate?.remote_id) {
           await collectOne(env, await meta(env, transport), candidate);
@@ -592,7 +603,7 @@ export async function tick(env: Env, transport: typeof fetch = fetch) {
         }
         // No mature snapshot: use this reachable cron slot for one deferred permalink.
       }
-      if (minute % 15 === 5) {
+      if (!actions && minute % 15 === 5) {
         const hasPosts = await one(
           env,
           "SELECT id FROM posts WHERE status='published' AND account_id IS ? AND published_at>? LIMIT 1",
@@ -626,7 +637,8 @@ export async function tick(env: Env, transport: typeof fetch = fetch) {
         return { metadata: true };
       }
     }
-    if (new Date().getUTCHours() === 13 && minute === 25) await weekly(env);
+    if (!actions && new Date().getUTCHours() === 13 && minute === 25)
+      await weekly(env);
     return { mode: env.MODE || "REVIEW" };
   } catch (error) {
     const code = error instanceof Fault ? error.code : "tick_failed";

@@ -1,5 +1,7 @@
 export interface Env {
   DB: D1Database;
+  PUBLISHER_EXECUTOR?: "github-actions";
+  RUNNER_TOKEN?: string;
   MEDIA?: R2Bucket;
   ZERO_COST?: string;
   CF_ANALYTICS_TOKEN?: string;

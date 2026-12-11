@@ -1,3 +1,4 @@
+import { handleRunnerDB } from "./runner-db";
 import { verifyConnectedProfile } from "./connection-health";
 import { metered } from "./meter";
 import { armLive } from "./activation";
@@ -124,6 +125,14 @@ async function state(env: Env) {
       "SELECT status,count(*) n FROM posts WHERE account_id IS ? OR account_id IS NULL GROUP BY status",
       [context.account_id],
     ],
+    [
+      "SELECT p.id,p.text,p.category,p.permalink,p.published_at,p.status,s.metrics_json,s.observed_at FROM posts p LEFT JOIN snapshots s ON s.id=(SELECT x.id FROM snapshots x WHERE x.post_id=p.id ORDER BY x.observed_at DESC LIMIT 1) WHERE p.account_id IS ? AND p.status IN ('published','failed','ambiguous','missed') ORDER BY p.published_at DESC LIMIT 500",
+      [context.account_id],
+    ],
+    [
+      "SELECT at,code FROM events WHERE kind='runner' ORDER BY at DESC LIMIT 1",
+      [],
+    ],
   ];
   const result = await env.DB.batch(
     defs.map(([sql, args]) => env.DB.prepare(sql).bind(...args)),
@@ -148,10 +157,13 @@ async function state(env: Env) {
     inventory,
     providerHealth,
     statusTotals,
+    performanceRows,
+    runnerHeartbeat,
   ] = values;
   const s = JSON.parse(settingRows[0].value);
   const credential = credentials[0] || null;
   return {
+    performance: performanceRows,
     postPagination: {
       nextOffset: posts.length === 15 ? 15 : null,
       generation: context.generation,
@@ -190,8 +202,17 @@ async function state(env: Env) {
     health: {
       inventory: inventory[0] || null,
       provider: providerHealth[0] || null,
-      mode: env.MODE || "REVIEW",
-      liveConfigured: liveConfigured(env),
+      executor: env.PUBLISHER_EXECUTOR || "cloudflare",
+      runnerHeartbeat: runnerHeartbeat[0] || null,
+      mode:
+        env.PUBLISHER_EXECUTOR === "github-actions" &&
+        runnerHeartbeat[0]?.code?.startsWith("actions_live_")
+          ? "LIVE"
+          : env.MODE || "REVIEW",
+      liveConfigured:
+        env.PUBLISHER_EXECUTOR === "github-actions"
+          ? null
+          : liveConfigured(env),
       paused: s.pause,
       connected: !!credential,
       tokenExpiresAt: credential?.expires_at || null,
@@ -404,6 +425,7 @@ async function settingsAction(env: Env, b: any) {
 export async function handle(req: Request, env: Env): Promise<Response> {
   const u = new URL(req.url),
     path = u.pathname;
+  if (path === "/internal/runner-db") return handleRunnerDB(req, env);
   if (path === "/privacy" || path === "/data-deletion")
     return env.ASSETS.fetch(new Request(new URL(path + ".html", req.url), req));
   if (path === "/health")
@@ -437,7 +459,10 @@ export async function handle(req: Request, env: Env): Promise<Response> {
     });
   }
   if (path.startsWith("/delivery/")) {
-    if (!liveConfigured(env) || (await settings(env)).pause)
+    if (
+      (!liveConfigured(env) && env.PUBLISHER_EXECUTOR !== "github-actions") ||
+      (await settings(env)).pause
+    )
       throw new Fault("media_delivery_disabled", 403);
     const key = path.slice(10),
       expires = Number(u.searchParams.get("expires")),
@@ -545,8 +570,11 @@ export async function handle(req: Request, env: Env): Promise<Response> {
       return json(await monitorProvider(env, true));
     if (path === "/api/system/inventory" && req.method === "POST")
       return json(await inventoryHealth(env, true));
-    if (path === "/api/tick" && req.method === "POST")
+    if (path === "/api/tick" && req.method === "POST") {
+      if (env.PUBLISHER_EXECUTOR === "github-actions")
+        throw new Fault("publisher_runs_in_actions", 409);
       return json(await tick(env));
+    }
     if (path === "/api/report" && req.method === "GET") {
       const r = await one<{ body_json: string }>(
         env,
@@ -708,6 +736,7 @@ export default {
     return new Response(response.body, { status: response.status, headers });
   },
   async scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext) {
+    if (env.PUBLISHER_EXECUTOR === "github-actions") return;
     const measurement = metered(env);
     ctx.waitUntil(tick(measurement.env).finally(() => measurement.flush()));
   },
