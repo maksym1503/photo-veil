@@ -1,4 +1,5 @@
 import { setTimeout as delay } from "node:timers/promises";
+import { phaseDelay } from "../src/schedule";
 import { createRemoteD1 } from "./remote-d1";
 import { tick } from "../src/publisher";
 import { meta, refresh } from "../src/meta";
@@ -55,11 +56,8 @@ try {
         result.processed,
       );
       if (!p || !["approved", "processing"].includes(p.status)) break;
-      const wait = Math.max(
-        1000,
-        Date.parse(p.next_attempt_at) - Date.now() + 1000,
-      );
-      if (!Number.isFinite(wait) || wait > 90000) break;
+      const wait = phaseDelay(p.next_attempt_at);
+      if (wait === null) break;
       await delay(wait);
     }
   }

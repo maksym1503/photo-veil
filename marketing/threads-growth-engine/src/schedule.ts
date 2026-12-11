@@ -104,3 +104,11 @@ export function retryAt(
         (0.8 + random() * 0.4),
   ).toISOString();
 }
+
+/** Empty persisted timestamps mean immediately eligible; malformed timestamps stop this run. */
+export function phaseDelay(timestamp: string, now = Date.now()): number | null {
+  const due = timestamp ? Date.parse(timestamp) : now;
+  if (!Number.isFinite(due)) return null;
+  const wait = Math.max(1000, due - now + 1000);
+  return wait <= 90000 ? wait : null;
+}

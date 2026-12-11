@@ -82,3 +82,13 @@ test("Actions retains emergency pause and dashboard cannot run competing publish
     /publisher_runs_in_actions/,
   );
 });
+
+import { phaseDelay } from "../src/schedule";
+test("quota checkpoint with an empty next attempt continues immediately; persisted backoff remains bounded", () => {
+  const now = Date.parse("2026-12-11T15:00:00Z");
+  assert.equal(phaseDelay("", now), 1000);
+  assert.equal(phaseDelay("2026-12-11T15:01:00Z", now), 61000);
+  assert.equal(phaseDelay("2026-12-11T14:00:00Z", now), 1000);
+  assert.equal(phaseDelay("malformed", now), null);
+  assert.equal(phaseDelay("2026-12-11T16:00:00Z", now), null);
+});
