@@ -54,7 +54,7 @@ try {
         "SELECT * FROM posts WHERE id=?",
         result.processed,
       );
-      if (!p || p.status !== "processing") break;
+      if (!p || !["approved", "processing"].includes(p.status)) break;
       const wait = Math.max(
         1000,
         Date.parse(p.next_attempt_at) - Date.now() + 1000,
