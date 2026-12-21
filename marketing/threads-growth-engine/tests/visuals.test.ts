@@ -339,3 +339,116 @@ test("Validate-only exercises the real complete batch path without registration 
   assert.equal((await one<any>(env, "SELECT count(*) n FROM media")).n, 0);
   assert.deepEqual(await rows(env, "SELECT * FROM posts"), before);
 });
+
+test("Published targets are excluded, remaining captions/assets stay exact, and stale approval never carries forward", async () => {
+  const { env, b } = await fixture();
+  const initial = await visualReview(env);
+  assert.equal((await visualReview(env)).digest, initial.digest);
+  const saved = structuredClone(b);
+  await run(
+    env,
+    "UPDATE posts SET status='published',published_at=scheduled_at WHERE id='target-0'",
+  );
+  const next = await visualReview(env);
+  assert.deepEqual(next.excluded, [
+    { target_id: "target-0", reason: "published" },
+  ]);
+  assert.deepEqual(next.batch.replacements, saved.replacements.slice(1));
+  assert.deepEqual(next.batch.media, saved.media);
+  assert.equal(next.conflicts.length, 0);
+  assert.equal(next.proposed.ratio, 6 / 8);
+  assert.notEqual(next.digest, initial.digest);
+  await assert.rejects(
+    () => activateVisuals(env, input(initial)),
+    /visual_gallery_revision_changed/,
+  );
+  assert.equal((await activateVisuals(env, input(next))).activated, 6);
+  await run(
+    env,
+    "UPDATE posts SET status='published',published_at=scheduled_at WHERE id='target-1'",
+  );
+  assert.equal((await visualReview(env)).activated, true);
+});
+
+test("Elapsed exclusions refresh digest; a future caption edit remains a blocking conflict", async () => {
+  const { env } = await fixture();
+  const initial = await visualReview(env);
+  await run(
+    env,
+    "UPDATE posts SET scheduled_at=? WHERE id='target-0'",
+    new Date(Date.now() - 1000).toISOString(),
+  );
+  const next = await visualReview(env);
+  assert.equal(next.excluded[0].reason, "elapsed");
+  assert.notEqual(next.digest, initial.digest);
+  await run(
+    env,
+    "UPDATE posts SET text='An independent future edit' WHERE id='target-1'",
+  );
+  const edited = await visualReview(env);
+  assert.deepEqual(edited.conflicts, ["target-1"]);
+  assert.equal(edited.can_activate, false);
+  await assert.rejects(
+    () => activateVisuals(env, input(edited)),
+    /visual_targets_changed/,
+  );
+});
+
+test("Pruning below70% preserves coverage only after fresh explicit approval", async () => {
+  const { env } = await fixture();
+  await run(
+    env,
+    "UPDATE posts SET status='published',published_at=scheduled_at WHERE id IN ('target-0','target-1','target-2')",
+  );
+  const r = await visualReview(env);
+  assert.equal(r.batch.replacements.length, 4);
+  assert.equal(r.proposed.ratio, 4 / 6);
+  assert.ok(r.coverage_warning);
+  assert.equal(r.pruning_coverage_exception, true);
+  await run(
+    env,
+    "UPDATE posts SET text='Retained unrelated calendar edit' WHERE id='target-8'",
+  );
+  await assert.rejects(
+    () => activateVisuals(env, input(r)),
+    /visual_gallery_revision_changed/,
+  );
+  const fresh = await visualReview(env);
+  assert.equal((await activateVisuals(env, input(fresh))).activated, 4);
+});
+
+test("An exhausted batch is not reported as activated and cannot be approved", async () => {
+  const { env } = await fixture();
+  await run(
+    env,
+    "UPDATE posts SET status='published',published_at=scheduled_at",
+  );
+  const r = await visualReview(env);
+  assert.equal(r.batch.replacements.length, 0);
+  assert.equal(r.activated, false);
+  assert.equal(r.can_activate, false);
+  assert.equal(r.approval_state, "nothing_remaining");
+  await assert.rejects(
+    () => activateVisuals(env, input(r)),
+    /visual_no_remaining_targets/,
+  );
+});
+
+test("A temporary publishing claim is excluded dynamically and returns after safe release", async () => {
+  const { env, b } = await fixture();
+  const initial = await visualReview(env);
+  await run(
+    env,
+    "UPDATE posts SET status='processing',lease_owner='publisher' WHERE id='target-0'",
+  );
+  const claimed = await visualReview(env);
+  assert.equal(claimed.excluded[0].reason, "in_flight");
+  assert.equal(b.replacements.length, 7);
+  await run(
+    env,
+    "UPDATE posts SET status='approved',lease_owner=NULL WHERE id='target-0'",
+  );
+  const released = await visualReview(env);
+  assert.equal(released.batch.replacements.length, 7);
+  assert.equal(released.digest, initial.digest);
+});
