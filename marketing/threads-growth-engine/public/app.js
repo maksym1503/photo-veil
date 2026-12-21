@@ -1025,7 +1025,7 @@ function visualPulse() {
   if (!v) return "";
   const a = v.active,
     p = v.proposed;
-  return `<div class="visual-pulse"><strong>${a.visual}/${a.total} live-queue posts with media · ${a.ratio === null ? "—" : Math.round(a.ratio * 100) + "%"}</strong><span>Review proposal: ${p.visual}/${p.total} · ${Math.round((p.ratio || 0) * 100)}%</span><a href="#visuals">Review visual inventory ↗</a></div>`;
+  return `<div class="visual-pulse"><strong>${a.visual}/${a.total} live-queue posts with media · ${a.ratio === null ? "—" : (a.ratio * 100).toFixed(1) + "%"}</strong><span>Review proposal: ${p.visual}/${p.total} · ${((p.ratio || 0) * 100).toFixed(1)}%</span><a href="#visuals">Review visual inventory ↗</a></div>`;
 }
 function mediaComparison() {
   if (!state?.visualReview)
@@ -1093,14 +1093,14 @@ function visuals() {
         )
         .join("")}</div>`,
     ) +
-    `<div class="toolbar">${v.conflicts.length ? '<span class="badge">Activation blocked by changed queue revisions</span>' : button("Validate gallery", "validate-visuals", true) + button("Approve reviewed gallery & activate", "activate-visuals")}<span>${esc(v.batch.id)} · ${esc(v.digest.slice(0, 12))}</span></div>` +
+    `<div class="toolbar">${v.activated ? '<span class="badge">Exact gallery approved and activated</span>' : v.conflicts.length ? '<span class="badge">Activation blocked by changed queue revisions</span>' : button("Validate gallery", "validate-visuals", true) + button("Approve reviewed gallery & activate", "activate-visuals")}<span>${esc(v.batch.id)} · ${esc(v.digest.slice(0, 12))}</span></div>` +
     `<div class="visual-gallery">${v.batch.replacements
       .map((p) => {
         const target = v.current_posts.find((x) => x.id === p.target_id);
         const artwork = p.media_keys.map((key) =>
           v.batch.media.find((m) => m.key === key),
         );
-        return `<article class="card visual-preview"><div class="meta"><span>Unreviewed replacement</span><span>${esc(fmt(target?.scheduled_at))} · ET</span></div>${media({ media_json: JSON.stringify(artwork) })}<div class="card-body"><strong>@${esc(identity().username || "privacy.app24")}</strong><p class="post-copy">${esc(p.text)}</p><p class="muted">${p.feature_refs.map(esc).join(" · ")}</p><small>${esc(p.target_id)} ${v.conflicts.includes(p.target_id) ? "· Target changed" : ""}</small></div></article>`;
+        return `<article class="card visual-preview"><div class="meta"><span>${v.activated ? "Approved replacement" : "Unreviewed replacement"}</span><span>${esc(fmt(target?.scheduled_at))} ${esc(time(target?.scheduled_at))} · ET</span></div>${media({ media_json: JSON.stringify(artwork) })}<div class="card-body"><strong>@${esc(identity().username || "privacy.app24")}</strong><p class="post-copy">${esc(p.text)}</p><p class="muted">${p.feature_refs.map(esc).join(" · ")}</p><small>${esc(p.target_id)} ${v.conflicts.includes(p.target_id) ? "· Target changed" : ""}</small></div></article>`;
       })
       .join("")}</div>` +
     mediaComparison()

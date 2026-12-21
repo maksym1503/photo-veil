@@ -107,6 +107,28 @@ async function load(env: Env) {
       throw new Fault("visual_media_invalid");
   return { batch: b, digest: await hash(raw) };
 }
+async function applied(batch: VisualBatch, digest: string, posts: Post[]) {
+  const already = await Promise.all(
+    batch.replacements.map(async (r) => {
+      const p = posts.find((p) => p.id === r.target_id);
+      return (
+        !!p &&
+        JSON.parse(p.source_json || "{}").visual_batch?.digest === digest &&
+        p.text === r.text &&
+        p.category === r.category &&
+        p.media_json ===
+          JSON.stringify(
+            r.media_keys.map((key) => ({
+              ...batch.media.find((m) => m.key === key)!,
+              approved: true,
+            })),
+          ) &&
+        p.approved_hash === (await revisionHash(p))
+      );
+    }),
+  );
+  return already.every(Boolean);
+}
 export async function visualReview(env: Env) {
   const context = await activeAccount(env);
   const { batch, digest } = await load(env);
@@ -152,14 +174,16 @@ export async function visualReview(env: Env) {
     "SELECT p.id,p.text,p.category,p.media_json,p.permalink,s.window_hours,s.metrics_json,s.observed_at FROM posts p JOIN snapshots s ON s.post_id=p.id WHERE p.account_id IS ? ORDER BY s.observed_at DESC LIMIT 300",
     context.account_id,
   );
+  const activated = await applied(batch, digest, posts);
   return {
     batch,
     digest,
+    activated,
     active: visualMix(posts),
     proposed: visualMix(planned),
-    conflicts,
+    conflicts: activated ? [] : conflicts,
     performance,
-    approval_state: "unreviewed",
+    approval_state: activated ? "approved" : "unreviewed",
     current_posts: posts,
   };
 }
@@ -197,26 +221,7 @@ export async function activateVisuals(env: Env, input: any) {
   const { batch, digest } = review;
   if (input.batch_id !== batch.id || input.digest !== digest)
     throw new Fault("visual_gallery_revision_changed", 409);
-  const already = await Promise.all(
-    batch.replacements.map(async (r) => {
-      const p = review.current_posts.find((p) => p.id === r.target_id);
-      return (
-        !!p &&
-        JSON.parse(p.source_json || "{}").visual_batch?.digest === digest &&
-        p.text === r.text &&
-        p.category === r.category &&
-        p.media_json ===
-          JSON.stringify(
-            r.media_keys.map((key) => ({
-              ...batch.media.find((m) => m.key === key)!,
-              approved: true,
-            })),
-          ) &&
-        p.approved_hash === (await revisionHash(p))
-      );
-    }),
-  );
-  if (already.every(Boolean))
+  if (review.activated)
     return {
       activated: 0,
       replayed: true,
