@@ -8,6 +8,11 @@ import {
   parseWranglerConfig,
 } from "./deployment-guards.mjs";
 import { sharedCoverage, periodicCoverage } from "./rehearsal-evidence.mjs";
+import { representativeInventory } from "./representative-inventory.mjs";
+import {
+  EDITORIAL_TEXT_CORPUS,
+  EDITORIAL_CORPUS_SHA256,
+} from "../src/editorial-corpus.ts";
 import { seal, contentHash, revisionHash } from "../src/security.ts";
 const production = parseWranglerConfig(readFileSync("wrangler.jsonc", "utf8"));
 const account = production.account_id;
@@ -38,6 +43,19 @@ const fakeAccount = "synthetic-cpu-account",
 const durableRunnerFeasibility = process.argv.includes(
   "--durable-runner-feasibility",
 );
+const inventoryMode = process.argv.includes("--representative-inventory");
+if (
+  inventoryMode &&
+  (durableRunnerFeasibility ||
+    process.argv.includes("--matched-history-diagnostic"))
+)
+  throw Error("Representative inventory requires ordinary cold Worker mode");
+const inventorySource = inventoryMode
+  ? JSON.parse(readFileSync("content/launch-review.json", "utf8"))
+  : null;
+const inventory = inventoryMode
+  ? representativeInventory(inventorySource, EDITORIAL_TEXT_CORPUS[0])
+  : null;
 const started = Date.now();
 const matchedHistoryDiagnostic = process.argv.includes(
   "--matched-history-diagnostic",
@@ -58,12 +76,24 @@ const record = {
   liveAccepted: false,
   matchedHistoryDiagnostic,
   durableRunnerFeasibility,
+  representativeInventory: inventoryMode,
+  editorialCorpusSha256: inventoryMode ? EDITORIAL_CORPUS_SHA256 : null,
+  inventorySourceSha256: inventoryMode
+    ? createHash("sha256")
+        .update(readFileSync("content/launch-review.json"))
+        .digest("hex")
+    : null,
+  inventoryDistribution: inventory?.distribution ?? null,
   cpuAttribution: durableRunnerFeasibility
     ? "warm shared-version aggregate; per-phase CPU unavailable"
     : "cold phase-version observations",
   durableNamespaceId: null,
   historyDatasetSha256: createHash("sha256")
-    .update(historyTexts.join("\n"))
+    .update(
+      (inventory ? inventory.histories.map((h) => h.text) : historyTexts).join(
+        "\n",
+      ),
+    )
     .digest("hex"),
   variant: process.argv.includes("--label")
     ? process.argv[process.argv.indexOf("--label") + 1]
@@ -211,7 +241,14 @@ async function deleteNamespace() {
     throw Error("Namespace deletion not verified");
 }
 
-async function seed(media, cancelled = false) {
+async function seed(media, cancelled = false, unprimed = false) {
+  const representative = inventoryMode
+    ? representativeInventory(
+        inventorySource,
+        EDITORIAL_TEXT_CORPUS[0],
+        unprimed,
+      )
+    : null;
   await sql(
     "DELETE FROM publication_slots; DELETE FROM posts; DELETE FROM locks; DELETE FROM meta_quota; DELETE FROM events; DELETE FROM media;",
   );
@@ -267,16 +304,27 @@ async function seed(media, cancelled = false) {
     : [];
   const posts = [];
   for (let i = 0; i < 98; i++) {
-    const text = historyTexts[i];
+    const reference = representative?.histories[i];
+    const text = reference?.text ?? historyTexts[i];
     posts.push({
       id: "synthetic-history-" + String(i).padStart(3, "0"),
       text,
-      category: "everyday",
+      category: reference?.category ?? "everyday",
       topic: "synthetic fixture",
-      scheduled_at: new Date(Date.now() + 86400000 + i * 60000).toISOString(),
+      scheduled_at: new Date(
+        reference?.status === "published"
+          ? Date.now() - 86400000
+          : Date.now() + 86400000 + i * 60000,
+      ).toISOString(),
       media_json: "[]",
       quality_json: "{}",
-      status: cancelled ? "cancelled" : "draft",
+      status: reference?.status ?? (cancelled ? "cancelled" : "draft"),
+      remote_id:
+        reference?.status === "published" ? "synthetic-previous-intro" : null,
+      published_at:
+        reference?.status === "published"
+          ? new Date(Date.now() - 86400000).toISOString()
+          : null,
       account_id: fakeAccount,
       content_hash: await contentHash(text),
       approved_hash: null,
@@ -284,8 +332,10 @@ async function seed(media, cancelled = false) {
   }
   const p = {
     id: media ? "synthetic-cpu-image" : "synthetic-cpu-text",
-    text: "Before sharing a kitchen photo, move the paperwork off the counter.",
-    category: "everyday",
+    text:
+      representative?.candidate.text ??
+      "Before sharing a kitchen photo, move the paperwork off the counter.",
+    category: representative?.candidate.category ?? "everyday",
     topic: "synthetic current fixture",
     scheduled_at: new Date(Date.now() - 5 * 60000).toISOString(),
     media_json: JSON.stringify(fixtureMedia),
@@ -299,8 +349,11 @@ async function seed(media, cancelled = false) {
   p.content_hash = await contentHash(p.text);
   p.approved_hash = await revisionHash(p);
   posts.push(p);
+  if (representative)
+    for (const h of posts.filter((h) => h.status === "approved"))
+      h.approved_hash = await revisionHash(h);
   await sql(
-    `INSERT INTO posts(id,text,category,topic,scheduled_at,media_json,quality_json,status,account_id,content_hash,approved_hash) SELECT json_extract(value,'$.id'),json_extract(value,'$.text'),json_extract(value,'$.category'),json_extract(value,'$.topic'),json_extract(value,'$.scheduled_at'),json_extract(value,'$.media_json'),json_extract(value,'$.quality_json'),json_extract(value,'$.status'),json_extract(value,'$.account_id'),json_extract(value,'$.content_hash'),json_extract(value,'$.approved_hash') FROM json_each(?)`,
+    `INSERT INTO posts(id,text,category,topic,scheduled_at,media_json,quality_json,status,account_id,content_hash,approved_hash,remote_id,published_at) SELECT json_extract(value,'$.id'),json_extract(value,'$.text'),json_extract(value,'$.category'),json_extract(value,'$.topic'),json_extract(value,'$.scheduled_at'),json_extract(value,'$.media_json'),json_extract(value,'$.quality_json'),json_extract(value,'$.status'),json_extract(value,'$.account_id'),json_extract(value,'$.content_hash'),json_extract(value,'$.approved_hash'),json_extract(value,'$.remote_id'),json_extract(value,'$.published_at') FROM json_each(?)`,
     [JSON.stringify(posts)],
   );
   return p.id;
@@ -322,10 +375,31 @@ async function probe(phase, postId, scenario = "control-active") {
     ? record.sharedVersion
     : output.match(/Current Version ID:\s*([a-f0-9-]{36})/)?.[1];
   if (!version) throw Error("No deployment version receipt");
+  const scenarioInventory = inventoryMode
+    ? representativeInventory(
+        inventorySource,
+        EDITORIAL_TEXT_CORPUS[0],
+        scenario.includes("unprimed"),
+      )
+    : null;
   const observation = {
     phase,
+    candidateTextSha256: scenarioInventory
+      ? createHash("sha256")
+          .update(scenarioInventory.candidate.text)
+          .digest("hex")
+      : null,
+    scenarioHistorySha256: scenarioInventory
+      ? createHash("sha256")
+          .update(scenarioInventory.histories.map((h) => h.text).join("\n"))
+          .digest("hex")
+      : null,
     scenario,
-    eligibleHistoryRows: scenario.includes("cancelled") ? 0 : 98,
+    eligibleHistoryRows: inventoryMode
+      ? 84
+      : scenario.includes("cancelled")
+        ? 0
+        : 98,
     version,
     startupMs: output.match(/Worker Startup Time:\s*([0-9.]+)\s*ms/)
       ? Number(output.match(/Worker Startup Time:\s*([0-9.]+)\s*ms/)[1])
@@ -698,27 +772,58 @@ try {
     );
     persist();
   }
-  const cases = matchedHistoryDiagnostic
+  const cases = inventoryMode
     ? [
-        { media: false, cancelled: false, scenario: "control-active-text" },
         {
           media: false,
-          cancelled: true,
-          scenario: "diagnostic-cancelled-text",
+          cancelled: false,
+          unprimed: false,
+          scenario: "representative-known-text",
+        },
+        {
+          media: false,
+          cancelled: false,
+          unprimed: true,
+          scenario: "representative-unprimed-text",
         },
         {
           media: true,
-          cancelled: true,
-          scenario: "diagnostic-cancelled-image",
+          cancelled: false,
+          unprimed: true,
+          scenario: "representative-unprimed-image",
         },
-        { media: true, cancelled: false, scenario: "control-active-image" },
+        {
+          media: true,
+          cancelled: false,
+          unprimed: false,
+          scenario: "representative-known-image",
+        },
       ]
-    : [
-        { media: false, cancelled: false, scenario: "control-active-text" },
-        { media: true, cancelled: false, scenario: "control-active-image" },
-      ];
+    : matchedHistoryDiagnostic
+      ? [
+          { media: false, cancelled: false, scenario: "control-active-text" },
+          {
+            media: false,
+            cancelled: true,
+            scenario: "diagnostic-cancelled-text",
+          },
+          {
+            media: true,
+            cancelled: true,
+            scenario: "diagnostic-cancelled-image",
+          },
+          { media: true, cancelled: false, scenario: "control-active-image" },
+        ]
+      : [
+          { media: false, cancelled: false, scenario: "control-active-text" },
+          { media: true, cancelled: false, scenario: "control-active-image" },
+        ];
   for (const entry of cases) {
-    const postId = await seed(entry.media, entry.cancelled);
+    const postId = await seed(
+      entry.media,
+      entry.cancelled,
+      entry.unprimed ?? false,
+    );
     for (const phase of ["quota", "create", "ready", "publish"])
       await probe(
         (entry.media ? "image-" : "") + phase,

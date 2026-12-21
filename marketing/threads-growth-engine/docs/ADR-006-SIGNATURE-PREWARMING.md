@@ -1,0 +1,9 @@
+# ADR-006: bounded derived text prewarming experiment
+
+December 5, 2026. CTO permits an experiment under ADR-004, not LIVE activation. Full current-history quality checks, exact-revision approval, feature/media validation, account isolation and authoritative publication fences remain unchanged.
+
+Precompute only deterministic exact-input text signatures through the existing signature function at module initialization. The server-side corpus contains the 84 cleared editorial texts plus the unchanged owner-authorized public introduction. Include no owner notes, review decisions, account data, credentials or pass/fail results. The existing derived-data cache stays bounded to 256 entries and 2,048 characters per cacheable input. Unknown/edited text takes the existing ordinary computation path; this is neither a quality verdict cache nor an authorization certificate.
+
+Generate the corpus reproducibly with `node scripts/build-editorial-corpus.mjs`; `--check` verifies exact source and text-corpus hashes. Signatures merely accelerate comparisons against whatever history the database actually returns. No draft becomes approved or eligible because its text is prewarmed.
+
+Retain the earlier 98-random-text eligible-history fixture as a stress case. Additionally measure the actual 99-row distribution using synthetic account/row identities: 84 approved (including the selected candidate), 14 cancelled and one previously published introductory post. Avoid duplicating the current candidate in its own history. Exercise an unprimed candidate/history case too. Record startup and native invocation observations separately; do not assume startup CPU is outside the platform's CPU accounting. All failed observations remain evidence. Independently review and measure the implementation before any production deployment; success only on a hardcoded corpus does not establish unrestricted operational headroom.
