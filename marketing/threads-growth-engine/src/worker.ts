@@ -1,3 +1,4 @@
+import { visualReview, activateVisuals } from "./visuals";
 import { verifyConnectedProfile } from "./connection-health";
 import { metered } from "./meter";
 import { armLive } from "./activation";
@@ -466,8 +467,44 @@ export async function handle(req: Request, env: Env): Promise<Response> {
     const bytes = await object.arrayBuffer();
     if ((await digestBytes(bytes)) !== sha)
       throw new Fault("media_digest_mismatch", 409);
+    const range = req.headers.get("Range");
+    if (media.mime === "video/mp4" && range) {
+      const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+      let start = 0,
+        end = bytes.byteLength - 1;
+      if (!match || (!match[1] && !match[2]))
+        return new Response(null, {
+          status: 416,
+          headers: { "Content-Range": `bytes */${bytes.byteLength}` },
+        });
+      if (!match[1]) start = Math.max(0, bytes.byteLength - Number(match[2]));
+      else {
+        start = Number(match[1]);
+        if (match[2]) end = Math.min(end, Number(match[2]));
+      }
+      if (
+        !Number.isSafeInteger(start) ||
+        !Number.isSafeInteger(end) ||
+        start > end ||
+        start >= bytes.byteLength
+      )
+        return new Response(null, {
+          status: 416,
+          headers: { "Content-Range": `bytes */${bytes.byteLength}` },
+        });
+      return new Response(bytes.slice(start, end + 1), {
+        status: 206,
+        headers: {
+          "Content-Type": media.mime,
+          "Accept-Ranges": "bytes",
+          "Content-Range": `bytes ${start}-${end}/${bytes.byteLength}`,
+          "Content-Length": String(end - start + 1),
+        },
+      });
+    }
     return new Response(bytes, {
       headers: {
+        "Accept-Ranges": media.mime === "video/mp4" ? "bytes" : "none",
         "Content-Type": media.mime,
         "Cache-Control": "private, max-age=60",
       },
@@ -531,6 +568,18 @@ export async function handle(req: Request, env: Env): Promise<Response> {
         generation: c.generation,
       });
     }
+    if (path === "/api/visual-review" && req.method === "GET")
+      return json(await visualReview(env));
+    if (path === "/api/visual-review/validate" && req.method === "POST")
+      return json(
+        await activateVisuals(env, {
+          ...(await body(req)),
+          validate_only: true,
+          review_reference: "validation-only-not-owner-approval",
+        }),
+      );
+    if (path === "/api/visual-review/activate" && req.method === "POST")
+      return json(await activateVisuals(env, await body(req)));
     if (path === "/api/state" && req.method === "GET")
       return json(await state(env));
     if (path === "/api/settings" && req.method === "PUT")
@@ -703,7 +752,7 @@ export default {
     headers.set("Referrer-Policy", "no-referrer");
     headers.set(
       "Content-Security-Policy",
-      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'",
+      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'",
     );
     return new Response(response.body, { status: response.status, headers });
   },

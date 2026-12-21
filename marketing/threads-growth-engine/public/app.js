@@ -3,6 +3,7 @@ const screens = [
   ["overview", "◫", "Overview"],
   ["calendar", "▦", "Calendar"],
   ["studio", "✧", "Studio"],
+  ["visuals", "◧", "Visual review"],
   ["analytics", "↗", "Analytics"],
   ["audience", "◎", "Audience"],
   ["strategy", "⌘", "Strategy"],
@@ -171,6 +172,7 @@ async function refresh() {
         loaded: nextState.posts.length,
         capped: nextOffset !== null,
       };
+    nextState.visualReview = await api("/api/visual-review").catch(() => null);
     state = nextState;
     loadError = "";
     $("#connect").textContent = "Disconnect";
@@ -318,6 +320,7 @@ function calendar() {
       "Your publishing rhythm, in America/New_York. Review before anything goes live.",
       button("⇄ Import draft package", "generate", true),
     ) +
+    visualPulse() +
     `<div class="toolbar"><input id="search" aria-label="Search posts" placeholder="Search drafts, topics, or a good idea…" value="${esc(query)}"><select id="category" aria-label="Filter category"><option value="all">All categories</option>${[...new Set(posts().map((p) => p.category))].map((c) => `<option ${category === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select><span class="badge">${filtered().length} posts</span></div>` +
     (Object.keys(groups).length
       ? Object.values(groups)
@@ -341,9 +344,10 @@ function calendar() {
 function media(p, small = false) {
   const assets = parse(p.media_json, []);
   return assets
-    .map(
-      (a) =>
-        `<img data-media="${esc(String(a.key).replace(/^media\//, ""))}" alt="${esc(a.alt || "Post artwork")}" loading="lazy" ${small ? "" : ""}>`,
+    .map((a) =>
+      a.mime === "video/mp4"
+        ? `<video data-media="${esc(a.key)}" ${a.poster ? `data-poster="${esc(a.poster)}"` : ""} controls preload="none" aria-label="${esc(a.alt)}"></video>`
+        : `<img data-media="${esc(String(a.key).replace(/^media\//, ""))}" alt="${esc(a.alt || "Post artwork")}" loading="lazy">`,
     )
     .join("");
 }
@@ -429,16 +433,21 @@ async function loadHistory() {
   }
 }
 async function hydrateMedia() {
-  const images = [...document.querySelectorAll("img[data-media]")];
+  const images = [
+    ...document.querySelectorAll("img[data-media], video[data-media]"),
+  ];
   await Promise.all(
     images.map(async (img) => {
       const key = img.dataset.media;
       try {
         if (!token) return;
         if (!mediaCache.has(key)) {
-          const task = fetch("/media/" + encodeURIComponent(key), {
-            headers: { Authorization: "Bearer " + token },
-          })
+          const task = fetch(
+            "/media/" + key.split("/").map(encodeURIComponent).join("/"),
+            {
+              headers: { Authorization: "Bearer " + token },
+            },
+          )
             .then(async (r) => {
               if (!r.ok) throw Error("Artwork unavailable");
               const blob = await r.blob();
@@ -456,6 +465,28 @@ async function hydrateMedia() {
           return;
         }
         if (img.isConnected) img.src = url;
+        if (img.tagName === "VIDEO" && img.dataset.poster) {
+          const posterKey = img.dataset.poster;
+          if (!mediaCache.has(posterKey))
+            mediaCache.set(
+              posterKey,
+              fetch(
+                "/media/" +
+                  posterKey.split("/").map(encodeURIComponent).join("/"),
+                { headers: { Authorization: "Bearer " + token } },
+              )
+                .then(async (r) => {
+                  if (!r.ok) throw Error("Poster unavailable");
+                  return URL.createObjectURL(await r.blob());
+                })
+                .catch((e) => {
+                  mediaCache.delete(posterKey);
+                  throw e;
+                }),
+            );
+          const poster = await mediaCache.get(posterKey);
+          if (img.isConnected && token) img.poster = poster;
+        }
       } catch {
         if (img.isConnected) {
           img.alt += " (Preview unavailable)";
@@ -572,6 +603,7 @@ function analytics() {
         esc(acquisitionSummary().note),
       ],
     ]) +
+    mediaComparison() +
     card(
       "Post view history",
       "Separate 24-hour and 72-hour observations per post; never summed.",
@@ -988,6 +1020,93 @@ async function downloadExchange(format) {
     notify(e.message);
   }
 }
+function visualPulse() {
+  const v = state?.visualReview;
+  if (!v) return "";
+  const a = v.active,
+    p = v.proposed;
+  return `<div class="visual-pulse"><strong>${a.visual}/${a.total} live-queue posts with media · ${a.ratio === null ? "—" : (a.ratio * 100).toFixed(1) + "%"}</strong><span>Review proposal: ${p.visual}/${p.total} · ${((p.ratio || 0) * 100).toFixed(1)}%</span><a href="#visuals">Review visual inventory ↗</a></div>`;
+}
+function mediaComparison() {
+  if (!state?.visualReview)
+    return card(
+      "Media versus text",
+      "",
+      empty(
+        "Measurements unavailable",
+        "Connect and refresh the visual workspace to compare actual snapshots.",
+      ),
+    );
+  const data = state?.visualReview?.performance || [];
+  const cells = [];
+  for (const window of [24, 72])
+    for (const kind of ["visual", "text"]) {
+      const sample = data.filter(
+        (p) =>
+          p.window_hours === window &&
+          (parse(p.media_json, []).length ? "visual" : "text") === kind,
+      );
+      const views = sample
+        .map((p) => parse(p.metrics_json, {}).views)
+        .filter((x) => typeof x === "number");
+      const likes = sample
+        .map((p) => parse(p.metrics_json, {}).likes)
+        .filter((x) => typeof x === "number");
+      cells.push(
+        `<tr><td>${window}h · ${kind}</td><td>${sample.length}</td><td>${views.length ? number(Math.round(views.reduce((a, b) => a + b, 0) / views.length)) : "—"}</td><td>${likes.length ? number(Math.round(likes.reduce((a, b) => a + b, 0) / likes.length)) : "—"}</td></tr>`,
+      );
+    }
+  return card(
+    "Media versus text",
+    "Actual snapshots compared at the same age window. Small samples are observational, not proof of lift.",
+    `<div class="table-wrap"><table><thead><tr><th>Format / window</th><th>Posts</th><th>Mean views</th><th>Mean likes</th></tr></thead><tbody>${cells.join("")}</tbody></table></div>`,
+  );
+}
+function visuals() {
+  const v = state?.visualReview;
+  if (!v)
+    return (
+      heading("Visual review", "The current publishing queue keeps running.") +
+      empty(
+        "No visual batch loaded",
+        "Prepare assets and the versioned review package locally.",
+      )
+    );
+  const coverage = {};
+  v.batch.replacements.forEach((p) =>
+    p.feature_refs.forEach((f) => (coverage[f] = (coverage[f] || 0) + 1)),
+  );
+  return (
+    heading(
+      "More picture. Less pitch.",
+      "Review every image, caption and publishing slot before activating replacements.",
+    ) +
+    visualPulse() +
+    `<div class="notice">${v.batch.media.length} distinct assets · ${v.batch.replacements.length} proposed replacements · ${v.conflicts.length} changed or elapsed targets. ${v.conflicts.length ? "Refresh the batch against the current queue before activation." : "The live queue is unchanged until you approve this exact gallery."}</div>` +
+    card(
+      "Product demo coverage",
+      "Proposed posts by verified feature.",
+      `<div class="visual-coverage">${Object.entries(coverage)
+        .map(
+          ([k, n]) =>
+            `<span>${esc(k.replaceAll("_", " "))}<strong>${n}</strong></span>`,
+        )
+        .join("")}</div>`,
+    ) +
+    `<div class="toolbar">${v.activated ? '<span class="badge">Exact gallery approved and activated</span>' : v.conflicts.length ? '<span class="badge">Activation blocked by changed queue revisions</span>' : button("Validate gallery", "validate-visuals", true) + button("Approve reviewed gallery & activate", "activate-visuals")}<span>${esc(v.batch.id)} · ${esc(v.digest.slice(0, 12))}</span></div>` +
+    `<div class="visual-gallery">${v.batch.replacements
+      .map((p) => {
+        const target = v.current_posts.find((x) => x.id === p.target_id);
+        const artwork = p.media_keys.map((key) =>
+          v.batch.media.find((m) => m.key === key),
+        );
+        return `<article class="card visual-preview"><div class="meta"><span>${v.activated ? "Approved replacement" : "Unreviewed replacement"}</span><span>${esc(fmt(target?.scheduled_at))} ${esc(time(target?.scheduled_at))} · ET</span></div>${media({ media_json: JSON.stringify(artwork) })}<div class="card-body"><strong>@${esc(identity().username || "privacy.app24")}</strong><p class="post-copy">${esc(p.text)}</p><p class="muted">${p.feature_refs.map(esc).join(" · ")}</p><small>${esc(p.target_id)} ${v.conflicts.includes(p.target_id) ? "· Target changed" : ""}</small></div></article>`;
+      })
+      .join("")}</div>` +
+    mediaComparison()
+  );
+}
+
 function render() {
   const current = screen();
   $(".mode").innerHTML =
@@ -1017,6 +1136,7 @@ function render() {
       overview,
       calendar,
       studio,
+      visuals,
       analytics,
       audience,
       strategy,
@@ -1079,6 +1199,35 @@ document.addEventListener("click", async (e) => {
   }
   const action = e.target.closest("[data-action]")?.dataset.action;
   if (!action) return;
+  if (action === "validate-visuals") {
+    const v = state?.visualReview;
+    const r = await api("/api/visual-review/validate", "POST", {
+      batch_id: v.batch.id,
+      digest: v.digest,
+    });
+    notify(
+      `${r.validated} captions and ${r.assets} assets validated; no replacements activated.`,
+    );
+    return;
+  }
+  if (action === "activate-visuals") {
+    const v = state?.visualReview;
+    if (!v || v.conflicts.length)
+      throw Error("Refresh the visual gallery; the live queue changed.");
+    if (
+      !confirm(
+        `Activate ${v.batch.replacements.length} individually displayed visual replacements? This approves the exact gallery revisions for the current Threads account. Existing dates and daily link limits stay in place.`,
+      )
+    )
+      return;
+    await api("/api/visual-review/activate", "POST", {
+      batch_id: v.batch.id,
+      digest: v.digest,
+      review_reference: "owner-gallery-review:" + v.digest,
+    });
+    notify("Reviewed visual replacements activated.");
+    return refresh();
+  }
   if (action === "refresh") return refresh();
   if (action === "load-history") return loadHistory();
   if (action === "generate") {

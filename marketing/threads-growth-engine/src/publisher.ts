@@ -57,6 +57,8 @@ async function preparationAllowed(env: Env, p: Post, view?: PublicationView) {
     throw new Fault("stale_approval", 409);
   const media: Media[] = JSON.parse(p.media_json);
   if (media.length > (zeroCost(env) ? 4 : 20)) throw new Fault("media_count");
+  if (media.length > 1 && media.some((m) => m.mime === "video/mp4"))
+    throw new Fault("video_carousel_not_supported");
   for (const m of media) {
     if (!validateMedia(m)) throw new Fault("invalid_media");
     const registered = view
@@ -227,9 +229,10 @@ export async function processPost(
       let params: Record<string, string> = { media_type: "TEXT", text: p.text };
       if (media.length === 1)
         params = {
-          media_type: "IMAGE",
+          media_type: media[0].mime === "video/mp4" ? "VIDEO" : "IMAGE",
           text: p.text,
-          image_url: await delivery(env, media[0]),
+          [media[0].mime === "video/mp4" ? "video_url" : "image_url"]:
+            await delivery(env, media[0]),
           alt_text: media[0].alt,
         };
       if (media.length >= 2) {
