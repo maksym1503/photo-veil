@@ -138,12 +138,16 @@ export function quality(
 export function validateMedia(m: Media) {
   return (
     !!m.approved &&
-    /^[a-zA-Z0-9_./-]+\.(png|jpe?g)$/.test(m.key) &&
+    ((m.mime === "image/png" && m.key.endsWith(".png")) ||
+      (m.mime === "image/jpeg" && /\.jpe?g$/.test(m.key)) ||
+      (m.mime === "video/mp4" && m.key.endsWith(".mp4"))) &&
+    /^[a-zA-Z0-9_./-]+\.(png|jpe?g|mp4)$/.test(m.key) &&
     !m.key.includes("..") &&
     /^[a-f0-9]{64}$/.test(m.sha256) &&
     m.alt.length >= 8 &&
     m.alt.length <= 1000 &&
-    ["image/png", "image/jpeg"].includes(m.mime) &&
+    (["image/png", "image/jpeg"].includes(m.mime) ||
+      (m.mime === "video/mp4" && m.key.endsWith(".mp4") && m.width <= 1920)) &&
     m.bytes > 0 &&
     m.bytes <= 8 * 1024 * 1024 &&
     m.width >= 320 &&

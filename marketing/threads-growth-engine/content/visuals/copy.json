@@ -1,0 +1,50 @@
+{
+"driver": [
+["Keep the moment.","face_blur","The car can be the star of the photo. The person in the driver's seat doesn't have to be. This is the face-blur preview in Veil."],
+["A smaller audience.","face_blur","Same photo, different audience. A before-and-after check is a useful pause between taking a picture and sharing it with people who weren't there."],
+["Different ways to hide.","face_blur","Blur and pixelation leave different-looking results. Try the view you prefer, then look closely at the face before you share the copy."],
+["Leave less visible.","face_blur","When a soft blur isn't the look you want, a solid cover is another option. Here it is on a demo photo in Veil."],
+["Make it a preview.","custom_watermark","Sending a picture for someone to review? A small custom watermark can make the purpose clear without turning your message into a paragraph."],
+["Choose what travels.","metadata_choice","The picture isn't the only thing you're sending. Veil's metadata screen lets you choose Remove before exporting the edited copy. The original stays unchanged."]
+],
+"cafe": [
+["Coffee. Not a cameo.","face_blur","You wanted to share the coffee. Your friend may not want to share a public appearance. Ask first; editing a copy gives you another option."],
+["Look before posting.","face_blur","A café photo has a lot going on: faces, reflections, the table behind you. Compare the original with the edited preview instead of trusting a quick glance."],
+["Keep the good part.","face_blur","Good light, good coffee, a little less identifying detail. Pixelation is one of the effects you can try on selected faces in Veil."],
+["An intentional crop?", "face_blur","Cropping isn't always the answer. Sometimes you'd like to keep the whole scene and cover one part of it. This example uses a solid redaction effect."],
+["A copy with context.","custom_watermark","A watermark can say what a picture is for: a preview, a draft, a review copy. It can't stop someone taking a screenshot. Set expectations without promising magic."],
+["Same table. Fewer extras.","metadata_choice","Removing embedded metadata doesn't need to change the way a photo looks. The useful part is making the export choice deliberately, rather than assuming the next app will do it."]
+],
+"plate": [
+["Sell the car.","plate_redaction","A car listing needs a good look at the car. It usually doesn't need a readable license plate. Check the edited copy at full size before posting the ad."],
+["What did you leave in?", "plate_redaction","The plate is easy to forget when you're choosing the best angle of a car. This comparison shows the original and the edited preview, using a fictional campaign photo."],
+["A little less detail.","plate_redaction","Pixelation changes the finish of a plate concealment. Zoom in on the result; a privacy edit is worth checking before the listing goes live."],
+["Cover the plate.","plate_redaction","A solid cover makes the license plate concealment easy to see. Veil lets you review the result before you save or share the edited photo."],
+["Clearly for sale.","custom_watermark","A FOR SALE watermark gives a listing photo some context. Keep it readable, keep it out of the way, and don't confuse it with protection against copying."],
+["Ready for the listing.","metadata_choice","Before publishing a car photo, check two things you can actually control: the details visible in the picture and your metadata export choice. They are separate checks."]
+],
+"coast": [
+["Your frame. Your choice.","manual_redaction","Automatic suggestions aren't the whole editor. With a manual rectangle, you can choose the part of a photo you'd like to cover yourself."],
+["The view can stay.","manual_redaction","Keeping a wide view doesn't mean keeping every detail visible. Compare the original with your manual edit before deciding what belongs in the shared copy."],
+["Choose the detail.","manual_redaction","Not every detail you want to hide is a face or a license plate. A manual selection lets you apply an effect where you need it."],
+["Keep control of the frame.","manual_redaction","A selected area can have a solid cover instead of a soft blur. The point is to inspect the result you chose, not to assume an automatic tool caught everything."],
+["Put a name to it.","custom_watermark","A custom text mark can distinguish a preview from your clean original. This is real Veil UI on a fictional waterfront photo, with the mark positioned in the editor."],
+["Share the scenery.","metadata_choice","A place can be obvious in a photograph even after location metadata is removed. Use the export setting, and still think about what the scene itself reveals."]
+],
+"document": [
+["The whole card? No.","manual_redaction","You can keep the useful part of a document photo while selecting a smaller area to hide. This demo uses a fictional reservation card and Veil's manual tool."],
+["Check the small print.","manual_redaction","Names and booking references don't become less personal because they're printed in small type. Take a second look before sending a document photo."],
+["Select what matters.","manual_redaction","For a detail that needs your judgment, draw a manual selection and review its coverage. The tool doesn't know which piece of information you meant to keep private."],
+["Less to read.","manual_redaction","A solid redaction is useful when you want an area covered rather than softened. Make sure the selection covers the complete detail, including its edges."],
+["For review only.","custom_watermark","REVIEW COPY is a useful two-word message on a draft. Veil's custom watermark is text you choose; it isn't a digital-rights system or a promise that a file can't be copied."],
+["One last check.","metadata_choice","An edited document photo deserves two reviews: the visible redaction and the export settings. You can choose Remove metadata in Veil before saving the processed copy."]
+],
+"night": [
+["A good night out.","face_blur","A night out can be a good memory without being a public roll call. Talk about sharing the photo, and review any face edits before you post it."],
+["Not everyone wants a tag.","face_blur","No tag doesn't necessarily mean no identification. Faces, clothes and surroundings all provide context. Editing a photo is one part of a conversation about sharing it."],
+["A different finish.","face_blur","Want a different look from a soft blur? Here's pixelation on a demo evening photo in Veil. Check each face, especially when people are close together."],
+["Decide what stays.","face_blur","The lighting can stay. The faces don't have to. This preview shows a solid redaction effect applied in the actual Veil editor."],
+["A preview, clearly.","custom_watermark","The group chat can have a preview before anything goes public. A custom text mark helps make that clear; it doesn't replace asking whether everyone is comfortable with the post."],
+["Before the goodnight post.","metadata_choice","Last check before sharing the evening photo: faces, details in the scene, and the metadata choice. A few deliberate seconds can make the shared copy feel more considered."]
+]
+}

@@ -1,0 +1,1326 @@
+{
+  "version": 1,
+  "id": "visual-first-20261221",
+  "account_id": "29299915606355199",
+  "generation": 0,
+  "created_at": "2026-12-21T08:48:24.097Z",
+  "media": [
+    {
+      "key": "visual-first/driver-blur.jpg",
+      "sha256": "6e255f7e3841e7f7ca45882d910b5642df281fe93bbea3d8bc63d4d5b0ccc832",
+      "mime": "image/jpeg",
+      "bytes": 645035,
+      "width": 1440,
+      "height": 1800,
+      "alt": "Keep the moment. Genuine Veil face blur controls on a fictional driver marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "face_blur"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/driver-blur.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "a830e5ab41f13c677a7059897560a3a3d6fb68d6df765ccf11b993eeab71401b",
+      "caption": "The car can be the star of the photo. The person in the driver's seat doesn't have to be. This is the face-blur preview in Veil.",
+      "headline": "Keep the moment."
+    },
+    {
+      "key": "visual-first/driver-before.jpg",
+      "sha256": "e3b61c6ccc2df9d98af93c4a03f20ab2c92d44b3f02494de7eef05eadcbc3b91",
+      "mime": "image/jpeg",
+      "bytes": 568287,
+      "width": 1440,
+      "height": 1800,
+      "alt": "A smaller audience. Genuine Veil face blur controls on a fictional driver marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "face_blur"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/driver-before.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "ccea3fb9a37728532a170f068c420e3f62334feb0ec555d18538ffcc5877e707",
+      "caption": "Same photo, different audience. A before-and-after check is a useful pause between taking a picture and sharing it with people who weren't there.",
+      "headline": "A smaller audience."
+    },
+    {
+      "key": "visual-first/driver-pixelate.jpg",
+      "sha256": "760c5109097e96432c186192c30ac98aeb7230fd0d89c9082b2e0f095ecaf9ae",
+      "mime": "image/jpeg",
+      "bytes": 709173,
+      "width": 1440,
+      "height": 1800,
+      "alt": "Different ways to hide. Genuine Veil face blur controls on a fictional driver marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "face_blur"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/driver-pixelate.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "4745cb73a1b1c251a082611e43af5cb5dbfb38845f5e1825611c36aeac0e5baa",
+      "caption": "Blur and pixelation leave different-looking results. Try the view you prefer, then look closely at the face before you share the copy.",
+      "headline": "Different ways to hide."
+    },
+    {
+      "key": "visual-first/driver-redact.jpg",
+      "sha256": "b95a4aa002dae6896a6e900294784e8eb597b4e97cee00101b6b4b400c94ad6d",
+      "mime": "image/jpeg",
+      "bytes": 667650,
+      "width": 1440,
+      "height": 1800,
+      "alt": "Leave less visible. Genuine Veil face blur controls on a fictional driver marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "face_blur"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/driver-redact.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "3b59f9d1d748ab1bada4b21c0594b1a65e6f7ffbd01a5f6d05fe980ec71287bf",
+      "caption": "When a soft blur isn't the look you want, a solid cover is another option. Here it is on a demo photo in Veil.",
+      "headline": "Leave less visible."
+    },
+    {
+      "key": "visual-first/driver-watermark.jpg",
+      "sha256": "c3416de89babcdafb58094fd880f0da7497fc0ede54ec7f41e6485ad8a0880a9",
+      "mime": "image/jpeg",
+      "bytes": 518088,
+      "width": 1440,
+      "height": 1800,
+      "alt": "Make it a preview. Genuine Veil custom watermark controls on a fictional driver marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "custom_watermark"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/driver-watermark.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "0523cd7f5bb443b5b9367e1a235903a6fdd73378ddabb8ecff93f4f9e2c6f5c3",
+      "caption": "Sending a picture for someone to review? A small custom watermark can make the purpose clear without turning your message into a paragraph.",
+      "headline": "Make it a preview."
+    },
+    {
+      "key": "visual-first/driver-metadata.jpg",
+      "sha256": "6053ab1c2e0775d5095744f34840ab0002621f92093f7b666a79ba204d0f5f18",
+      "mime": "image/jpeg",
+      "bytes": 513254,
+      "width": 1440,
+      "height": 1800,
+      "alt": "Choose what travels. Genuine Veil metadata choice controls on a fictional driver marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "metadata_choice"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/driver-metadata.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "996e825b5c486e9c0869e6f2bf3531e58b81f4a7b68bd5962deaf0797c294193",
+      "caption": "The picture isn't the only thing you're sending. Veil's metadata screen lets you choose Remove before exporting the edited copy. The original stays unchanged.",
+      "headline": "Choose what travels."
+    },
+    {
+      "key": "visual-first/cafe-blur.jpg",
+      "sha256": "07f26303eefd93e3fc8c061b1434cf97f8a8e358244fde0f73e7d2134043ba6f",
+      "mime": "image/jpeg",
+      "bytes": 674556,
+      "width": 1440,
+      "height": 1800,
+      "alt": "Coffee. Not a cameo. Genuine Veil face blur controls on a fictional cafe marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "face_blur"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/cafe-blur.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "9022dec4147312db7a89a9b659253432cb11d0133c8af3545559cffcda1b2fd9",
+      "caption": "You wanted to share the coffee. Your friend may not want to share a public appearance. Ask first; editing a copy gives you another option.",
+      "headline": "Coffee. Not a cameo."
+    },
+    {
+      "key": "visual-first/cafe-before.jpg",
+      "sha256": "614712b42c73811734eaf04493230015bd3831e45d46bb60ae32e9446bead518",
+      "mime": "image/jpeg",
+      "bytes": 570241,
+      "width": 1440,
+      "height": 1800,
+      "alt": "Look before posting. Genuine Veil face blur controls on a fictional cafe marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "face_blur"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/cafe-before.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "e02532fc4bdbea895532a720ecaaca40e0bad797659e4bf3ba47e0b376130aae",
+      "caption": "A café photo has a lot going on: faces, reflections, the table behind you. Compare the original with the edited preview instead of trusting a quick glance.",
+      "headline": "Look before posting."
+    },
+    {
+      "key": "visual-first/cafe-pixelate.jpg",
+      "sha256": "016e987e1cea311ddda3982198c930a817a4f32fa697f0113c7b66481a96ed3f",
+      "mime": "image/jpeg",
+      "bytes": 750080,
+      "width": 1440,
+      "height": 1800,
+      "alt": "Keep the good part. Genuine Veil face blur controls on a fictional cafe marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "face_blur"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/cafe-pixelate.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "a0a7cedebb442ef9550e938890941eb06df7ba4f54f7eba88b50358e0ebb17e9",
+      "caption": "Good light, good coffee, a little less identifying detail. Pixelation is one of the effects you can try on selected faces in Veil.",
+      "headline": "Keep the good part."
+    },
+    {
+      "key": "visual-first/cafe-redact.jpg",
+      "sha256": "2e8bc337dc8b3929f104a8eb231ceb8d1d783c749798e26bafea51067cbc1d9a",
+      "mime": "image/jpeg",
+      "bytes": 661504,
+      "width": 1440,
+      "height": 1800,
+      "alt": "An intentional crop? Genuine Veil face blur controls on a fictional cafe marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "face_blur"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/cafe-redact.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "f16542e46a208fbb8ff0c3b3bd43f427e9f89252088f592ca7c6126ffcabf735",
+      "caption": "Cropping isn't always the answer. Sometimes you'd like to keep the whole scene and cover one part of it. This example uses a solid redaction effect.",
+      "headline": "An intentional crop?"
+    },
+    {
+      "key": "visual-first/cafe-watermark.jpg",
+      "sha256": "dfd9a4eb242bd5c687682fcbfa6f6a317d48d78fe56616dd6d6c3ee4ff09778d",
+      "mime": "image/jpeg",
+      "bytes": 585506,
+      "width": 1440,
+      "height": 1800,
+      "alt": "A copy with context. Genuine Veil custom watermark controls on a fictional cafe marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "custom_watermark"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/cafe-watermark.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "a4cc5d7b84c59f4a7ee0c09f0ed82c91d352e38f970f3e51e2904c061f9585f5",
+      "caption": "A watermark can say what a picture is for: a preview, a draft, a review copy. It can't stop someone taking a screenshot. Set expectations without promising magic.",
+      "headline": "A copy with context."
+    },
+    {
+      "key": "visual-first/cafe-metadata.jpg",
+      "sha256": "c3fa864ac9e55a8a9d1715df34c60523aa91a6dc9388a16f3b32f65e7adf2c0e",
+      "mime": "image/jpeg",
+      "bytes": 501065,
+      "width": 1440,
+      "height": 1800,
+      "alt": "Same table. Fewer extras. Genuine Veil metadata choice controls on a fictional cafe marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "metadata_choice"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/cafe-metadata.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "b2fc6404a916083200d262e00f88afbc2df0e1a4aa1c85ba08ea6622bc9485c2",
+      "caption": "Removing embedded metadata doesn't need to change the way a photo looks. The useful part is making the export choice deliberately, rather than assuming the next app will do it.",
+      "headline": "Same table. Fewer extras."
+    },
+    {
+      "key": "visual-first/plate-blur.jpg",
+      "sha256": "271facce673c9756c4d70a1fc74d86a623f99f276a8b5b8606edf1bed78e1be2",
+      "mime": "image/jpeg",
+      "bytes": 1044284,
+      "width": 1440,
+      "height": 1800,
+      "alt": "Sell the car. Genuine Veil plate redaction controls on a fictional plate marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "plate_redaction"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/plate-blur.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "5580b31a08590fa57bdbb6ade6c79c276256bb549e73e9576ebfd6315cca204c",
+      "caption": "A car listing needs a good look at the car. It usually doesn't need a readable license plate. Check the edited copy at full size before posting the ad.",
+      "headline": "Sell the car."
+    },
+    {
+      "key": "visual-first/plate-before.jpg",
+      "sha256": "055155858e485486dd8a21275c42a0f1698729f756b9697d1f83d3d81cc39b98",
+      "mime": "image/jpeg",
+      "bytes": 827271,
+      "width": 1440,
+      "height": 1800,
+      "alt": "What did you leave in? Genuine Veil plate redaction controls on a fictional plate marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "plate_redaction"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/plate-before.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "3c1111821f032377e08d402213388688f48222fd194e17326a9a61b3734bcb8a",
+      "caption": "The plate is easy to forget when you're choosing the best angle of a car. This comparison shows the original and the edited preview, using a fictional campaign photo.",
+      "headline": "What did you leave in?"
+    },
+    {
+      "key": "visual-first/plate-pixelate.jpg",
+      "sha256": "cab1d6ffe07971de60d3bb4a5693a085f9e509a57126a200b80d18b453922698",
+      "mime": "image/jpeg",
+      "bytes": 1222540,
+      "width": 1440,
+      "height": 1800,
+      "alt": "A little less detail. Genuine Veil plate redaction controls on a fictional plate marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "plate_redaction"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/plate-pixelate.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "e36d15cfdc7ae6403309a3061e77798ecec62f42d53ba32b1f3218ff862c251c",
+      "caption": "Pixelation changes the finish of a plate concealment. Zoom in on the result; a privacy edit is worth checking before the listing goes live.",
+      "headline": "A little less detail."
+    },
+    {
+      "key": "visual-first/plate-redact.jpg",
+      "sha256": "7abfd28d6976f4cf8290dde4a18b53e9d3e49990a9f2ce802e4c78800f47f97d",
+      "mime": "image/jpeg",
+      "bytes": 1079400,
+      "width": 1440,
+      "height": 1800,
+      "alt": "Cover the plate. Genuine Veil plate redaction controls on a fictional plate marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "plate_redaction"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/plate-redact.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "14034b3a46f03c7e8f36e773951a7de508200da9435e3b6bdee601385e2f9e7f",
+      "caption": "A solid cover makes the license plate concealment easy to see. Veil lets you review the result before you save or share the edited photo.",
+      "headline": "Cover the plate."
+    },
+    {
+      "key": "visual-first/plate-watermark.jpg",
+      "sha256": "1e094bb8bbf0f76bc5f4f2cdcb0ae277316d6005345adedfed66aad05eda5b8e",
+      "mime": "image/jpeg",
+      "bytes": 850712,
+      "width": 1440,
+      "height": 1800,
+      "alt": "Clearly for sale. Genuine Veil custom watermark controls on a fictional plate marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "custom_watermark"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/plate-watermark.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "98130ee7c0cb128a144f7610e18e75c187a4d9447437d6e7067ade75ca40c59c",
+      "caption": "A FOR SALE watermark gives a listing photo some context. Keep it readable, keep it out of the way, and don't confuse it with protection against copying.",
+      "headline": "Clearly for sale."
+    },
+    {
+      "key": "visual-first/plate-metadata.jpg",
+      "sha256": "ecf7ed1230dc0b1e2d4a9ee39f0db34cdd4c1c5574a90410b235cafa5e246c2d",
+      "mime": "image/jpeg",
+      "bytes": 683474,
+      "width": 1440,
+      "height": 1800,
+      "alt": "Ready for the listing. Genuine Veil metadata choice controls on a fictional plate marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "metadata_choice"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/plate-metadata.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "d5434b7665c1866503ec978a5039f296dff06ca8c57899feb5d01a0d4b79c7eb",
+      "caption": "Before publishing a car photo, check two things you can actually control: the details visible in the picture and your metadata export choice. They are separate checks.",
+      "headline": "Ready for the listing."
+    },
+    {
+      "key": "visual-first/coast-blur.jpg",
+      "sha256": "275f05f4296ca09aecbf8466d4a9cef8ad4af496053181c98fb27089d6183efd",
+      "mime": "image/jpeg",
+      "bytes": 941789,
+      "width": 1440,
+      "height": 1800,
+      "alt": "Your frame. Your choice. Genuine Veil manual redaction controls on a fictional coast marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "manual_redaction"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/coast-blur.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "db35fc1c381ced55ed691d1ac63158ff4830893affce91ae00cadddd471084a4",
+      "caption": "Automatic suggestions aren't the whole editor. With a manual rectangle, you can choose the part of a photo you'd like to cover yourself.",
+      "headline": "Your frame. Your choice."
+    },
+    {
+      "key": "visual-first/coast-before.jpg",
+      "sha256": "8cfa666318a8b50bee25fa7dfcedd152ea64357e0a7192f1365cfcbe8d48a82b",
+      "mime": "image/jpeg",
+      "bytes": 774077,
+      "width": 1440,
+      "height": 1800,
+      "alt": "The view can stay. Genuine Veil manual redaction controls on a fictional coast marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "manual_redaction"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/coast-before.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "879e7a932bb8b4fd5201247d68b0e9d0b0a85d9dff30d0c9001a29768193786d",
+      "caption": "Keeping a wide view doesn't mean keeping every detail visible. Compare the original with your manual edit before deciding what belongs in the shared copy.",
+      "headline": "The view can stay."
+    },
+    {
+      "key": "visual-first/coast-pixelate.jpg",
+      "sha256": "bf287e715f1b91e7e134f4a70527bdff65a46e1e369b00fcf867a4c45566eb05",
+      "mime": "image/jpeg",
+      "bytes": 1044802,
+      "width": 1440,
+      "height": 1800,
+      "alt": "Choose the detail. Genuine Veil manual redaction controls on a fictional coast marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "manual_redaction"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/coast-pixelate.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "05c40588b49e1a55dd4cae734ff8268914dfaf3c7003ca9d6b1e67609651223e",
+      "caption": "Not every detail you want to hide is a face or a license plate. A manual selection lets you apply an effect where you need it.",
+      "headline": "Choose the detail."
+    },
+    {
+      "key": "visual-first/coast-redact.jpg",
+      "sha256": "b1b681085a5f9f0b8ba015eebb8c9aeb381d6d15474f3eb176da841712afc26d",
+      "mime": "image/jpeg",
+      "bytes": 925951,
+      "width": 1440,
+      "height": 1800,
+      "alt": "Keep control of the frame. Genuine Veil manual redaction controls on a fictional coast marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "manual_redaction"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/coast-redact.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "fab2b0edf3559ffb118241d30b61bfa00aaacb31510f5f2436745c9b5c8bc993",
+      "caption": "A selected area can have a solid cover instead of a soft blur. The point is to inspect the result you chose, not to assume an automatic tool caught everything.",
+      "headline": "Keep control of the frame."
+    },
+    {
+      "key": "visual-first/coast-watermark.jpg",
+      "sha256": "a2e6920eecedcf6da8bc79bd16e999c01b24cbd42291ba7bc3775f3d33f8a6cc",
+      "mime": "image/jpeg",
+      "bytes": 763366,
+      "width": 1440,
+      "height": 1800,
+      "alt": "Put a name to it. Genuine Veil custom watermark controls on a fictional coast marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "custom_watermark"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/coast-watermark.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "70ebe0c225cb260682c07d2fbe4214d272337c55cc0dea8cb30ebb189bb02b43",
+      "caption": "A custom text mark can distinguish a preview from your clean original. This is real Veil UI on a fictional waterfront photo, with the mark positioned in the editor.",
+      "headline": "Put a name to it."
+    },
+    {
+      "key": "visual-first/coast-metadata.jpg",
+      "sha256": "af3e0b6ad5ba2630734ea96062a397d1ce4f1a0d80a0eda7981b615fe5523053",
+      "mime": "image/jpeg",
+      "bytes": 646673,
+      "width": 1440,
+      "height": 1800,
+      "alt": "Share the scenery. Genuine Veil metadata choice controls on a fictional coast marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "metadata_choice"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/coast-metadata.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "89dbe7e74933f139ed15cfbd5962c856cb032e8d340c2bb98b8353ea972b1992",
+      "caption": "A place can be obvious in a photograph even after location metadata is removed. Use the export setting, and still think about what the scene itself reveals.",
+      "headline": "Share the scenery."
+    },
+    {
+      "key": "visual-first/document-blur.jpg",
+      "sha256": "7fad2f21e4fa56c3d80299c71b7482b86cf957c1fba2acdb0844c6b5fd109f0b",
+      "mime": "image/jpeg",
+      "bytes": 754391,
+      "width": 1440,
+      "height": 1800,
+      "alt": "The whole card? No. Genuine Veil manual redaction controls on a fictional document marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "manual_redaction"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/document-blur.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "039c81b718fb2c655b148111a7225397e165b3bcdfa8eb73d88b44632b8c4064",
+      "caption": "You can keep the useful part of a document photo while selecting a smaller area to hide. This demo uses a fictional reservation card and Veil's manual tool.",
+      "headline": "The whole card? No."
+    },
+    {
+      "key": "visual-first/document-before.jpg",
+      "sha256": "2ff46222c87b4a4ad4648fa2a42071b22774a0de99982e8fca8c0e52652ed636",
+      "mime": "image/jpeg",
+      "bytes": 595657,
+      "width": 1440,
+      "height": 1800,
+      "alt": "Check the small print. Genuine Veil manual redaction controls on a fictional document marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "manual_redaction"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/document-before.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "8d8d985012890802d1686bf3b3bf0ea00d306e5b27c9bdfec41e31d3ded1df0b",
+      "caption": "Names and booking references don't become less personal because they're printed in small type. Take a second look before sending a document photo.",
+      "headline": "Check the small print."
+    },
+    {
+      "key": "visual-first/document-pixelate.jpg",
+      "sha256": "00a00f949a842fa649f2c5a70db0e5745213a294b0ee6bcddc299fc582646cb7",
+      "mime": "image/jpeg",
+      "bytes": 877569,
+      "width": 1440,
+      "height": 1800,
+      "alt": "Select what matters. Genuine Veil manual redaction controls on a fictional document marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "manual_redaction"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/document-pixelate.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "1aafa413f4185cd661eb2cd0059476ad76b598e46d8aef112c611ad5531f389d",
+      "caption": "For a detail that needs your judgment, draw a manual selection and review its coverage. The tool doesn't know which piece of information you meant to keep private.",
+      "headline": "Select what matters."
+    },
+    {
+      "key": "visual-first/document-redact.jpg",
+      "sha256": "552f39ed95e2b47e0da929e2ae14dfd54af59e64eb0f39fef5e14269d51c74ff",
+      "mime": "image/jpeg",
+      "bytes": 755221,
+      "width": 1440,
+      "height": 1800,
+      "alt": "Less to read. Genuine Veil manual redaction controls on a fictional document marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "manual_redaction"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/document-redact.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "ba4566b96595d40abb399281f76fcad692d654a56d08de812cc040f6bb5c9647",
+      "caption": "A solid redaction is useful when you want an area covered rather than softened. Make sure the selection covers the complete detail, including its edges.",
+      "headline": "Less to read."
+    },
+    {
+      "key": "visual-first/document-watermark.jpg",
+      "sha256": "1db3efae1249a512eddf6ec484cf163a7dc05f9f51988378c541b51cf2cdeae8",
+      "mime": "image/jpeg",
+      "bytes": 605063,
+      "width": 1440,
+      "height": 1800,
+      "alt": "For review only. Genuine Veil custom watermark controls on a fictional document marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "custom_watermark"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/document-watermark.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "953019d4459487c30da66af24fc4e3b33a4594848ca33506e80ce2f51a78c5a0",
+      "caption": "REVIEW COPY is a useful two-word message on a draft. Veil's custom watermark is text you choose; it isn't a digital-rights system or a promise that a file can't be copied.",
+      "headline": "For review only."
+    },
+    {
+      "key": "visual-first/document-metadata.jpg",
+      "sha256": "9d4ebe992c53b595402c311b66c417b239b757278eeef5881947328c29bb549f",
+      "mime": "image/jpeg",
+      "bytes": 484105,
+      "width": 1440,
+      "height": 1800,
+      "alt": "One last check. Genuine Veil metadata choice controls on a fictional document marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "metadata_choice"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/document-metadata.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "1d3da249f8ce1f9ba0847489cf9c116757064969d762eaa5a3be30dd12ee814e",
+      "caption": "An edited document photo deserves two reviews: the visible redaction and the export settings. You can choose Remove metadata in Veil before saving the processed copy.",
+      "headline": "One last check."
+    },
+    {
+      "key": "visual-first/night-blur.jpg",
+      "sha256": "467236749f962ef67095f5376ee7bb7a291da899aaa58285bdbd5bb7957c1cfe",
+      "mime": "image/jpeg",
+      "bytes": 466996,
+      "width": 1440,
+      "height": 1800,
+      "alt": "A good night out. Genuine Veil face blur controls on a fictional night marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "face_blur"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/night-blur.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "d44a1d278b94e385ec31398ada9a56c0e1a89a82b48b9da3350ebb7c668bc923",
+      "caption": "A night out can be a good memory without being a public roll call. Talk about sharing the photo, and review any face edits before you post it.",
+      "headline": "A good night out."
+    },
+    {
+      "key": "visual-first/night-before.jpg",
+      "sha256": "e41dd3c6457e6f5196ac6155c8d86f9b3216f5cc6a1bce1911e7c9032c0b9c9e",
+      "mime": "image/jpeg",
+      "bytes": 437258,
+      "width": 1440,
+      "height": 1800,
+      "alt": "Not everyone wants a tag. Genuine Veil face blur controls on a fictional night marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "face_blur"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/night-before.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "ab82e15e33604f7391b78bd47c1820a71f28889dea290a527d03cecefa7bf3af",
+      "caption": "No tag doesn't necessarily mean no identification. Faces, clothes and surroundings all provide context. Editing a photo is one part of a conversation about sharing it.",
+      "headline": "Not everyone wants a tag."
+    },
+    {
+      "key": "visual-first/night-pixelate.jpg",
+      "sha256": "e62ade2b12c318acabea6d0c74c05e482c82d7c000fad0bc8b757daf0f4bf6d8",
+      "mime": "image/jpeg",
+      "bytes": 491516,
+      "width": 1440,
+      "height": 1800,
+      "alt": "A different finish. Genuine Veil face blur controls on a fictional night marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "face_blur"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/night-pixelate.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "becde824ef796ebb9df25f3c217ec56a887760497b346b19866f88da8f771ff2",
+      "caption": "Want a different look from a soft blur? Here's pixelation on a demo evening photo in Veil. Check each face, especially when people are close together.",
+      "headline": "A different finish."
+    },
+    {
+      "key": "visual-first/night-redact.jpg",
+      "sha256": "c56883c9ba88c6a8dfa0e8aa654f38de9988e08255eaf0938a8d0a544ee0acf5",
+      "mime": "image/jpeg",
+      "bytes": 450212,
+      "width": 1440,
+      "height": 1800,
+      "alt": "Decide what stays. Genuine Veil face blur controls on a fictional night marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "face_blur"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/night-redact.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "c2bde78270d3e2fd7de15c879706d361f603945c60c306d0b0ecffb33d4224d6",
+      "caption": "The lighting can stay. The faces don't have to. This preview shows a solid redaction effect applied in the actual Veil editor.",
+      "headline": "Decide what stays."
+    },
+    {
+      "key": "visual-first/night-watermark.jpg",
+      "sha256": "469c6f5cdd8cb75108f606d669380417def09afda0aad851985aed29fefe9ca3",
+      "mime": "image/jpeg",
+      "bytes": 370515,
+      "width": 1440,
+      "height": 1800,
+      "alt": "A preview, clearly. Genuine Veil custom watermark controls on a fictional night marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "custom_watermark"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/night-watermark.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "2e2320b3feeeef386588a6968fdb2d92ad3e8ca92cb3d474707c9beb3c9b1f8f",
+      "caption": "The group chat can have a preview before anything goes public. A custom text mark helps make that clear; it doesn't replace asking whether everyone is comfortable with the post.",
+      "headline": "A preview, clearly."
+    },
+    {
+      "key": "visual-first/night-metadata.jpg",
+      "sha256": "2fc4a682930fc49f93b488c598e58c625079f090e06f0cd8e6deb673003f00c7",
+      "mime": "image/jpeg",
+      "bytes": 371825,
+      "width": 1440,
+      "height": 1800,
+      "alt": "Before the goodnight post. Genuine Veil metadata choice controls on a fictional night marketing photograph.",
+      "approved": true,
+      "feature_refs": [
+        "metadata_choice"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/content/visuals/captures/night-metadata.png",
+        "marketing/threads-growth-engine/content/visuals/copy.json"
+      ],
+      "source_sha256": "98d6ec982cde1dc0bed4ba8da9631b756c71befe0a3a5b3a40466e8d560ef6bd",
+      "caption": "Last check before sharing the evening photo: faces, details in the scene, and the metadata choice. A few deliberate seconds can make the shared copy feel more considered.",
+      "headline": "Before the goodnight post."
+    },
+    {
+      "key": "visual-first/driver-demo.mp4",
+      "sha256": "6d85eb1149c3dda94deec677220b18b84cca65ec9fbd81134a5b947be05f65e8",
+      "mime": "video/mp4",
+      "bytes": 422664,
+      "width": 720,
+      "height": 1280,
+      "alt": "Actual iOS Simulator recording showing original comparison and privacy effect controls in Veil. Fictional driver photo.",
+      "approved": true,
+      "feature_refs": [
+        "face_blur"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/scripts/capture-visuals.swift",
+        "marketing/threads-growth-engine/content/visuals/captures/driver-before.png"
+      ],
+      "poster": "visual-first/driver-blur.jpg",
+      "caption": "A quick look at the real editor: compare the original, then try a different face effect. This is an iOS Simulator recording with a fictional campaign photo.",
+      "headline": "Recorded in Veil",
+      "duration_seconds": 12.021355
+    },
+    {
+      "key": "visual-first/plate-demo.mp4",
+      "sha256": "ad73f45e147447a9cc05c2241f541ef54bf1bd04f6a4d842b008fdc281529d93",
+      "mime": "video/mp4",
+      "bytes": 627520,
+      "width": 720,
+      "height": 1280,
+      "alt": "Actual iOS Simulator recording showing original comparison and privacy effect controls in Veil. Fictional plate photo.",
+      "approved": true,
+      "feature_refs": [
+        "plate_redaction"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/scripts/capture-visuals.swift",
+        "marketing/threads-growth-engine/content/visuals/captures/plate-before.png"
+      ],
+      "poster": "visual-first/plate-blur.jpg",
+      "caption": "A license plate is a small part of a car picture, but an easy detail to leave readable. Here is the actual plate-editing workflow in Veil, using a demo photo.",
+      "headline": "Recorded in Veil",
+      "duration_seconds": 12.021355
+    },
+    {
+      "key": "visual-first/document-demo.mp4",
+      "sha256": "181428e7ac211d054c28bce2a9b0d2a2d3da4bbf8623dd12d8d398b72053ef5a",
+      "mime": "video/mp4",
+      "bytes": 472082,
+      "width": 720,
+      "height": 1280,
+      "alt": "Actual iOS Simulator recording showing original comparison and privacy effect controls in Veil. Fictional document photo.",
+      "approved": true,
+      "feature_refs": [
+        "manual_redaction"
+      ],
+      "sources": [
+        "marketing/threads-growth-engine/scripts/capture-visuals.swift",
+        "marketing/threads-growth-engine/content/visuals/captures/document-before.png"
+      ],
+      "poster": "visual-first/document-blur.jpg",
+      "caption": "Manual editing means you choose the area. This short recording shows the real comparison and effect controls on a fictional reservation photo.",
+      "headline": "Recorded in Veil",
+      "duration_seconds": 12.021355
+    }
+  ],
+  "replacements": [
+    {
+      "target_id": "veil-20261204-06",
+      "target_revision": "e9c88f986e0d0d7ae3e4abb0152d7dc1f136c1feccfbd7160849c3a125ef194a",
+      "scheduled_at": "2026-12-21T15:01:00.000Z",
+      "previous_text": "A clear car photo does not need a readable plate. Veil can cover license plates. This staged example shows the real Plates interface. Detection can miss details; check the plate, reflections, and the saved copy before posting.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "text": "The car can be the star of the photo. The person in the driver's seat doesn't have to be. This is the face-blur preview in Veil.\n\nVeil for iPhone: https://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "category": "everyday",
+      "feature_refs": [
+        "face_blur"
+      ],
+      "media_keys": [
+        "visual-first/driver-blur.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261204-07",
+      "target_revision": "cd116b0168e76235bdbd2a0158e549d3671ed276be6e7dc549181de8b1c7396e",
+      "scheduled_at": "2026-12-21T20:31:00.000Z",
+      "previous_text": "When you list something online, do you make a special photo for the listing or reuse a photo you already have?",
+      "text": "A car listing needs a good look at the car. It usually doesn't need a readable license plate. Check the edited copy at full size before posting the ad.",
+      "category": "everyday",
+      "feature_refs": [
+        "plate_redaction"
+      ],
+      "media_keys": [
+        "visual-first/plate-blur.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261205-04",
+      "target_revision": "a661c314e463d648c980711de0231522051b237e2dcf12841a62d30a438d411e",
+      "scheduled_at": "2026-12-22T01:55:00.000Z",
+      "previous_text": "The photo: one very nice coffee. The background: an unsolicited quarterly planning document.",
+      "text": "You wanted to share the coffee. Your friend may not want to share a public appearance. Ask first; editing a copy gives you another option.",
+      "category": "everyday",
+      "feature_refs": [
+        "face_blur"
+      ],
+      "media_keys": [
+        "visual-first/cafe-blur.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261205-05",
+      "target_revision": "07ab2b316cadd3454afaf5c2b045c962713ca1e437acd98acb400aa349598b65",
+      "scheduled_at": "2026-12-22T15:08:00.000Z",
+      "previous_text": "Picture a handmade gift beside a roll of wrapping paper and a delivery label. Before the photo goes online, cover the address with a solid shape. The gift can have its moment without the label getting one too.",
+      "text": "You can keep the useful part of a document photo while selecting a smaller area to hide. This demo uses a fictional reservation card and Veil's manual tool.",
+      "category": "everyday",
+      "feature_refs": [
+        "manual_redaction"
+      ],
+      "media_keys": [
+        "visual-first/document-blur.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261205-07",
+      "target_revision": "8cba076cc1c964f4a2b9974fa4562bffc778c2aee2188cb99097e9591723cec8",
+      "scheduled_at": "2026-12-22T20:18:00.000Z",
+      "previous_text": "What is easier to forget in a photo: something in the background, or information you cannot see in the pixels?",
+      "text": "A night out can be a good memory without being a public roll call. Talk about sharing the photo, and review any face edits before you post it.",
+      "category": "everyday",
+      "feature_refs": [
+        "face_blur"
+      ],
+      "media_keys": [
+        "visual-first/night-blur.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261206-01",
+      "target_revision": "ff2b70769842e1cfb9f302d4ff68f838d1a403df03b2ef282d88017f50cd4d83",
+      "scheduled_at": "2026-12-23T01:57:00.000Z",
+      "previous_text": "That birthday picture might include a school logo, a name tag, or the street outside. If children are in the frame, take an extra moment with those details and the adults responsible for them.",
+      "text": "A quick look at the real editor: compare the original, then try a different face effect. This is an iOS Simulator recording with a fictional campaign photo.",
+      "category": "product",
+      "feature_refs": [
+        "face_blur"
+      ],
+      "media_keys": [
+        "visual-first/driver-demo.mp4"
+      ]
+    },
+    {
+      "target_id": "veil-20261206-04",
+      "target_revision": "5f3a707cdb9a6ca6f7b8acf265440b9fb414615b43e0d83ee9e04dcf417886d6",
+      "scheduled_at": "2026-12-23T14:56:00.000Z",
+      "previous_text": "“Can you send the original?” is a question that deserves a second look at what is actually in the original.",
+      "text": "Automatic suggestions aren't the whole editor. With a manual rectangle, you can choose the part of a photo you'd like to cover yourself.",
+      "category": "everyday",
+      "feature_refs": [
+        "manual_redaction"
+      ],
+      "media_keys": [
+        "visual-first/coast-blur.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261206-05",
+      "target_revision": "0fa9401dcee9344b75ed8f3b5d111527ff2a0b2dbe60f2bbe95478327751be03",
+      "scheduled_at": "2026-12-23T20:16:00.000Z",
+      "previous_text": "Suppose a weekend activity produces a photo you would like to share, with other children in the background. Check with their parents or guardians first. A crop or edited copy is useful only if it respects what they agreed to.",
+      "text": "Same photo, different audience. A before-and-after check is a useful pause between taking a picture and sharing it with people who weren't there.",
+      "category": "story",
+      "feature_refs": [
+        "face_blur"
+      ],
+      "media_keys": [
+        "visual-first/driver-before.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261207-02",
+      "target_revision": "59f59ef88e138ae5cbfbefc96e57b9f8c1365f1b3a1e05e7fb69cc82807eb49e",
+      "scheduled_at": "2026-12-24T15:03:00.000Z",
+      "previous_text": "A blurred preview is not the final check. Open the exported image and look at the areas you meant to conceal, including the edges of every cover.",
+      "text": "The plate is easy to forget when you're choosing the best angle of a car. This comparison shows the original and the edited preview, using a fictional campaign photo.",
+      "category": "story",
+      "feature_refs": [
+        "plate_redaction"
+      ],
+      "media_keys": [
+        "visual-first/plate-before.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261207-05",
+      "target_revision": "1e2a9ba7f50ffaf54827becd87cfea2205dce2a30faa73255d923b015e4217cb",
+      "scheduled_at": "2026-12-24T20:20:00.000Z",
+      "previous_text": "That booking screenshot has the fun part of a trip and the reference number in the same frame. Share the destination if you want to; cover the code and barcode first. Editing the picture does not secure the booking itself.",
+      "text": "A café photo has a lot going on: faces, reflections, the table behind you. Compare the original with the edited preview instead of trusting a quick glance.",
+      "category": "story",
+      "feature_refs": [
+        "face_blur"
+      ],
+      "media_keys": [
+        "visual-first/cafe-before.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261208-01",
+      "target_revision": "56c986c94de251b43b10654c1fab93bd261ed709f3a1a2f90a336115b13017ec",
+      "scheduled_at": "2026-12-25T14:53:00.000Z",
+      "previous_text": "If a photo includes a document, check more than the headline. Signatures, account numbers, QR codes, and margin notes can all be readable in the full-size copy.",
+      "text": "Names and booking references don't become less personal because they're printed in small type. Take a second look before sending a document photo.",
+      "category": "story",
+      "feature_refs": [
+        "manual_redaction"
+      ],
+      "media_keys": [
+        "visual-first/document-before.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261208-02",
+      "target_revision": "f3baba829e2fd6fc722f4a1ffa820f412e61a5d61bf4ff0728f9e2797db95afa",
+      "scheduled_at": "2026-12-25T20:26:00.000Z",
+      "previous_text": "The photo you post does not need every detail your camera saved. Decide what serves the story, and review the rest before it leaves your phone.",
+      "text": "No tag doesn't necessarily mean no identification. Faces, clothes and surroundings all provide context. Editing a photo is one part of a conversation about sharing it.",
+      "category": "story",
+      "feature_refs": [
+        "face_blur"
+      ],
+      "media_keys": [
+        "visual-first/night-before.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261208-06",
+      "target_revision": "751372f7e334fdd384635df1d9ad5169e9714b9ec157da8cea75d5d46f000543",
+      "scheduled_at": "2026-12-26T15:04:00.000Z",
+      "previous_text": "A document needs more than a quick glance. Veil has manual rectangle, ellipse, and brush tools. Check names, signatures, codes, headers, and footers. Use a solid cover for text you need to conceal, then inspect the saved copy.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "text": "Keeping a wide view doesn't mean keeping every detail visible. Compare the original with your manual edit before deciding what belongs in the shared copy.\n\nVeil for iPhone: https://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "category": "story",
+      "feature_refs": [
+        "manual_redaction"
+      ],
+      "media_keys": [
+        "visual-first/coast-before.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261209-02",
+      "target_revision": "70c84549b69b10bcd088917d11efef8473069267a9f3b54d5da1c0d998e7cf6b",
+      "scheduled_at": "2026-12-26T20:29:00.000Z",
+      "previous_text": "When sharing a draft, choose watermark wording that tells the recipient what it is: “Draft,” “Sample,” or your name. Avoid putting sensitive information into the watermark itself.",
+      "text": "Blur and pixelation leave different-looking results. Try the view you prefer, then look closely at the face before you share the copy.",
+      "category": "product",
+      "feature_refs": [
+        "face_blur"
+      ],
+      "media_keys": [
+        "visual-first/driver-pixelate.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261209-05",
+      "target_revision": "f7f2f33e1583b4cfa6b00c40245fcbf8ed4fb5d6ac9378d86f3bf038f50f603a",
+      "scheduled_at": "2026-12-27T15:15:00.000Z",
+      "previous_text": "Sending an illustration preview? A visible Sample label tells the recipient what it is. It does not stop copying, but it can save a long email explaining which version they are looking at.",
+      "text": "Pixelation changes the finish of a plate concealment. Zoom in on the result; a privacy edit is worth checking before the listing goes live.",
+      "category": "product",
+      "feature_refs": [
+        "plate_redaction"
+      ],
+      "media_keys": [
+        "visual-first/plate-pixelate.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261209-06",
+      "target_revision": "a8fcc9144378e56d1c9118ef87fe3b04de52a86876c12eb622e46e82e08086d6",
+      "scheduled_at": "2026-12-27T20:39:00.000Z",
+      "previous_text": "A preview label can save a little confusion. Veil can add a custom text watermark. Use Draft, Sample, or your name, and check its placement before saving. It becomes part of the exported image; it does not prevent copying.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "text": "Good light, good coffee, a little less identifying detail. Pixelation is one of the effects you can try on selected faces in Veil.\n\nVeil for iPhone: https://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "category": "product",
+      "feature_refs": [
+        "face_blur"
+      ],
+      "media_keys": [
+        "visual-first/cafe-pixelate.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261210-01",
+      "target_revision": "d3445dbea4e861a28604d67de987ec1350fa01b540bf7781e62cd4e87e110c2b",
+      "scheduled_at": "2026-12-28T15:01:00.000Z",
+      "previous_text": "Before posting a home project, check windows, door numbers, mail, and reflections. A room photo can show more of the neighborhood than you planned.",
+      "text": "For a detail that needs your judgment, draw a manual selection and review its coverage. The tool doesn't know which piece of information you meant to keep private.",
+      "category": "product",
+      "feature_refs": [
+        "manual_redaction"
+      ],
+      "media_keys": [
+        "visual-first/document-pixelate.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261210-02",
+      "target_revision": "f6e5023723a0125886842efe0b331b6c546776d629a58db0b663f229ef7921cd",
+      "scheduled_at": "2026-12-28T20:32:00.000Z",
+      "previous_text": "A location choice is worth reviewing even when a photo has no visible address. What is inside the image and what is attached to the file are separate checks.",
+      "text": "Want a different look from a soft blur? Here's pixelation on a demo evening photo in Veil. Check each face, especially when people are close together.",
+      "category": "product",
+      "feature_refs": [
+        "face_blur"
+      ],
+      "media_keys": [
+        "visual-first/night-pixelate.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261210-07",
+      "target_revision": "478a52ce8bc785dcf77b21fa2d4f7e0d34755011a9fc01dabf08d09cc4793bb5",
+      "scheduled_at": "2026-12-29T14:47:00.000Z",
+      "previous_text": "What is your most overlooked photo background: windows, mirrors, mail, or the screen across the room?",
+      "text": "A license plate is a small part of a car picture, but an easy detail to leave readable. Here is the actual plate-editing workflow in Veil, using a demo photo.",
+      "category": "product",
+      "feature_refs": [
+        "plate_redaction"
+      ],
+      "media_keys": [
+        "visual-first/plate-demo.mp4"
+      ]
+    },
+    {
+      "target_id": "veil-20261211-01",
+      "target_revision": "349a12042d557d94167ca83cd6469bef962b7111480a5b7ab5c8cc31f19caa7b",
+      "scheduled_at": "2026-12-29T20:23:00.000Z",
+      "previous_text": "A team shirt, a stadium sign, and a location tag can tell a bigger story together than each detail does alone. Review the combination, not just one item at a time.",
+      "text": "Not every detail you want to hide is a face or a license plate. A manual selection lets you apply an effect where you need it.",
+      "category": "product",
+      "feature_refs": [
+        "manual_redaction"
+      ],
+      "media_keys": [
+        "visual-first/coast-pixelate.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261211-06",
+      "target_revision": "a367bd181fcffeeb0dba15f20eccdc8b8a8bcb0aa69cf011afe17eeb19128c7a",
+      "scheduled_at": "2026-12-30T14:59:00.000Z",
+      "previous_text": "Automatic detection is a starting point. Veil can blur faces. Check the whole frame, then use manual tools for any missed details. A face edit is part of reviewing the image, not a promise of anonymity.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "text": "When a soft blur isn't the look you want, a solid cover is another option. Here it is on a demo photo in Veil.\n\nVeil for iPhone: https://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "category": "everyday",
+      "feature_refs": [
+        "face_blur"
+      ],
+      "media_keys": [
+        "visual-first/driver-redact.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261211-07",
+      "target_revision": "d0cfdb2c7df25c5babf2a59226de0a41230b79efed8f5787463dbccb84bb9e04",
+      "scheduled_at": "2026-12-30T20:22:00.000Z",
+      "previous_text": "Do you have a designated person who checks the group photo before it goes online, or does everybody give it a quick look?",
+      "text": "A solid cover makes the license plate concealment easy to see. Veil lets you review the result before you save or share the edited photo.",
+      "category": "everyday",
+      "feature_refs": [
+        "plate_redaction"
+      ],
+      "media_keys": [
+        "visual-first/plate-redact.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261212-02",
+      "target_revision": "5b5e63395ed1dc403eab24e75ccb4b8f99f6d6e621f4105f7371ab704066d187",
+      "scheduled_at": "2026-12-31T14:47:00.000Z",
+      "previous_text": "A useful sharing habit: decide who needs the full image and who just needs the relevant part. Different audiences can get different copies.",
+      "text": "Cropping isn't always the answer. Sometimes you'd like to keep the whole scene and cover one part of it. This example uses a solid redaction effect.",
+      "category": "everyday",
+      "feature_refs": [
+        "face_blur"
+      ],
+      "media_keys": [
+        "visual-first/cafe-redact.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261212-04",
+      "target_revision": "869403653a48afdd275ec7d1ffd1e5c6ae787649cc139e1b3110dd351e75afec",
+      "scheduled_at": "2026-12-31T20:21:00.000Z",
+      "previous_text": "For a small business packing an order, the finished box makes a nice photo. The customer's address label deserves a separate check. Cover it before sharing the packaging, even when the box itself is the story.",
+      "text": "A solid redaction is useful when you want an area covered rather than softened. Make sure the selection covers the complete detail, including its edges.",
+      "category": "everyday",
+      "feature_refs": [
+        "manual_redaction"
+      ],
+      "media_keys": [
+        "visual-first/document-redact.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261212-06",
+      "target_revision": "2306848217f4b4ed9c12a11006f9673971b231ba06b18a83c20b11217fcfbf09",
+      "scheduled_at": "2027-01-01T14:58:00.000Z",
+      "previous_text": "Your first sale deserves a little celebration. If you share a confirmation screenshot, keep the customer's name and contact details out of it. Crop or cover what is unrelated, then inspect the final copy at full size.",
+      "text": "The lighting can stay. The faces don't have to. This preview shows a solid redaction effect applied in the actual Veil editor.",
+      "category": "everyday",
+      "feature_refs": [
+        "face_blur"
+      ],
+      "media_keys": [
+        "visual-first/night-redact.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261212-07",
+      "target_revision": "01e701ea68708a6002cf4346eb7a8aef0b61a458117a9b0a617cb95446dc5dda",
+      "scheduled_at": "2027-01-01T20:30:00.000Z",
+      "previous_text": "What is a small sharing habit you picked up from a friend that you now use without thinking?",
+      "text": "A selected area can have a solid cover instead of a soft blur. The point is to inspect the result you chose, not to assume an automatic tool caught everything.",
+      "category": "everyday",
+      "feature_refs": [
+        "manual_redaction"
+      ],
+      "media_keys": [
+        "visual-first/coast-redact.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261213-02",
+      "target_revision": "28ef7bd26e1b03800ac2f606902b31279162cb5954eeba12c1b00821243e48a2",
+      "scheduled_at": "2027-01-02T15:03:00.000Z",
+      "previous_text": "If you reuse an old photo, review it again for the new audience. The image stayed the same; where it is going may have changed.",
+      "text": "Sending a picture for someone to review? A small custom watermark can make the purpose clear without turning your message into a paragraph.",
+      "category": "product",
+      "feature_refs": [
+        "custom_watermark"
+      ],
+      "media_keys": [
+        "visual-first/driver-watermark.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261213-04",
+      "target_revision": "aba5ff5d005ce5eed3d53a0148333b929d87c19e46854ab304d99b3b5aebeae7",
+      "scheduled_at": "2027-01-02T20:42:00.000Z",
+      "previous_text": "Ready to ask a public forum for feedback on a prototype? Check the sticky notes around it first. A project code on the desk can end up just as readable as the object you actually want people to discuss.",
+      "text": "A FOR SALE watermark gives a listing photo some context. Keep it readable, keep it out of the way, and don't confuse it with protection against copying.",
+      "category": "product",
+      "feature_refs": [
+        "custom_watermark"
+      ],
+      "media_keys": [
+        "visual-first/plate-watermark.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261213-06",
+      "target_revision": "12648c820cf81de404fa4481443d7750b2deea8b6302713113a72d7a3f9bceea",
+      "scheduled_at": "2027-01-03T15:12:00.000Z",
+      "previous_text": "Before sharing an event setup photo, take a look at the signup sheet on the table. Small text can be easy to miss in a thumbnail. Review the full-size copy so the update does not also become a list of contact details.",
+      "text": "A watermark can say what a picture is for: a preview, a draft, a review copy. It can't stop someone taking a screenshot. Set expectations without promising magic.",
+      "category": "product",
+      "feature_refs": [
+        "custom_watermark"
+      ],
+      "media_keys": [
+        "visual-first/cafe-watermark.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261213-07",
+      "target_revision": "0058ed4ccee1686439c74d249f39b119859fc3b7723486e80db7d010d43f815b",
+      "scheduled_at": "2027-01-03T20:40:00.000Z",
+      "previous_text": "When you ask someone to review a photo before posting, what do you ask them to look for first?",
+      "text": "REVIEW COPY is a useful two-word message on a draft. Veil's custom watermark is text you choose; it isn't a digital-rights system or a promise that a file can't be copied.",
+      "category": "product",
+      "feature_refs": [
+        "custom_watermark"
+      ],
+      "media_keys": [
+        "visual-first/document-watermark.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261214-02",
+      "target_revision": "fd23a2cc40ba3c687f0b73e7b0e370a2290a5ffcdecdd6f4bd830bf260914a60",
+      "scheduled_at": "2027-01-04T15:13:00.000Z",
+      "previous_text": "A disappearing message is still a shared image. Make the same careful copy you would be comfortable sending without a timer.",
+      "text": "The group chat can have a preview before anything goes public. A custom text mark helps make that clear; it doesn't replace asking whether everyone is comfortable with the post.",
+      "category": "product",
+      "feature_refs": [
+        "custom_watermark"
+      ],
+      "media_keys": [
+        "visual-first/night-watermark.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261214-04",
+      "target_revision": "2786222c6ddb4fbae0116be41372af5248cb6f8c39af85103cf538f4dece8364",
+      "scheduled_at": "2027-01-04T20:22:00.000Z",
+      "previous_text": "Want to share a favorite hiking trail without showing your regular parking spot? Check the map screenshot, visible landmarks, and location metadata separately. Each can reveal something the other checks will miss.",
+      "text": "Manual editing means you choose the area. This short recording shows the real comparison and effect controls on a fictional reservation photo.",
+      "category": "product",
+      "feature_refs": [
+        "manual_redaction"
+      ],
+      "media_keys": [
+        "visual-first/document-demo.mp4"
+      ]
+    },
+    {
+      "target_id": "veil-20261214-06",
+      "target_revision": "f6d9ef8b2fff1d336e430e3416591e7b51c005dbc5b755260925a78bd45da0fb",
+      "scheduled_at": "2027-01-05T15:00:00.000Z",
+      "previous_text": "A behind-the-scenes photo can show your creative process and a client name on a folder. Before posting, check labels as well as faces. You can show the work without putting every detail of the workspace on display.",
+      "text": "A custom text mark can distinguish a preview from your clean original. This is real Veil UI on a fictional waterfront photo, with the mark positioned in the editor.",
+      "category": "product",
+      "feature_refs": [
+        "custom_watermark"
+      ],
+      "media_keys": [
+        "visual-first/coast-watermark.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261214-07",
+      "target_revision": "89559b2f758ee1a572dae43cdc93721079d6402fdab18829201a0463ff9d5e48",
+      "scheduled_at": "2027-01-05T20:29:00.000Z",
+      "previous_text": "Do you turn off location tagging before taking photos, review location before sharing, or use a mix depending on the situation?",
+      "text": "The picture isn't the only thing you're sending. Veil's metadata screen lets you choose Remove before exporting the edited copy. The original stays unchanged.",
+      "category": "everyday",
+      "feature_refs": [
+        "metadata_choice"
+      ],
+      "media_keys": [
+        "visual-first/driver-metadata.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261215-02",
+      "target_revision": "d78ae0a35c03cabca6c6adeb5cd847fc2479aee2f5acc98307907ae82f2ad7d6",
+      "scheduled_at": "2027-01-06T15:13:00.000Z",
+      "previous_text": "A saved edit deserves a last look, especially if you changed the crop or rotation. Check the details you meant to conceal in the final orientation.",
+      "text": "Before publishing a car photo, check two things you can actually control: the details visible in the picture and your metadata export choice. They are separate checks.",
+      "category": "everyday",
+      "feature_refs": [
+        "metadata_choice"
+      ],
+      "media_keys": [
+        "visual-first/plate-metadata.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261215-03",
+      "target_revision": "dc2e8956fadca34b20ddc35128d1a42a74c6d16bf29a17cf8d55beaf2ed6e55a",
+      "scheduled_at": "2027-01-06T20:27:00.000Z",
+      "previous_text": "Good privacy habits can be pleasantly boring: look closely, share the useful version, repeat. No dramatic soundtrack required.",
+      "text": "Removing embedded metadata doesn't need to change the way a photo looks. The useful part is making the export choice deliberately, rather than assuming the next app will do it.",
+      "category": "everyday",
+      "feature_refs": [
+        "metadata_choice"
+      ],
+      "media_keys": [
+        "visual-first/cafe-metadata.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261215-05",
+      "target_revision": "d201a8d8525f185a96cd09d9f8c024ab4fa294a7e28db3f65a67dcf995eb4532",
+      "scheduled_at": "2027-01-07T14:56:00.000Z",
+      "previous_text": "Some photos need a beautiful color grade. Some need a rectangle over a shipping label. Art has range.",
+      "text": "An edited document photo deserves two reviews: the visible redaction and the export settings. You can choose Remove metadata in Veil before saving the processed copy.",
+      "category": "everyday",
+      "feature_refs": [
+        "metadata_choice"
+      ],
+      "media_keys": [
+        "visual-first/document-metadata.jpg"
+      ]
+    },
+    {
+      "target_id": "veil-20261215-06",
+      "target_revision": "c7ee797d9f9e281a3cc967d9a70371e59e890916c41840a7ad96f3cfd8dd7502",
+      "scheduled_at": "2027-01-07T20:25:00.000Z",
+      "previous_text": "Making a photo collage? Check each tile at full size before reviewing the whole grid. A readable name badge can disappear in the small preview and reappear when someone opens the posted image.",
+      "text": "Last check before sharing the evening photo: faces, details in the scene, and the metadata choice. A few deliberate seconds can make the shared copy feel more considered.",
+      "category": "everyday",
+      "feature_refs": [
+        "metadata_choice"
+      ],
+      "media_keys": [
+        "visual-first/night-metadata.jpg"
+      ]
+    }
+  ]
+}
