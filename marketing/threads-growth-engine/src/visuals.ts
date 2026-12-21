@@ -188,7 +188,7 @@ export async function visualReview(env: Env) {
   };
 }
 function campaign(text: string, previous: string | null) {
-  const links = text.match(/https?:\/\/[^\s)]+/g) || [];
+  const links = text.match(/https?:\/\/[^\s)]+/gi) || [];
   const link = links[0] || null;
   if (links.length > 1 || link !== previous)
     throw new Fault("visual_campaign_changed", 409);

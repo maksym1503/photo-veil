@@ -7,7 +7,7 @@
   "media": [
     {
       "key": "visual-first/driver-blur.jpg",
-      "sha256": "6e255f7e3841e7f7ca45882d910b5642df281fe93bbea3d8bc63d4d5b0ccc832",
+      "sha256": "07884e54bc4a2f6c878f00b299bf0b84d976969083dd4ead0c4d62d35573bf90",
       "mime": "image/jpeg",
       "bytes": 645035,
       "width": 1440,
@@ -27,7 +27,7 @@
     },
     {
       "key": "visual-first/driver-before.jpg",
-      "sha256": "e3b61c6ccc2df9d98af93c4a03f20ab2c92d44b3f02494de7eef05eadcbc3b91",
+      "sha256": "d4e1ee9ef980531d0a09dafa7fe3ab7511daab0b6f23d0de1f9b5f3213d1117e",
       "mime": "image/jpeg",
       "bytes": 568287,
       "width": 1440,
@@ -47,7 +47,7 @@
     },
     {
       "key": "visual-first/driver-pixelate.jpg",
-      "sha256": "760c5109097e96432c186192c30ac98aeb7230fd0d89c9082b2e0f095ecaf9ae",
+      "sha256": "6acd61ad39a75839f76075c44426d3f73d5e7722acbf2d148170c21e077be0b0",
       "mime": "image/jpeg",
       "bytes": 709173,
       "width": 1440,
@@ -67,7 +67,7 @@
     },
     {
       "key": "visual-first/driver-redact.jpg",
-      "sha256": "b95a4aa002dae6896a6e900294784e8eb597b4e97cee00101b6b4b400c94ad6d",
+      "sha256": "6eb120350d73a569c6206a9c7942fa02a23e1bb9ef0a2c85645f63e13c076d40",
       "mime": "image/jpeg",
       "bytes": 667650,
       "width": 1440,
@@ -87,7 +87,7 @@
     },
     {
       "key": "visual-first/driver-watermark.jpg",
-      "sha256": "c3416de89babcdafb58094fd880f0da7497fc0ede54ec7f41e6485ad8a0880a9",
+      "sha256": "1f869d4776a5b772111ead6e0bddf988f9b5362730de9b83618da8d28478ccc7",
       "mime": "image/jpeg",
       "bytes": 518088,
       "width": 1440,
@@ -107,7 +107,7 @@
     },
     {
       "key": "visual-first/driver-metadata.jpg",
-      "sha256": "6053ab1c2e0775d5095744f34840ab0002621f92093f7b666a79ba204d0f5f18",
+      "sha256": "04ba4efbc5314d4ef41ba8cd0e5ab47c5d382a44fdb68a86c952e5315879c428",
       "mime": "image/jpeg",
       "bytes": 513254,
       "width": 1440,
@@ -127,7 +127,7 @@
     },
     {
       "key": "visual-first/cafe-blur.jpg",
-      "sha256": "07f26303eefd93e3fc8c061b1434cf97f8a8e358244fde0f73e7d2134043ba6f",
+      "sha256": "0a7bfae92c651104bbfb341eb352f43283bd4426c7c8a129e0d57f207d1f07f9",
       "mime": "image/jpeg",
       "bytes": 674556,
       "width": 1440,
@@ -147,7 +147,7 @@
     },
     {
       "key": "visual-first/cafe-before.jpg",
-      "sha256": "614712b42c73811734eaf04493230015bd3831e45d46bb60ae32e9446bead518",
+      "sha256": "e9fc222a1716e5094edd23d62a40aa2a23e854d3bab6cb40ef340e7aa0ef99eb",
       "mime": "image/jpeg",
       "bytes": 570241,
       "width": 1440,
@@ -167,7 +167,7 @@
     },
     {
       "key": "visual-first/cafe-pixelate.jpg",
-      "sha256": "016e987e1cea311ddda3982198c930a817a4f32fa697f0113c7b66481a96ed3f",
+      "sha256": "7000c5258e6ac17f2dc0b3ee9811f836a5ce04c66e1a8d7963360be996f9f710",
       "mime": "image/jpeg",
       "bytes": 750080,
       "width": 1440,
@@ -187,7 +187,7 @@
     },
     {
       "key": "visual-first/cafe-redact.jpg",
-      "sha256": "2e8bc337dc8b3929f104a8eb231ceb8d1d783c749798e26bafea51067cbc1d9a",
+      "sha256": "045aacd2f148c91a7609e1a61a0e305186d527debb9105b3e86b4eb98df27416",
       "mime": "image/jpeg",
       "bytes": 661504,
       "width": 1440,
@@ -207,7 +207,7 @@
     },
     {
       "key": "visual-first/cafe-watermark.jpg",
-      "sha256": "dfd9a4eb242bd5c687682fcbfa6f6a317d48d78fe56616dd6d6c3ee4ff09778d",
+      "sha256": "afe919072faffe1e7f99b991a9b8051863e9c570b61e6cf2507b0d721ef5c553",
       "mime": "image/jpeg",
       "bytes": 585506,
       "width": 1440,
@@ -227,7 +227,7 @@
     },
     {
       "key": "visual-first/cafe-metadata.jpg",
-      "sha256": "c3fa864ac9e55a8a9d1715df34c60523aa91a6dc9388a16f3b32f65e7adf2c0e",
+      "sha256": "6c3077f44134149f089fa7526ff003708b1b8e297f61d6a5860ad5b2d06aae79",
       "mime": "image/jpeg",
       "bytes": 501065,
       "width": 1440,
@@ -247,7 +247,7 @@
     },
     {
       "key": "visual-first/plate-blur.jpg",
-      "sha256": "271facce673c9756c4d70a1fc74d86a623f99f276a8b5b8606edf1bed78e1be2",
+      "sha256": "e9613daa91ff2de661b3217626366a7dd715a3c6b371518eefbac986e196ceef",
       "mime": "image/jpeg",
       "bytes": 1044284,
       "width": 1440,
@@ -267,7 +267,7 @@
     },
     {
       "key": "visual-first/plate-before.jpg",
-      "sha256": "055155858e485486dd8a21275c42a0f1698729f756b9697d1f83d3d81cc39b98",
+      "sha256": "b163c9d589d1831d368f405287c49fc00da41d90f9fe68cc9743548e1367fdd5",
       "mime": "image/jpeg",
       "bytes": 827271,
       "width": 1440,
@@ -287,7 +287,7 @@
     },
     {
       "key": "visual-first/plate-pixelate.jpg",
-      "sha256": "cab1d6ffe07971de60d3bb4a5693a085f9e509a57126a200b80d18b453922698",
+      "sha256": "0da9144e4be98a6ef57cc371d66150b6beeba2fe264e7f9c06f927987e8c406f",
       "mime": "image/jpeg",
       "bytes": 1222540,
       "width": 1440,
@@ -307,7 +307,7 @@
     },
     {
       "key": "visual-first/plate-redact.jpg",
-      "sha256": "7abfd28d6976f4cf8290dde4a18b53e9d3e49990a9f2ce802e4c78800f47f97d",
+      "sha256": "3bbbbdd08cad7197cda9e79e52398d50a3a0987544625e1264e1f5cc8fab8c84",
       "mime": "image/jpeg",
       "bytes": 1079400,
       "width": 1440,
@@ -327,7 +327,7 @@
     },
     {
       "key": "visual-first/plate-watermark.jpg",
-      "sha256": "1e094bb8bbf0f76bc5f4f2cdcb0ae277316d6005345adedfed66aad05eda5b8e",
+      "sha256": "b0141028c99b642fe93b78c82d7954e5f516a8f37d79fb836306bbbf840cdb41",
       "mime": "image/jpeg",
       "bytes": 850712,
       "width": 1440,
@@ -347,7 +347,7 @@
     },
     {
       "key": "visual-first/plate-metadata.jpg",
-      "sha256": "ecf7ed1230dc0b1e2d4a9ee39f0db34cdd4c1c5574a90410b235cafa5e246c2d",
+      "sha256": "61ac8de57f95a7cfbf43e23eba6ac2c70029b3fa3eff0fbe37c6682fca43b173",
       "mime": "image/jpeg",
       "bytes": 683474,
       "width": 1440,
@@ -367,7 +367,7 @@
     },
     {
       "key": "visual-first/coast-blur.jpg",
-      "sha256": "275f05f4296ca09aecbf8466d4a9cef8ad4af496053181c98fb27089d6183efd",
+      "sha256": "d2fac980c61fe742adf88fe74db0307c6a4600c197eb05d771be63a546e6d845",
       "mime": "image/jpeg",
       "bytes": 941789,
       "width": 1440,
@@ -387,7 +387,7 @@
     },
     {
       "key": "visual-first/coast-before.jpg",
-      "sha256": "8cfa666318a8b50bee25fa7dfcedd152ea64357e0a7192f1365cfcbe8d48a82b",
+      "sha256": "26d176cc73f63c61b051cac7c2c7d6552a5554f0ace21136ee90849c025191ab",
       "mime": "image/jpeg",
       "bytes": 774077,
       "width": 1440,
@@ -407,7 +407,7 @@
     },
     {
       "key": "visual-first/coast-pixelate.jpg",
-      "sha256": "bf287e715f1b91e7e134f4a70527bdff65a46e1e369b00fcf867a4c45566eb05",
+      "sha256": "411fa105e4ca853786ff680fd09d7011068553dffc19d157369916d969b6af99",
       "mime": "image/jpeg",
       "bytes": 1044802,
       "width": 1440,
@@ -427,7 +427,7 @@
     },
     {
       "key": "visual-first/coast-redact.jpg",
-      "sha256": "b1b681085a5f9f0b8ba015eebb8c9aeb381d6d15474f3eb176da841712afc26d",
+      "sha256": "2aed4dcad20a483bee2179c1f38b0f5a66cf2b43d160a9a1d0972fc1263a240e",
       "mime": "image/jpeg",
       "bytes": 925951,
       "width": 1440,
@@ -447,7 +447,7 @@
     },
     {
       "key": "visual-first/coast-watermark.jpg",
-      "sha256": "a2e6920eecedcf6da8bc79bd16e999c01b24cbd42291ba7bc3775f3d33f8a6cc",
+      "sha256": "7ec73cb83e08b90e92620592ce850e36f0f0344e96659f1c3b509c206e6d40bf",
       "mime": "image/jpeg",
       "bytes": 763366,
       "width": 1440,
@@ -467,7 +467,7 @@
     },
     {
       "key": "visual-first/coast-metadata.jpg",
-      "sha256": "af3e0b6ad5ba2630734ea96062a397d1ce4f1a0d80a0eda7981b615fe5523053",
+      "sha256": "e0cecb297d9498550689e8fff68c8107bf7d45a46ad9092588b19182efae920e",
       "mime": "image/jpeg",
       "bytes": 646673,
       "width": 1440,
@@ -487,7 +487,7 @@
     },
     {
       "key": "visual-first/document-blur.jpg",
-      "sha256": "7fad2f21e4fa56c3d80299c71b7482b86cf957c1fba2acdb0844c6b5fd109f0b",
+      "sha256": "fcae0ebdeea54f20e1f40c82a5bc25fff6298d4ea901c79daad51bf3d7f8e61f",
       "mime": "image/jpeg",
       "bytes": 754391,
       "width": 1440,
@@ -507,7 +507,7 @@
     },
     {
       "key": "visual-first/document-before.jpg",
-      "sha256": "2ff46222c87b4a4ad4648fa2a42071b22774a0de99982e8fca8c0e52652ed636",
+      "sha256": "4efe58e527aadafe2be26c0a31f18ca0c4dceb37a11dc485937f2bdebcf15e31",
       "mime": "image/jpeg",
       "bytes": 595657,
       "width": 1440,
@@ -527,7 +527,7 @@
     },
     {
       "key": "visual-first/document-pixelate.jpg",
-      "sha256": "00a00f949a842fa649f2c5a70db0e5745213a294b0ee6bcddc299fc582646cb7",
+      "sha256": "3c8d68dfafdb4c3d724e104c432bf8c02270d64d3a1d1f9974f7b7b713ce113d",
       "mime": "image/jpeg",
       "bytes": 877569,
       "width": 1440,
@@ -547,7 +547,7 @@
     },
     {
       "key": "visual-first/document-redact.jpg",
-      "sha256": "552f39ed95e2b47e0da929e2ae14dfd54af59e64eb0f39fef5e14269d51c74ff",
+      "sha256": "6f79f48f317d463e065cb2885dc52a46f6e087e0ba56e16794065f020e29800b",
       "mime": "image/jpeg",
       "bytes": 755221,
       "width": 1440,
@@ -567,7 +567,7 @@
     },
     {
       "key": "visual-first/document-watermark.jpg",
-      "sha256": "1db3efae1249a512eddf6ec484cf163a7dc05f9f51988378c541b51cf2cdeae8",
+      "sha256": "d1811d8aa5f77b138cbe76e8e6aaad3f44fc7e72bf7a5d0f8dcb77ca42528870",
       "mime": "image/jpeg",
       "bytes": 605063,
       "width": 1440,
@@ -587,7 +587,7 @@
     },
     {
       "key": "visual-first/document-metadata.jpg",
-      "sha256": "9d4ebe992c53b595402c311b66c417b239b757278eeef5881947328c29bb549f",
+      "sha256": "d418a6e3cd1f312dc28f7f5ddf82cd25869a97f9b0e1e6ecb7c6a6acaa15f160",
       "mime": "image/jpeg",
       "bytes": 484105,
       "width": 1440,
@@ -607,7 +607,7 @@
     },
     {
       "key": "visual-first/night-blur.jpg",
-      "sha256": "467236749f962ef67095f5376ee7bb7a291da899aaa58285bdbd5bb7957c1cfe",
+      "sha256": "5642f1d5c21045490e21bae63ee4b22781e10a29315ee09c4da65d47d772249c",
       "mime": "image/jpeg",
       "bytes": 466996,
       "width": 1440,
@@ -627,7 +627,7 @@
     },
     {
       "key": "visual-first/night-before.jpg",
-      "sha256": "e41dd3c6457e6f5196ac6155c8d86f9b3216f5cc6a1bce1911e7c9032c0b9c9e",
+      "sha256": "0f2a8c11f9078a270e427bcf59a3e2e6e12da430dff78875ff98e0d7889d947e",
       "mime": "image/jpeg",
       "bytes": 437258,
       "width": 1440,
@@ -647,7 +647,7 @@
     },
     {
       "key": "visual-first/night-pixelate.jpg",
-      "sha256": "e62ade2b12c318acabea6d0c74c05e482c82d7c000fad0bc8b757daf0f4bf6d8",
+      "sha256": "633855bccc7e5eeb2afe1ec215c10f95a6c929b7924f4a77b08c9452b7921ef9",
       "mime": "image/jpeg",
       "bytes": 491516,
       "width": 1440,
@@ -667,7 +667,7 @@
     },
     {
       "key": "visual-first/night-redact.jpg",
-      "sha256": "c56883c9ba88c6a8dfa0e8aa654f38de9988e08255eaf0938a8d0a544ee0acf5",
+      "sha256": "b792b6924f25564980cea6b1e64aef4434fce48aa5065f4174e5333966a31a47",
       "mime": "image/jpeg",
       "bytes": 450212,
       "width": 1440,
@@ -687,7 +687,7 @@
     },
     {
       "key": "visual-first/night-watermark.jpg",
-      "sha256": "469c6f5cdd8cb75108f606d669380417def09afda0aad851985aed29fefe9ca3",
+      "sha256": "8ba3db70aaa680dfde9493751667edb41d9f2ff7cf312ac47da8251e14a24c0c",
       "mime": "image/jpeg",
       "bytes": 370515,
       "width": 1440,
@@ -707,7 +707,7 @@
     },
     {
       "key": "visual-first/night-metadata.jpg",
-      "sha256": "2fc4a682930fc49f93b488c598e58c625079f090e06f0cd8e6deb673003f00c7",
+      "sha256": "8d40071e85d45fb46b961483daa29af5e55aa88b34d536ee543510c1e7fd3d71",
       "mime": "image/jpeg",
       "bytes": 371825,
       "width": 1440,
@@ -809,13 +809,13 @@
       "target_revision": "cd116b0168e76235bdbd2a0158e549d3671ed276be6e7dc549181de8b1c7396e",
       "scheduled_at": "2026-12-21T20:31:00.000Z",
       "previous_text": "When you list something online, do you make a special photo for the listing or reuse a photo you already have?",
-      "text": "A car listing needs a good look at the car. It usually doesn't need a readable license plate. Check the edited copy at full size before posting the ad.",
-      "category": "everyday",
+      "text": "Pixelation changes the finish of a plate concealment. Zoom in on the result; a privacy edit is worth checking before the listing goes live.",
+      "category": "product",
       "feature_refs": [
         "plate_redaction"
       ],
       "media_keys": [
-        "visual-first/plate-blur.jpg"
+        "visual-first/plate-pixelate.jpg"
       ]
     },
     {
@@ -823,13 +823,13 @@
       "target_revision": "a661c314e463d648c980711de0231522051b237e2dcf12841a62d30a438d411e",
       "scheduled_at": "2026-12-22T01:55:00.000Z",
       "previous_text": "The photo: one very nice coffee. The background: an unsolicited quarterly planning document.",
-      "text": "You wanted to share the coffee. Your friend may not want to share a public appearance. Ask first; editing a copy gives you another option.",
-      "category": "everyday",
+      "text": "A café photo has a lot going on: faces, reflections, the table behind you. Compare the original with the edited preview instead of trusting a quick glance.",
+      "category": "story",
       "feature_refs": [
         "face_blur"
       ],
       "media_keys": [
-        "visual-first/cafe-blur.jpg"
+        "visual-first/cafe-before.jpg"
       ]
     },
     {
@@ -837,13 +837,13 @@
       "target_revision": "07ab2b316cadd3454afaf5c2b045c962713ca1e437acd98acb400aa349598b65",
       "scheduled_at": "2026-12-22T15:08:00.000Z",
       "previous_text": "Picture a handmade gift beside a roll of wrapping paper and a delivery label. Before the photo goes online, cover the address with a solid shape. The gift can have its moment without the label getting one too.",
-      "text": "You can keep the useful part of a document photo while selecting a smaller area to hide. This demo uses a fictional reservation card and Veil's manual tool.",
-      "category": "everyday",
+      "text": "REVIEW COPY is a useful two-word message on a draft. Veil's custom watermark is text you choose; it isn't a digital-rights system or a promise that a file can't be copied.",
+      "category": "product",
       "feature_refs": [
-        "manual_redaction"
+        "custom_watermark"
       ],
       "media_keys": [
-        "visual-first/document-blur.jpg"
+        "visual-first/document-watermark.jpg"
       ]
     },
     {
@@ -851,13 +851,13 @@
       "target_revision": "8cba076cc1c964f4a2b9974fa4562bffc778c2aee2188cb99097e9591723cec8",
       "scheduled_at": "2026-12-22T20:18:00.000Z",
       "previous_text": "What is easier to forget in a photo: something in the background, or information you cannot see in the pixels?",
-      "text": "A night out can be a good memory without being a public roll call. Talk about sharing the photo, and review any face edits before you post it.",
+      "text": "Last check before sharing the evening photo: faces, details in the scene, and the metadata choice. A few deliberate seconds can make the shared copy feel more considered.",
       "category": "everyday",
       "feature_refs": [
-        "face_blur"
+        "metadata_choice"
       ],
       "media_keys": [
-        "visual-first/night-blur.jpg"
+        "visual-first/night-metadata.jpg"
       ]
     },
     {
@@ -879,13 +879,13 @@
       "target_revision": "5f3a707cdb9a6ca6f7b8acf265440b9fb414615b43e0d83ee9e04dcf417886d6",
       "scheduled_at": "2026-12-23T14:56:00.000Z",
       "previous_text": "“Can you send the original?” is a question that deserves a second look at what is actually in the original.",
-      "text": "Automatic suggestions aren't the whole editor. With a manual rectangle, you can choose the part of a photo you'd like to cover yourself.",
+      "text": "A selected area can have a solid cover instead of a soft blur. The point is to inspect the result you chose, not to assume an automatic tool caught everything.",
       "category": "everyday",
       "feature_refs": [
         "manual_redaction"
       ],
       "media_keys": [
-        "visual-first/coast-blur.jpg"
+        "visual-first/coast-redact.jpg"
       ]
     },
     {
@@ -907,13 +907,13 @@
       "target_revision": "59f59ef88e138ae5cbfbefc96e57b9f8c1365f1b3a1e05e7fb69cc82807eb49e",
       "scheduled_at": "2026-12-24T15:03:00.000Z",
       "previous_text": "A blurred preview is not the final check. Open the exported image and look at the areas you meant to conceal, including the edges of every cover.",
-      "text": "The plate is easy to forget when you're choosing the best angle of a car. This comparison shows the original and the edited preview, using a fictional campaign photo.",
-      "category": "story",
+      "text": "A solid cover makes the license plate concealment easy to see. Veil lets you review the result before you save or share the edited photo.",
+      "category": "everyday",
       "feature_refs": [
         "plate_redaction"
       ],
       "media_keys": [
-        "visual-first/plate-before.jpg"
+        "visual-first/plate-redact.jpg"
       ]
     },
     {
@@ -921,13 +921,13 @@
       "target_revision": "1e2a9ba7f50ffaf54827becd87cfea2205dce2a30faa73255d923b015e4217cb",
       "scheduled_at": "2026-12-24T20:20:00.000Z",
       "previous_text": "That booking screenshot has the fun part of a trip and the reference number in the same frame. Share the destination if you want to; cover the code and barcode first. Editing the picture does not secure the booking itself.",
-      "text": "A café photo has a lot going on: faces, reflections, the table behind you. Compare the original with the edited preview instead of trusting a quick glance.",
-      "category": "story",
+      "text": "Good light, good coffee, a little less identifying detail. Pixelation is one of the effects you can try on selected faces in Veil.",
+      "category": "product",
       "feature_refs": [
         "face_blur"
       ],
       "media_keys": [
-        "visual-first/cafe-before.jpg"
+        "visual-first/cafe-pixelate.jpg"
       ]
     },
     {
@@ -935,13 +935,13 @@
       "target_revision": "56c986c94de251b43b10654c1fab93bd261ed709f3a1a2f90a336115b13017ec",
       "scheduled_at": "2026-12-25T14:53:00.000Z",
       "previous_text": "If a photo includes a document, check more than the headline. Signatures, account numbers, QR codes, and margin notes can all be readable in the full-size copy.",
-      "text": "Names and booking references don't become less personal because they're printed in small type. Take a second look before sending a document photo.",
-      "category": "story",
+      "text": "An edited document photo deserves two reviews: the visible redaction and the export settings. You can choose Remove metadata in Veil before saving the processed copy.",
+      "category": "everyday",
       "feature_refs": [
-        "manual_redaction"
+        "metadata_choice"
       ],
       "media_keys": [
-        "visual-first/document-before.jpg"
+        "visual-first/document-metadata.jpg"
       ]
     },
     {
@@ -949,13 +949,13 @@
       "target_revision": "f3baba829e2fd6fc722f4a1ffa820f412e61a5d61bf4ff0728f9e2797db95afa",
       "scheduled_at": "2026-12-25T20:26:00.000Z",
       "previous_text": "The photo you post does not need every detail your camera saved. Decide what serves the story, and review the rest before it leaves your phone.",
-      "text": "No tag doesn't necessarily mean no identification. Faces, clothes and surroundings all provide context. Editing a photo is one part of a conversation about sharing it.",
-      "category": "story",
+      "text": "A night out can be a good memory without being a public roll call. Talk about sharing the photo, and review any face edits before you post it.",
+      "category": "everyday",
       "feature_refs": [
         "face_blur"
       ],
       "media_keys": [
-        "visual-first/night-before.jpg"
+        "visual-first/night-blur.jpg"
       ]
     },
     {
@@ -963,13 +963,13 @@
       "target_revision": "751372f7e334fdd384635df1d9ad5169e9714b9ec157da8cea75d5d46f000543",
       "scheduled_at": "2026-12-26T15:04:00.000Z",
       "previous_text": "A document needs more than a quick glance. Veil has manual rectangle, ellipse, and brush tools. Check names, signatures, codes, headers, and footers. Use a solid cover for text you need to conceal, then inspect the saved copy.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
-      "text": "Keeping a wide view doesn't mean keeping every detail visible. Compare the original with your manual edit before deciding what belongs in the shared copy.\n\nVeil for iPhone: https://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
-      "category": "story",
+      "text": "A custom text mark can distinguish a preview from your clean original. This is real Veil UI on a fictional waterfront photo, with the mark positioned in the editor.\n\nVeil for iPhone: https://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "category": "product",
       "feature_refs": [
-        "manual_redaction"
+        "custom_watermark"
       ],
       "media_keys": [
-        "visual-first/coast-before.jpg"
+        "visual-first/coast-watermark.jpg"
       ]
     },
     {
@@ -991,13 +991,13 @@
       "target_revision": "f7f2f33e1583b4cfa6b00c40245fcbf8ed4fb5d6ac9378d86f3bf038f50f603a",
       "scheduled_at": "2026-12-27T15:15:00.000Z",
       "previous_text": "Sending an illustration preview? A visible Sample label tells the recipient what it is. It does not stop copying, but it can save a long email explaining which version they are looking at.",
-      "text": "Pixelation changes the finish of a plate concealment. Zoom in on the result; a privacy edit is worth checking before the listing goes live.",
+      "text": "A FOR SALE watermark gives a listing photo some context. Keep it readable, keep it out of the way, and don't confuse it with protection against copying.",
       "category": "product",
       "feature_refs": [
-        "plate_redaction"
+        "custom_watermark"
       ],
       "media_keys": [
-        "visual-first/plate-pixelate.jpg"
+        "visual-first/plate-watermark.jpg"
       ]
     },
     {
@@ -1005,13 +1005,13 @@
       "target_revision": "a8fcc9144378e56d1c9118ef87fe3b04de52a86876c12eb622e46e82e08086d6",
       "scheduled_at": "2026-12-27T20:39:00.000Z",
       "previous_text": "A preview label can save a little confusion. Veil can add a custom text watermark. Use Draft, Sample, or your name, and check its placement before saving. It becomes part of the exported image; it does not prevent copying.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
-      "text": "Good light, good coffee, a little less identifying detail. Pixelation is one of the effects you can try on selected faces in Veil.\n\nVeil for iPhone: https://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
-      "category": "product",
+      "text": "Cropping isn't always the answer. Sometimes you'd like to keep the whole scene and cover one part of it. This example uses a solid redaction effect.\n\nVeil for iPhone: https://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "category": "everyday",
       "feature_refs": [
         "face_blur"
       ],
       "media_keys": [
-        "visual-first/cafe-pixelate.jpg"
+        "visual-first/cafe-redact.jpg"
       ]
     },
     {
@@ -1019,13 +1019,13 @@
       "target_revision": "d3445dbea4e861a28604d67de987ec1350fa01b540bf7781e62cd4e87e110c2b",
       "scheduled_at": "2026-12-28T15:01:00.000Z",
       "previous_text": "Before posting a home project, check windows, door numbers, mail, and reflections. A room photo can show more of the neighborhood than you planned.",
-      "text": "For a detail that needs your judgment, draw a manual selection and review its coverage. The tool doesn't know which piece of information you meant to keep private.",
-      "category": "product",
+      "text": "You can keep the useful part of a document photo while selecting a smaller area to hide. This demo uses a fictional reservation card and Veil's manual tool.",
+      "category": "everyday",
       "feature_refs": [
         "manual_redaction"
       ],
       "media_keys": [
-        "visual-first/document-pixelate.jpg"
+        "visual-first/document-blur.jpg"
       ]
     },
     {
@@ -1033,13 +1033,13 @@
       "target_revision": "f6e5023723a0125886842efe0b331b6c546776d629a58db0b663f229ef7921cd",
       "scheduled_at": "2026-12-28T20:32:00.000Z",
       "previous_text": "A location choice is worth reviewing even when a photo has no visible address. What is inside the image and what is attached to the file are separate checks.",
-      "text": "Want a different look from a soft blur? Here's pixelation on a demo evening photo in Veil. Check each face, especially when people are close together.",
-      "category": "product",
+      "text": "No tag doesn't necessarily mean no identification. Faces, clothes and surroundings all provide context. Editing a photo is one part of a conversation about sharing it.",
+      "category": "story",
       "feature_refs": [
         "face_blur"
       ],
       "media_keys": [
-        "visual-first/night-pixelate.jpg"
+        "visual-first/night-before.jpg"
       ]
     },
     {
@@ -1061,13 +1061,13 @@
       "target_revision": "349a12042d557d94167ca83cd6469bef962b7111480a5b7ab5c8cc31f19caa7b",
       "scheduled_at": "2026-12-29T20:23:00.000Z",
       "previous_text": "A team shirt, a stadium sign, and a location tag can tell a bigger story together than each detail does alone. Review the combination, not just one item at a time.",
-      "text": "Not every detail you want to hide is a face or a license plate. A manual selection lets you apply an effect where you need it.",
-      "category": "product",
+      "text": "A place can be obvious in a photograph even after location metadata is removed. Use the export setting, and still think about what the scene itself reveals.",
+      "category": "everyday",
       "feature_refs": [
-        "manual_redaction"
+        "metadata_choice"
       ],
       "media_keys": [
-        "visual-first/coast-pixelate.jpg"
+        "visual-first/coast-metadata.jpg"
       ]
     },
     {
@@ -1089,13 +1089,13 @@
       "target_revision": "d0cfdb2c7df25c5babf2a59226de0a41230b79efed8f5787463dbccb84bb9e04",
       "scheduled_at": "2026-12-30T20:22:00.000Z",
       "previous_text": "Do you have a designated person who checks the group photo before it goes online, or does everybody give it a quick look?",
-      "text": "A solid cover makes the license plate concealment easy to see. Veil lets you review the result before you save or share the edited photo.",
+      "text": "Before publishing a car photo, check two things you can actually control: the details visible in the picture and your metadata export choice. They are separate checks.",
       "category": "everyday",
       "feature_refs": [
-        "plate_redaction"
+        "metadata_choice"
       ],
       "media_keys": [
-        "visual-first/plate-redact.jpg"
+        "visual-first/plate-metadata.jpg"
       ]
     },
     {
@@ -1103,13 +1103,13 @@
       "target_revision": "5b5e63395ed1dc403eab24e75ccb4b8f99f6d6e621f4105f7371ab704066d187",
       "scheduled_at": "2026-12-31T14:47:00.000Z",
       "previous_text": "A useful sharing habit: decide who needs the full image and who just needs the relevant part. Different audiences can get different copies.",
-      "text": "Cropping isn't always the answer. Sometimes you'd like to keep the whole scene and cover one part of it. This example uses a solid redaction effect.",
-      "category": "everyday",
+      "text": "A watermark can say what a picture is for: a preview, a draft, a review copy. It can't stop someone taking a screenshot. Set expectations without promising magic.",
+      "category": "product",
       "feature_refs": [
-        "face_blur"
+        "custom_watermark"
       ],
       "media_keys": [
-        "visual-first/cafe-redact.jpg"
+        "visual-first/cafe-watermark.jpg"
       ]
     },
     {
@@ -1117,13 +1117,13 @@
       "target_revision": "869403653a48afdd275ec7d1ffd1e5c6ae787649cc139e1b3110dd351e75afec",
       "scheduled_at": "2026-12-31T20:21:00.000Z",
       "previous_text": "For a small business packing an order, the finished box makes a nice photo. The customer's address label deserves a separate check. Cover it before sharing the packaging, even when the box itself is the story.",
-      "text": "A solid redaction is useful when you want an area covered rather than softened. Make sure the selection covers the complete detail, including its edges.",
-      "category": "everyday",
+      "text": "Names and booking references don't become less personal because they're printed in small type. Take a second look before sending a document photo.",
+      "category": "story",
       "feature_refs": [
         "manual_redaction"
       ],
       "media_keys": [
-        "visual-first/document-redact.jpg"
+        "visual-first/document-before.jpg"
       ]
     },
     {
@@ -1131,13 +1131,13 @@
       "target_revision": "2306848217f4b4ed9c12a11006f9673971b231ba06b18a83c20b11217fcfbf09",
       "scheduled_at": "2027-01-01T14:58:00.000Z",
       "previous_text": "Your first sale deserves a little celebration. If you share a confirmation screenshot, keep the customer's name and contact details out of it. Crop or cover what is unrelated, then inspect the final copy at full size.",
-      "text": "The lighting can stay. The faces don't have to. This preview shows a solid redaction effect applied in the actual Veil editor.",
-      "category": "everyday",
+      "text": "Want a different look from a soft blur? Here's pixelation on a demo evening photo in Veil. Check each face, especially when people are close together.",
+      "category": "product",
       "feature_refs": [
         "face_blur"
       ],
       "media_keys": [
-        "visual-first/night-redact.jpg"
+        "visual-first/night-pixelate.jpg"
       ]
     },
     {
@@ -1145,13 +1145,13 @@
       "target_revision": "01e701ea68708a6002cf4346eb7a8aef0b61a458117a9b0a617cb95446dc5dda",
       "scheduled_at": "2027-01-01T20:30:00.000Z",
       "previous_text": "What is a small sharing habit you picked up from a friend that you now use without thinking?",
-      "text": "A selected area can have a solid cover instead of a soft blur. The point is to inspect the result you chose, not to assume an automatic tool caught everything.",
+      "text": "Automatic suggestions aren't the whole editor. With a manual rectangle, you can choose the part of a photo you'd like to cover yourself.",
       "category": "everyday",
       "feature_refs": [
         "manual_redaction"
       ],
       "media_keys": [
-        "visual-first/coast-redact.jpg"
+        "visual-first/coast-blur.jpg"
       ]
     },
     {
@@ -1173,13 +1173,13 @@
       "target_revision": "aba5ff5d005ce5eed3d53a0148333b929d87c19e46854ab304d99b3b5aebeae7",
       "scheduled_at": "2027-01-02T20:42:00.000Z",
       "previous_text": "Ready to ask a public forum for feedback on a prototype? Check the sticky notes around it first. A project code on the desk can end up just as readable as the object you actually want people to discuss.",
-      "text": "A FOR SALE watermark gives a listing photo some context. Keep it readable, keep it out of the way, and don't confuse it with protection against copying.",
-      "category": "product",
+      "text": "A car listing needs a good look at the car. It usually doesn't need a readable license plate. Check the edited copy at full size before posting the ad.",
+      "category": "everyday",
       "feature_refs": [
-        "custom_watermark"
+        "plate_redaction"
       ],
       "media_keys": [
-        "visual-first/plate-watermark.jpg"
+        "visual-first/plate-blur.jpg"
       ]
     },
     {
@@ -1187,13 +1187,13 @@
       "target_revision": "12648c820cf81de404fa4481443d7750b2deea8b6302713113a72d7a3f9bceea",
       "scheduled_at": "2027-01-03T15:12:00.000Z",
       "previous_text": "Before sharing an event setup photo, take a look at the signup sheet on the table. Small text can be easy to miss in a thumbnail. Review the full-size copy so the update does not also become a list of contact details.",
-      "text": "A watermark can say what a picture is for: a preview, a draft, a review copy. It can't stop someone taking a screenshot. Set expectations without promising magic.",
-      "category": "product",
+      "text": "Removing embedded metadata doesn't need to change the way a photo looks. The useful part is making the export choice deliberately, rather than assuming the next app will do it.",
+      "category": "everyday",
       "feature_refs": [
-        "custom_watermark"
+        "metadata_choice"
       ],
       "media_keys": [
-        "visual-first/cafe-watermark.jpg"
+        "visual-first/cafe-metadata.jpg"
       ]
     },
     {
@@ -1201,13 +1201,13 @@
       "target_revision": "0058ed4ccee1686439c74d249f39b119859fc3b7723486e80db7d010d43f815b",
       "scheduled_at": "2027-01-03T20:40:00.000Z",
       "previous_text": "When you ask someone to review a photo before posting, what do you ask them to look for first?",
-      "text": "REVIEW COPY is a useful two-word message on a draft. Veil's custom watermark is text you choose; it isn't a digital-rights system or a promise that a file can't be copied.",
+      "text": "For a detail that needs your judgment, draw a manual selection and review its coverage. The tool doesn't know which piece of information you meant to keep private.",
       "category": "product",
       "feature_refs": [
-        "custom_watermark"
+        "manual_redaction"
       ],
       "media_keys": [
-        "visual-first/document-watermark.jpg"
+        "visual-first/document-pixelate.jpg"
       ]
     },
     {
@@ -1215,13 +1215,13 @@
       "target_revision": "fd23a2cc40ba3c687f0b73e7b0e370a2290a5ffcdecdd6f4bd830bf260914a60",
       "scheduled_at": "2027-01-04T15:13:00.000Z",
       "previous_text": "A disappearing message is still a shared image. Make the same careful copy you would be comfortable sending without a timer.",
-      "text": "The group chat can have a preview before anything goes public. A custom text mark helps make that clear; it doesn't replace asking whether everyone is comfortable with the post.",
-      "category": "product",
+      "text": "The lighting can stay. The faces don't have to. This preview shows a solid redaction effect applied in the actual Veil editor.",
+      "category": "everyday",
       "feature_refs": [
-        "custom_watermark"
+        "face_blur"
       ],
       "media_keys": [
-        "visual-first/night-watermark.jpg"
+        "visual-first/night-redact.jpg"
       ]
     },
     {
@@ -1243,13 +1243,13 @@
       "target_revision": "f6d9ef8b2fff1d336e430e3416591e7b51c005dbc5b755260925a78bd45da0fb",
       "scheduled_at": "2027-01-05T15:00:00.000Z",
       "previous_text": "A behind-the-scenes photo can show your creative process and a client name on a folder. Before posting, check labels as well as faces. You can show the work without putting every detail of the workspace on display.",
-      "text": "A custom text mark can distinguish a preview from your clean original. This is real Veil UI on a fictional waterfront photo, with the mark positioned in the editor.",
-      "category": "product",
+      "text": "Keeping a wide view doesn't mean keeping every detail visible. Compare the original with your manual edit before deciding what belongs in the shared copy.",
+      "category": "story",
       "feature_refs": [
-        "custom_watermark"
+        "manual_redaction"
       ],
       "media_keys": [
-        "visual-first/coast-watermark.jpg"
+        "visual-first/coast-before.jpg"
       ]
     },
     {
@@ -1271,13 +1271,13 @@
       "target_revision": "d78ae0a35c03cabca6c6adeb5cd847fc2479aee2f5acc98307907ae82f2ad7d6",
       "scheduled_at": "2027-01-06T15:13:00.000Z",
       "previous_text": "A saved edit deserves a last look, especially if you changed the crop or rotation. Check the details you meant to conceal in the final orientation.",
-      "text": "Before publishing a car photo, check two things you can actually control: the details visible in the picture and your metadata export choice. They are separate checks.",
-      "category": "everyday",
+      "text": "The plate is easy to forget when you're choosing the best angle of a car. This comparison shows the original and the edited preview, using a fictional campaign photo.",
+      "category": "story",
       "feature_refs": [
-        "metadata_choice"
+        "plate_redaction"
       ],
       "media_keys": [
-        "visual-first/plate-metadata.jpg"
+        "visual-first/plate-before.jpg"
       ]
     },
     {
@@ -1285,13 +1285,13 @@
       "target_revision": "dc2e8956fadca34b20ddc35128d1a42a74c6d16bf29a17cf8d55beaf2ed6e55a",
       "scheduled_at": "2027-01-06T20:27:00.000Z",
       "previous_text": "Good privacy habits can be pleasantly boring: look closely, share the useful version, repeat. No dramatic soundtrack required.",
-      "text": "Removing embedded metadata doesn't need to change the way a photo looks. The useful part is making the export choice deliberately, rather than assuming the next app will do it.",
+      "text": "You wanted to share the coffee. Your friend may not want to share a public appearance. Ask first; editing a copy gives you another option.",
       "category": "everyday",
       "feature_refs": [
-        "metadata_choice"
+        "face_blur"
       ],
       "media_keys": [
-        "visual-first/cafe-metadata.jpg"
+        "visual-first/cafe-blur.jpg"
       ]
     },
     {
@@ -1299,13 +1299,13 @@
       "target_revision": "d201a8d8525f185a96cd09d9f8c024ab4fa294a7e28db3f65a67dcf995eb4532",
       "scheduled_at": "2027-01-07T14:56:00.000Z",
       "previous_text": "Some photos need a beautiful color grade. Some need a rectangle over a shipping label. Art has range.",
-      "text": "An edited document photo deserves two reviews: the visible redaction and the export settings. You can choose Remove metadata in Veil before saving the processed copy.",
+      "text": "A solid redaction is useful when you want an area covered rather than softened. Make sure the selection covers the complete detail, including its edges.",
       "category": "everyday",
       "feature_refs": [
-        "metadata_choice"
+        "manual_redaction"
       ],
       "media_keys": [
-        "visual-first/document-metadata.jpg"
+        "visual-first/document-redact.jpg"
       ]
     },
     {
@@ -1313,13 +1313,13 @@
       "target_revision": "c7ee797d9f9e281a3cc967d9a70371e59e890916c41840a7ad96f3cfd8dd7502",
       "scheduled_at": "2027-01-07T20:25:00.000Z",
       "previous_text": "Making a photo collage? Check each tile at full size before reviewing the whole grid. A readable name badge can disappear in the small preview and reappear when someone opens the posted image.",
-      "text": "Last check before sharing the evening photo: faces, details in the scene, and the metadata choice. A few deliberate seconds can make the shared copy feel more considered.",
-      "category": "everyday",
+      "text": "The group chat can have a preview before anything goes public. A custom text mark helps make that clear; it doesn't replace asking whether everyone is comfortable with the post.",
+      "category": "product",
       "feature_refs": [
-        "metadata_choice"
+        "custom_watermark"
       ],
       "media_keys": [
-        "visual-first/night-metadata.jpg"
+        "visual-first/night-watermark.jpg"
       ]
     }
   ]

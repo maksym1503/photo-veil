@@ -3,8 +3,9 @@ Run capture-visuals.py once, then this script. No network or AI API calls.
 """
 from pathlib import Path
 from PIL import Image,ImageOps,ImageDraw,ImageFont,ImageFilter,ImageCms
-import json, hashlib, re, subprocess, html, math
+import json, hashlib, re, subprocess, html, math, struct
 ROOT=Path(__file__).resolve().parents[3];H=ROOT/'marketing/threads-growth-engine';C=H/'content/visuals/captures';OUT=H/'public/media/visual-first';REVIEW=H/'public/visual-review';SOURCE=ROOT/'Documentation/Marketing/AppStore/Production/ClubRun/revisions/2026-11-26-reference-reconstruction/source'
+_icc=bytearray(ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes());_icc[24:36]=struct.pack('>6H',2026,1,1,0,0,0);_icc[84:100]=bytes(16);ICC=bytes(_icc)
 COPY=json.loads((H/'content/visuals/copy.json').read_text());STATES=['blur','before','pixelate','redact','watermark','metadata'];SCENES=list(COPY);L=Image.Resampling.LANCZOS
 OUT.mkdir(parents=True,exist_ok=True);REVIEW.mkdir(parents=True,exist_ok=True)
 def sha(b):return hashlib.sha256(b).hexdigest()
@@ -44,7 +45,7 @@ for scene in SCENES:
   if current:lines.append(current)
   for row,t in enumerate(lines):d.text((62,122+row*90),t,font=font(92,True),fill=accent if row else 'white',stroke_width=1)
   d.rectangle((0,1745,1440,1800),fill='#100b1a');d.text((62,1760),'DEMO PHOTO  /  ACTUAL VEIL UI',font=font(19),fill='#b5aec8')
-  file=OUT/(name+'.jpg');im.convert('RGB').save(file,quality=94,subsampling=0,icc_profile=ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes())
+  file=OUT/(name+'.jpg');im.convert('RGB').save(file,quality=94,subsampling=0,icc_profile=ICC)
   source=str(C/(name+'.png'));manifest.append({'key':'visual-first/'+file.name,'sha256':sha(file.read_bytes()),'mime':'image/jpeg','bytes':file.stat().st_size,'width':1440,'height':1800,'alt':heading+' Genuine Veil '+feature.replace('_',' ')+' controls on a fictional '+scene+' marketing photograph.','approved':True,'feature_refs':[feature],'sources':[str(Path(source).relative_to(ROOT)),str(Path('marketing/threads-growth-engine/content/visuals/copy.json'))],'source_sha256':sha(Path(source).read_bytes()),'caption':caption,'headline':heading})
 # Short real screen recordings from actual interaction timestamps. Never animate screenshots into fake demos.
 work=H/'.wrangler/visual-simulator';timing=json.loads((work/'timing.json').read_text())
@@ -68,7 +69,7 @@ for day,items in days.items():
 for p in posts:
  if len(selected)>=math.ceil(len(posts)*.7):break
  if p not in selected:selected.append(p)
-selected.sort(key=lambda p:p['scheduled_at']);assets=[manifest[scene*6+state] for state in range(6) for scene in [0,2,1,4,5,3]]
+selected.sort(key=lambda p:p['scheduled_at']);assets=[manifest[scene*6+((state+scene)%6)] for state in range(6) for scene in [0,2,1,4,5,3]]
 for index,m in zip([5,18,31],manifest[36:]):assets.insert(index,m)
 replacements=[]
 for i,p in enumerate(selected):
