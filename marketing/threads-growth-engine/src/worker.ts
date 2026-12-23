@@ -1,3 +1,4 @@
+import { labApi, labScheduled } from "./lab";
 import { visualReview, activateVisuals } from "./visuals";
 import { verifyConnectedProfile } from "./connection-health";
 import { metered } from "./meter";
@@ -513,6 +514,10 @@ export async function handle(req: Request, env: Env): Promise<Response> {
   if (path.startsWith("/api/") || path.startsWith("/media/")) {
     if (!(await authorized(req, env))) throw new Fault("unauthorized", 401);
     if (path.startsWith("/media/")) return env.ASSETS.fetch(req);
+    if (path === "/api/lab" && req.method === "GET")
+      return json(await labApi(env, ""));
+    if (path.startsWith("/api/lab/") && req.method === "POST")
+      return json(await labApi(env, path.slice(8), await body(req)));
     if (path === "/api/accounts/verify" && req.method === "POST")
       return json(await verifyConnectedProfile(env, await body(req)));
     if (path === "/api/accounts/switch" && req.method === "POST")
@@ -604,7 +609,13 @@ export async function handle(req: Request, env: Env): Promise<Response> {
       );
       return json(r ? JSON.parse(r.body_json) : null);
     }
-    if (path === "/api/oauth/start" && req.method === "POST") {
+    if ((path === "/api/oauth/start" || path === "/api/oauth/community") && req.method === "POST") {
+      const community=path === "/api/oauth/community";
+      if(community) {
+        const input=await body(req);
+        const account=await activeAccount(env);
+        if(!zeroCost(env)||!account.reviewed||input.generation!==account.generation||input.confirm!==true)throw new Fault("community_consent_required",409);
+      }
       if (
         !env.THREADS_APP_ID ||
         !env.THREADS_APP_SECRET ||
@@ -618,7 +629,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
         client_id: env.THREADS_APP_ID,
         redirect_uri: env.OAUTH_REDIRECT_URI,
         scope:
-          "threads_basic,threads_content_publish,threads_read_replies,threads_manage_insights",
+          "threads_basic,threads_content_publish,threads_read_replies,threads_manage_insights" + (community?",threads_keyword_search,threads_manage_mentions":""),
         response_type: "code",
         state,
       }))
@@ -723,7 +734,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
   }
   if (!["GET", "HEAD"].includes(req.method))
     throw new Fault("method_not_allowed", 405);
-  if (!["/", "/index.html", "/app.js", "/styles.css"].includes(path))
+  if (!["/", "/index.html", "/app.js", "/styles.css", "/lab.js"].includes(path))
     throw new Fault("not_found", 404);
   return env.ASSETS.fetch(req);
 }
@@ -758,6 +769,20 @@ export default {
   },
   async scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext) {
     const measurement = metered(env);
-    ctx.waitUntil(tick(measurement.env).finally(() => measurement.flush()));
+    ctx.waitUntil(
+      tick(measurement.env)
+        .then(async (result) => {
+          if (
+            result &&
+            ("mode" in result || "paused" in result) &&
+            _event?.scheduledTime
+          )
+            await labScheduled(
+              measurement.env,
+              new Date(_event.scheduledTime),
+            ).catch(() => console.warn("lab_unavailable"));
+        })
+        .finally(() => measurement.flush()),
+    );
   },
 };

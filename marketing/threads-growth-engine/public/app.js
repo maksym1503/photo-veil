@@ -9,6 +9,7 @@ const screens = [
   ["strategy", "⌘", "Strategy"],
   ["settings", "⚙", "Settings"],
   ["exchange", "⇄", "Exchange"],
+  ["lab", "✦", "AI Growth Lab"],
 ];
 const mediaCache = new Map();
 let launchDate = new Date(Date.now() + 86400000).toISOString().slice(0, 10),
@@ -1148,12 +1149,21 @@ function render() {
       strategy,
       settings,
       exchange,
+      lab: () =>
+        typeof renderGrowthLab === "function" ? renderGrowthLab() : "",
     }[current]();
   hydrateMedia();
 }
 $("#connect").addEventListener("click", () => {
   if (token) {
     token = "";
+    if (typeof labState !== "undefined") {
+      labState = null;
+      labError = "";
+      labSequence++;
+      labLoading = false;
+      labAttemptGeneration = null;
+    }
     for (const value of mediaCache.values())
       Promise.resolve(value).then((url) => URL.revokeObjectURL(url));
     mediaCache.clear();
@@ -1168,6 +1178,13 @@ $("#connect").addEventListener("click", () => {
 $("#close-auth").onclick = () => $("#auth").close();
 $("#auth-form").onsubmit = (e) => {
   e.preventDefault();
+  if (typeof labState !== "undefined") {
+    labState = null;
+    labError = "";
+    labSequence++;
+    labLoading = false;
+    labAttemptGeneration = null;
+  }
   token = $("#token").value.trim();
   $("#token").value = "";
   $("#auth").close();
