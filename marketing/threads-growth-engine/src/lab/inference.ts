@@ -105,7 +105,9 @@ export async function accountHeadroom(
       "https://api.cloudflare.com/client/v4/graphql",
       {
         method: "POST",
-        redirect: "error",
+        // workerd rejects redirect="error" before dispatch. Manual mode keeps
+        // the bearer at the fixed origin. The non-2xx guard rejects redirects.
+        redirect: "manual",
         headers: {
           Authorization: "Bearer " + token,
           "Content-Type": "application/json",
