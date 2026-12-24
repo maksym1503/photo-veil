@@ -866,3 +866,28 @@ test("legacy topic and hook labels inform fresh scenarios without rewriting sour
   assert.equal(cover.topic, "Watermarks");
   assert.equal(features({ ...prior, topic: "plate_redaction" }).topic, "cars");
 });
+test("AI account preflight uses workerd manual mode and never follows analytics redirects", async () => {
+  const { env, l } = await setup();
+  env.CF_ACCOUNT_ID = "a".repeat(32);
+  env.CF_ANALYTICS_TOKEN = "sample";
+  let calls = 0;
+  let mode: RequestRedirect | undefined;
+  const redirected = await accountHeadroom(
+    l,
+    "2026-12-24",
+    async (url, init) => {
+      calls++;
+      mode = init?.redirect;
+      return Response.redirect("https://example.invalid/", 307);
+    },
+  );
+  assert.equal(redirected, false);
+  assert.equal(calls, 1);
+  assert.equal(mode, "manual");
+  const ready = await accountHeadroom(l, "2026-12-24", async (url, init) => {
+    if (init?.redirect !== "manual")
+      throw new TypeError("Unsupported workerd redirect");
+    return clearAccount(url, init);
+  });
+  assert.equal(ready, true);
+});
