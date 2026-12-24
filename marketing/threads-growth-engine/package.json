@@ -13,12 +13,16 @@
     "deploy:review": "node scripts/cloud-review.mjs",
     "benchmark:free": "node scripts/benchmark-free.mjs",
     "metrics:remote": "node scripts/remote-metrics.mjs",
-    "dashboard:open": "node scripts/dashboard-open.mjs"
+    "dashboard:open": "node scripts/dashboard-open.mjs",
+    "lab:art": "tsx scripts/lab-art.ts",
+    "lab:local": "tsx scripts/lab-local.ts",
+    "lab:replay": "tsx scripts/lab-replay.ts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261129.1",
     "@types/node": "^25.0.0",
     "prettier": "^3.10.1",
+    "sharp": "0.35.5",
     "tsx": "^4.20.0",
     "typescript": "^5.9.0",
     "wrangler": "4.170.0"

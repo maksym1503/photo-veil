@@ -33,6 +33,8 @@ export interface VisualBatch {
     poster?: string;
   })[];
   replacements: VisualReplacement[];
+  source_digest?: string;
+  excluded_targets?: { target_id: string; reason: string }[];
 }
 export function visualMix(
   posts: Pick<
@@ -92,7 +94,6 @@ async function load(env: Env) {
     b.media.length > 60 ||
     !Array.isArray(b.replacements) ||
     b.replacements.length > 45 ||
-    !b.replacements.length ||
     new Set(b.replacements.map((x) => x.target_id)).size !==
       b.replacements.length ||
     new Set(b.media.map((x) => x.key)).size !== b.media.length
@@ -107,31 +108,91 @@ async function load(env: Env) {
       throw new Fault("visual_media_invalid");
   return { batch: b, digest: await hash(raw) };
 }
+export function visualExclusion(
+  p: Post | undefined,
+  at = Date.now(),
+): string | null {
+  if (!p) return null;
+  if (p.status === "published") return "published";
+  if (p.remote_id || ["publishing", "ambiguous"].includes(p.status))
+    return "in_flight";
+  if (Date.parse(p.scheduled_at) <= at + 300000) return "elapsed";
+  if (p.status === "processing" || p.container_id || p.lease_owner)
+    return "in_flight";
+  return null;
+}
+function reviewCalendar(posts: Post[], at: string) {
+  return posts
+    .filter(
+      (p) =>
+        ["approved", "processing"].includes(p.status) && p.scheduled_at > at,
+    )
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+    .map((p) =>
+      Object.fromEntries(calendarFields.map((k) => [k, (p as any)[k] ?? null])),
+    );
+}
+function dailyCoverage(posts: Post[], at: number) {
+  const days = visualMix(posts, at).days,
+    today = localDay(new Date(at));
+  if (days[today])
+    for (const p of posts)
+      if (
+        p.status === "published" &&
+        localDay(new Date(p.published_at || p.scheduled_at)) === today
+      ) {
+        days[today].posts++;
+        days[today].visual += JSON.parse(p.media_json).length ? 1 : 0;
+        days[today].links += p.campaign_link ? 1 : 0;
+      }
+  return days;
+}
+async function appliedReplacement(
+  batch: VisualBatch,
+  sourceDigest: string,
+  p: Post | undefined,
+  r: VisualReplacement,
+) {
+  if (!p) return false;
+  const source = JSON.parse(p.source_json || "{}");
+  const approval = source.visual_batch;
+  return (
+    !!approval &&
+    approval.id === batch.id &&
+    (approval.source_digest || approval.digest) === sourceDigest &&
+    p.text === r.text &&
+    p.category === r.category &&
+    JSON.stringify(source.feature_refs) === JSON.stringify(r.feature_refs) &&
+    p.media_json ===
+      JSON.stringify(
+        r.media_keys.map((key) => ({
+          ...batch.media.find((m) => m.key === key)!,
+          approved: true,
+        })),
+      ) &&
+    p.approved_hash === (await revisionHash(p))
+  );
+}
 async function applied(batch: VisualBatch, digest: string, posts: Post[]) {
+  if (!batch.replacements.length) return false;
   const already = await Promise.all(
-    batch.replacements.map(async (r) => {
-      const p = posts.find((p) => p.id === r.target_id);
-      return (
-        !!p &&
-        JSON.parse(p.source_json || "{}").visual_batch?.digest === digest &&
-        p.text === r.text &&
-        p.category === r.category &&
-        p.media_json ===
-          JSON.stringify(
-            r.media_keys.map((key) => ({
-              ...batch.media.find((m) => m.key === key)!,
-              approved: true,
-            })),
-          ) &&
-        p.approved_hash === (await revisionHash(p))
-      );
-    }),
+    batch.replacements.map((r) =>
+      appliedReplacement(
+        batch,
+        digest,
+        posts.find((p) => p.id === r.target_id),
+        r,
+      ),
+    ),
   );
   return already.every(Boolean);
 }
 export async function visualReview(env: Env) {
   const context = await activeAccount(env);
-  const { batch, digest } = await load(env);
+  const loaded = await load(env);
+  const base = loaded.batch;
+  const sourceDigest = base.source_digest || loaded.digest;
+  let batch = base;
   if (
     !context.reviewed ||
     batch.account_id !== context.account_id ||
@@ -143,6 +204,28 @@ export async function visualReview(env: Env) {
     "SELECT * FROM posts WHERE account_id IS ? ORDER BY scheduled_at",
     context.account_id,
   );
+  const at = Date.now();
+  const excluded = [...(base.excluded_targets || [])];
+  const retained = base.replacements.filter((r) => {
+    const reason = visualExclusion(
+      posts.find((p) => p.id === r.target_id),
+      at,
+    );
+    if (reason) {
+      excluded.push({ target_id: r.target_id, reason });
+      return false;
+    }
+    return true;
+  });
+  batch = { ...base, replacements: retained };
+  const digest = await hash(
+    JSON.stringify({
+      version: 2,
+      source_digest: loaded.digest,
+      replacements: retained,
+      calendar: reviewCalendar(posts, new Date(at).toISOString()),
+    }),
+  );
   const conflicts: string[] = [];
   const planned = posts.map((p) => ({ ...p }));
   for (const r of batch.replacements) {
@@ -150,8 +233,9 @@ export async function visualReview(env: Env) {
     if (
       !p ||
       p.status !== "approved" ||
-      p.approved_hash !== r.target_revision ||
-      (await revisionHash(p)) !== r.target_revision ||
+      (!(await appliedReplacement(batch, sourceDigest, p, r)) &&
+        (p.approved_hash !== r.target_revision ||
+          (await revisionHash(p)) !== r.target_revision)) ||
       Date.parse(p.scheduled_at) <= Date.now() + 300000 ||
       p.lease_owner ||
       p.container_id ||
@@ -174,16 +258,40 @@ export async function visualReview(env: Env) {
     "SELECT p.id,p.text,p.category,p.media_json,p.permalink,s.window_hours,s.metrics_json,s.observed_at FROM posts p JOIN snapshots s ON s.post_id=p.id WHERE p.account_id IS ? ORDER BY s.observed_at DESC LIMIT 300",
     context.account_id,
   );
-  const activated = await applied(batch, digest, posts);
+  const activated = await applied(batch, sourceDigest, posts);
+  const active = visualMix(posts, at),
+    proposed = visualMix(planned, at);
+  const daily = dailyCoverage(planned, at);
+  const shortfall =
+    proposed.ratio !== null && proposed.ratio < 0.7
+      ? Math.max(0, Math.ceil(proposed.total * 0.7) - proposed.visual)
+      : 0;
+  const coverageWarning = shortfall
+    ? `${proposed.visual}/${proposed.total} upcoming posts have media (${(proposed.ratio! * 100).toFixed(1)}%): ${shortfall} below the original 70% target after exclusions. Remaining captions and visuals are preserved; nothing is remapped.`
+    : null;
+  const pruningCoverageException =
+    excluded.length > 0 &&
+    conflicts.length === 0 &&
+    proposed.visual >= active.visual;
   return {
     batch,
     digest,
     activated,
-    active: visualMix(posts),
-    proposed: visualMix(planned),
+    source_digest: sourceDigest,
+    excluded,
+    active,
+    proposed,
+    daily,
+    coverage_warning: coverageWarning,
+    pruning_coverage_exception: pruningCoverageException,
+    can_activate: retained.length > 0 && conflicts.length === 0 && !activated,
     conflicts: activated ? [] : conflicts,
     performance,
-    approval_state: activated ? "approved" : "unreviewed",
+    approval_state: activated
+      ? "approved"
+      : retained.length
+        ? "unreviewed"
+        : "nothing_remaining",
     current_posts: posts,
   };
 }
@@ -219,8 +327,10 @@ export async function activateVisuals(env: Env, input: any) {
     throw new Fault("visual_owner_review_required", 403);
   const review = await visualReview(env);
   const { batch, digest } = review;
-  if (input.batch_id !== batch.id || input.digest !== digest)
+  if (input.batch_id !== batch.id)
     throw new Fault("visual_gallery_revision_changed", 409);
+  if (!batch.replacements.length)
+    throw new Fault("visual_no_remaining_targets", 409);
   if (review.activated)
     return {
       activated: 0,
@@ -228,12 +338,14 @@ export async function activateVisuals(env: Env, input: any) {
       digest,
       account_id: batch.account_id,
     };
+  if (input.digest !== digest)
+    throw new Fault("visual_gallery_revision_changed", 409);
   if (review.conflicts.length)
     throw new Fault("visual_targets_changed_refresh_gallery", 409);
   if (
     review.proposed.ratio === null ||
-    review.proposed.ratio < 0.7 ||
-    Object.values(review.proposed.days).some(
+    (review.proposed.ratio < 0.7 && !review.pruning_coverage_exception) ||
+    Object.values(review.daily).some(
       (d) => d.visual < 2 || d.posts > 3 || d.links > 1,
     )
   )
@@ -247,15 +359,7 @@ export async function activateVisuals(env: Env, input: any) {
   const statements: D1PreparedStatement[] = [];
   const guard = uuid(),
     at = nowISO();
-  const calendar = review.current_posts
-    .filter(
-      (p) =>
-        ["approved", "processing"].includes(p.status) && p.scheduled_at > at,
-    )
-    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
-    .map((p) =>
-      Object.fromEntries(calendarFields.map((k) => [k, (p as any)[k] ?? null])),
-    );
+  const calendar = reviewCalendar(review.current_posts, at);
   const sqlCalendar =
     "SELECT json_group_array(json_object(" +
     calendarFields.map((k) => "'" + k + "'," + k).join(",") +
@@ -347,6 +451,9 @@ export async function activateVisuals(env: Env, input: any) {
       visual_batch: {
         id: batch.id,
         digest,
+        source_digest: review.source_digest,
+        excluded_targets: review.excluded,
+        coverage_warning: review.coverage_warning,
         target_revision: r.target_revision,
         review_reference: input.review_reference,
         reviewed_at: at,

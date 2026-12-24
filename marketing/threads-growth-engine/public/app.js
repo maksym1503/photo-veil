@@ -9,6 +9,7 @@ const screens = [
   ["strategy", "⌘", "Strategy"],
   ["settings", "⚙", "Settings"],
   ["exchange", "⇄", "Exchange"],
+  ["lab", "✦", "AI Growth Lab"],
 ];
 const mediaCache = new Map();
 let launchDate = new Date(Date.now() + 86400000).toISOString().slice(0, 10),
@@ -1082,7 +1083,13 @@ function visuals() {
       "Review every image, caption and publishing slot before activating replacements.",
     ) +
     visualPulse() +
-    `<div class="notice">${v.batch.media.length} distinct assets · ${v.batch.replacements.length} proposed replacements · ${v.conflicts.length} changed or elapsed targets. ${v.conflicts.length ? "Refresh the batch against the current queue before activation." : "The live queue is unchanged until you approve this exact gallery."}</div>` +
+    `<div class="notice">${v.batch.media.length} distinct assets · ${v.batch.replacements.length} proposed replacements · ${v.conflicts.length} changed targets · ${(v.excluded || []).length} automatically excluded targets. ${v.conflicts.length ? "Refresh the batch against the current queue before activation." : "The live queue is unchanged until you approve this exact gallery."}</div>` +
+    (v.excluded?.length
+      ? `<div class="notice">Excluded: ${v.excluded.map((x) => esc(x.target_id) + " (" + esc(x.reason) + ")").join(", ")}. The digest covers only the remaining gallery and current calendar.</div>`
+      : "") +
+    (v.coverage_warning
+      ? `<div class="notice">${esc(v.coverage_warning)}</div>`
+      : "") +
     card(
       "Product demo coverage",
       "Proposed posts by verified feature.",
@@ -1093,7 +1100,7 @@ function visuals() {
         )
         .join("")}</div>`,
     ) +
-    `<div class="toolbar">${v.activated ? '<span class="badge">Exact gallery approved and activated</span>' : v.conflicts.length ? '<span class="badge">Activation blocked by changed queue revisions</span>' : button("Validate gallery", "validate-visuals", true) + button("Approve reviewed gallery & activate", "activate-visuals")}<span>${esc(v.batch.id)} · ${esc(v.digest.slice(0, 12))}</span></div>` +
+    `<div class="toolbar">${v.activated ? '<span class="badge">Exact gallery approved and activated</span>' : !v.batch.replacements.length ? '<span class="badge">Nothing remaining to approve</span>' : v.conflicts.length ? '<span class="badge">Activation blocked by changed queue revisions</span>' : button("Validate gallery", "validate-visuals", true) + button("Approve reviewed gallery & activate", "activate-visuals")}<span>${esc(v.batch.id)} · ${esc(v.digest.slice(0, 12))}</span></div>` +
     `<div class="visual-gallery">${v.batch.replacements
       .map((p) => {
         const target = v.current_posts.find((x) => x.id === p.target_id);
@@ -1142,12 +1149,21 @@ function render() {
       strategy,
       settings,
       exchange,
+      lab: () =>
+        typeof renderGrowthLab === "function" ? renderGrowthLab() : "",
     }[current]();
   hydrateMedia();
 }
 $("#connect").addEventListener("click", () => {
   if (token) {
     token = "";
+    if (typeof labState !== "undefined") {
+      labState = null;
+      labError = "";
+      labSequence++;
+      labLoading = false;
+      labAttemptGeneration = null;
+    }
     for (const value of mediaCache.values())
       Promise.resolve(value).then((url) => URL.revokeObjectURL(url));
     mediaCache.clear();
@@ -1162,6 +1178,13 @@ $("#connect").addEventListener("click", () => {
 $("#close-auth").onclick = () => $("#auth").close();
 $("#auth-form").onsubmit = (e) => {
   e.preventDefault();
+  if (typeof labState !== "undefined") {
+    labState = null;
+    labError = "";
+    labSequence++;
+    labLoading = false;
+    labAttemptGeneration = null;
+  }
   token = $("#token").value.trim();
   $("#token").value = "";
   $("#auth").close();
@@ -1216,15 +1239,24 @@ document.addEventListener("click", async (e) => {
       throw Error("Refresh the visual gallery; the live queue changed.");
     if (
       !confirm(
-        `Activate ${v.batch.replacements.length} individually displayed visual replacements? This approves the exact gallery revisions for the current Threads account. Existing dates and daily link limits stay in place.`,
+        `Activate ${v.batch.replacements.length} individually displayed visual replacements? This approves the exact gallery revisions for the current Threads account. Existing dates and daily link limits stay in place. ${v.coverage_warning || ""}`,
       )
     )
       return;
-    await api("/api/visual-review/activate", "POST", {
-      batch_id: v.batch.id,
-      digest: v.digest,
-      review_reference: "owner-gallery-review:" + v.digest,
-    });
+    try {
+      await api("/api/visual-review/activate", "POST", {
+        batch_id: v.batch.id,
+        digest: v.digest,
+        review_reference: "owner-gallery-review:" + v.digest,
+      });
+    } catch (error) {
+      await refresh();
+      notify(
+        "Approval was not applied. Review the refreshed gallery and approve its new digest. " +
+          error.message,
+      );
+      return;
+    }
     notify("Reviewed visual replacements activated.");
     return refresh();
   }
@@ -1470,3 +1502,29 @@ document.addEventListener("submit", async (e) => {
   }
 });
 render();
+
+// Read-only refresh: elapsed targets never carry an earlier approval forward.
+let visualPolling = false;
+setInterval(async () => {
+  if (
+    document.hidden ||
+    screen() !== "visuals" ||
+    !state?.visualReview ||
+    visualPolling
+  )
+    return;
+  visualPolling = true;
+  try {
+    const next = await api("/api/visual-review");
+    if (next.digest !== state.visualReview.digest) {
+      state.visualReview = next;
+      render();
+      notify(
+        "The queue changed. Review the refreshed gallery before approving.",
+      );
+    }
+  } catch {
+  } finally {
+    visualPolling = false;
+  }
+}, 60000);

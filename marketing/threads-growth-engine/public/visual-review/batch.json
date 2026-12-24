@@ -791,20 +791,6 @@
   ],
   "replacements": [
     {
-      "target_id": "veil-20261204-06",
-      "target_revision": "e9c88f986e0d0d7ae3e4abb0152d7dc1f136c1feccfbd7160849c3a125ef194a",
-      "scheduled_at": "2026-12-21T15:01:00.000Z",
-      "previous_text": "A clear car photo does not need a readable plate. Veil can cover license plates. This staged example shows the real Plates interface. Detection can miss details; check the plate, reflections, and the saved copy before posting.\n\nhttps://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
-      "text": "The car can be the star of the photo. The person in the driver's seat doesn't have to be. This is the face-blur preview in Veil.\n\nVeil for iPhone: https://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
-      "category": "everyday",
-      "feature_refs": [
-        "face_blur"
-      ],
-      "media_keys": [
-        "visual-first/driver-blur.jpg"
-      ]
-    },
-    {
       "target_id": "veil-20261204-07",
       "target_revision": "cd116b0168e76235bdbd2a0158e549d3671ed276be6e7dc549181de8b1c7396e",
       "scheduled_at": "2026-12-21T20:31:00.000Z",
@@ -1321,6 +1307,13 @@
       "media_keys": [
         "visual-first/night-watermark.jpg"
       ]
+    }
+  ],
+  "source_digest": "e14e05c525eb54f90c14486d69c418aefbaf72b5582c3b461e5c02848376b4e9",
+  "excluded_targets": [
+    {
+      "target_id": "veil-20261204-06",
+      "reason": "published"
     }
   ]
 }
