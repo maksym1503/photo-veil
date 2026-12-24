@@ -113,26 +113,37 @@ if (process.argv.includes("--local-fixture")) {
     { mode: 0o600 },
   );
 }
-await labApi(env, "/settings", {
-  generation: 0,
-  version: 0,
-  config: {
-    ...defaults,
-    level: 3,
-    content: true,
-    experiments: true,
-    visuals: true,
-    strategy: true,
-  },
-});
-const l = await context(env);
-console.time("Cycle");
-for (let i = 0; i < 6; i++) {
-  const result = await cycle(l, true);
-  if (!result.more) break;
+// A second independent workspace uses the *same* observations and scheduling
+// inputs. Compare candidate text at the same slots without modifying source data.
+const control = environment();
+control.env.ZERO_COST = "true";
+control.env.EXPECTED_THREADS_USER_ID = env.EXPECTED_THREADS_USER_ID;
+control.db.exec(init + "\n" + statements.join("\n"));
+async function simulate(env: typeof control.env, strategy: boolean) {
+  await labApi(env, "/settings", {
+    generation: 0,
+    version: 0,
+    config: {
+      ...defaults,
+      level: 3,
+      content: true,
+      experiments: true,
+      visuals: true,
+      strategy,
+    },
+  });
+  const l = await context(env);
+  for (let i = 0; i < 6; i++) if (!(await cycle(l, true)).more) break;
+  return dashboard(l);
 }
-console.timeEnd("Cycle");
-const d = await dashboard(l);
+const baseline = await simulate(control.env, false);
+const d = await simulate(env, true);
+const comparable = d.creative.filter(
+  (c, i) => c.at === baseline.creative[i]?.at,
+);
+const changed = comparable.filter(
+  (c) => c.text !== baseline.creative.find((b) => b.at === c.at)?.text,
+);
 console.log(
   JSON.stringify(
     {
@@ -151,6 +162,13 @@ console.log(
         media: w.groups.filter((g) => g.dimension === "media"),
       })),
       strategy: d.strategy,
+      comparison: {
+        sameTimeSlots: comparable.length,
+        changedChoices: changed.length,
+        changedRanked: changed.filter((c) => c.lane === "exploit").length,
+        interpretation:
+          "Private ranking sensitivity only. No inference about improvement in engagement.",
+      },
       proposed: d.creative.length,
       mix: d.mix,
       demos: d.creative

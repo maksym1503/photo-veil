@@ -848,3 +848,21 @@ test("Paid account telemetry rejects other activity, missing data and malformed 
     false,
   );
 });
+test("legacy topic and hook labels inform fresh scenarios without rewriting source copy", () => {
+  const prior = {
+    ...sample("prior", 1),
+    topic: "Group photo consent",
+    hook_type: "humor",
+  };
+  assert.equal(features(prior).topic, "etiquette");
+  assert.equal(features(prior).hook, "punchline");
+  const cover = {
+    ...prior,
+    topic: "Watermarks",
+    text: "A solid rectangle can cover the shipping label.",
+  };
+  assert.equal(features(cover).feature, "manual");
+  assert.equal(features(cover).topic, "manual");
+  assert.equal(cover.topic, "Watermarks");
+  assert.equal(features({ ...prior, topic: "plate_redaction" }).topic, "cars");
+});

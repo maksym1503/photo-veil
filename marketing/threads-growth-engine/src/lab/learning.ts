@@ -34,18 +34,43 @@ export function features(
   const t = p.text,
     media = JSON.parse(p.media_json),
     m = media[0];
-  const feature = [
+  // Older batches used display labels or SDK feature names. Translate them only
+  // for analysis, preserving the original posts, labels and approval hashes.
+  const featuresByName: [RegExp, string][] = [
     [/watermark/i, "watermark"],
     [/metadata|exif|gps/i, "metadata"],
-    [/license plate|plate|car listing/i, "plates"],
+    [/license plate|\bplates?\b|car listing/i, "plates"],
     [/face|group photo|selfie|photobomb/i, "faces"],
     [/redact|rectangle|brush|cover|screenshot/i, "manual"],
     [/blur|pixelat/i, "blur"],
-  ].find(([r]) => (r as RegExp).test(t + " " + p.topic))?.[1] as
-    string | undefined;
+  ];
+  const subject = p.topic.toLowerCase().replaceAll("_", " ");
+  const feature =
+    featuresByName.find(([r]) => r.test(t))?.[1] ??
+    featuresByName.find(([r]) => r.test(subject))?.[1];
+  const topics: [RegExp, string][] = [
+    [/consent|group photo/, "etiquette"],
+    [/plate|vehicle/, "cars"],
+    [/screenshot/, "screenshots"],
+    [/labels|manual redaction|documents/, "manual"],
+    [/metadata/, "metadata"],
+    [/travel/, "travel"],
+    [/watermark/, "watermark"],
+    [/face blur/, "faces"],
+    [/workspaces/, "creators"],
+  ];
+  const topic =
+    subject === "watermarks" && feature === "manual"
+      ? "manual"
+      : (topics.find(([r]) => r.test(subject))?.[1] ?? p.topic);
   return {
-    topic: p.topic,
-    hook: p.hook_type || opening(t),
+    topic,
+    hook:
+      p.hook_type === "humor"
+        ? "punchline"
+        : p.hook_type === "checklist"
+          ? "practical tip"
+          : p.hook_type || opening(t),
     length: t.length < 90 ? "short" : t.length < 180 ? "medium" : "long",
     tone: p.style || "unclassified",
     humor:

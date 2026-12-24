@@ -381,7 +381,9 @@ export async function plan(
           (media && visuals.slice(-5).some((v) => near(v, asset.dhash))
             ? 2
             : 0) +
-          ((i * 37 + index * 17 + (dry ? index * 9 : 5)) % 103) / 103;
+          // Use rotation as a tiebreaker. Keep its influence identical in the
+          // counterfactual so only observed performance can change those ranks.
+          ((i * 37 + index * 17 + (dry ? index * 9 : 5)) % 103) / 1030;
         options.push({
           mix,
           text,
