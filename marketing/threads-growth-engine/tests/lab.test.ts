@@ -349,7 +349,7 @@ test("only relevant non-sensitive suggestions, manual URL cannot become a send, 
 function permit(env: any) {
   env.LAB_REPLY_AUTHORITY = "owner123/0";
   env.LAB_VERIFIED_SCOPES =
-    "owner123/0,threads_basic,threads_content_publish,threads_keyword_search,threads_manage_mentions,threads_manage_insights,threads_read_replies";
+    "owner123/0,threads_basic,threads_content_publish,threads_manage_replies,threads_keyword_search,threads_manage_mentions,threads_manage_insights,threads_read_replies";
 }
 test("official discovery, recheck, verified send, no repeat, and reply insights", async () => {
   const { env, l } = await setup();

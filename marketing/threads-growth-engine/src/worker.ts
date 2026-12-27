@@ -629,7 +629,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
         client_id: env.THREADS_APP_ID,
         redirect_uri: env.OAUTH_REDIRECT_URI,
         scope:
-          "threads_basic,threads_content_publish,threads_read_replies,threads_manage_insights" + (community?",threads_keyword_search,threads_manage_mentions":""),
+          "threads_basic,threads_content_publish,threads_read_replies,threads_manage_insights" + (community?",threads_manage_replies,threads_keyword_search,threads_manage_mentions":""),
         response_type: "code",
         state,
       }))

@@ -29,6 +29,8 @@ export async function weeklyReport(
     warnings: number;
     blocked: number;
     approved: number;
+    automatic: number;
+    rotated: number;
     issues: number;
     ai: number;
   }>(
@@ -37,6 +39,8 @@ export async function weeklyReport(
     count(*) FILTER(WHERE action='Inventory warning') warnings,
     count(*) FILTER(WHERE action='Lab task stopped') blocked,
     count(*) FILTER(WHERE action='Owner approved proposal') approved,
+    count(*) FILTER(WHERE action='Autonomously queued proposal') automatic,
+    count(*) FILTER(WHERE action='Replaced upcoming demonstration') rotated,
     (SELECT count(*) FROM posts WHERE account_id=? AND scheduled_at>=? AND scheduled_at<=? AND status IN('missed','failed','ambiguous')) issues,
     (SELECT count(*) FROM lab_inference WHERE scope=? AND at>=? AND status!='accepted') ai
     FROM lab_activity WHERE scope=? AND at>=?`,
@@ -71,11 +75,15 @@ export async function weeklyReport(
       (fatigue[0] ?? ""),
     changed:
       counts!.ranking +
-      " private ranking passes and " +
+      " ranking passes, " +
+      counts!.automatic +
+      " automatic admissions including " +
+      counts!.rotated +
+      " replacements, and " +
       counts!.approved +
       " individual approvals over seven days. " +
       d.stock.shortfall +
-      " reviewed slots still open in the coming two weeks.",
+      " publishing slots still open in the coming two weeks.",
     failed:
       counts!.issues +
       " publishing incidents, " +

@@ -82,6 +82,24 @@ export async function context(env: Env) {
   };
 }
 export type Lab = Awaited<ReturnType<typeof context>>;
+// Only this account generation may delegate queue admission. Existing
+// publisher checks (including emergency pause) still govern every dispatch.
+export function delegated(l: Lab) {
+  const { env, config } = l;
+  return (
+    env.LAB_POST_AUTHORITY === l.scope &&
+    env.EXPECTED_THREADS_USER_ID === l.account &&
+    env.MODE === "LIVE" &&
+    env.ZERO_COST === "true" &&
+    env.LIVE_PUBLISHING === "true" &&
+    !!env.OWNER_LIVE_APPROVAL &&
+    !!env.PUBLIC_ORIGIN?.startsWith("https://") &&
+    config.level === 3 &&
+    config.content &&
+    config.publishing &&
+    config.budgetMicros === 0
+  );
+}
 export function record(
   l: Lab,
   action: string,

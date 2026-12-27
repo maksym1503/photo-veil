@@ -7,6 +7,9 @@ const config = JSON.parse(readFileSync("wrangler.jsonc", "utf8"));
 assertDedicatedConfig(config, "38fb0d48cb0beef413083f534b7cf090");
 const deploy = process.argv.includes("--deploy-live");
 const withAI = process.argv.includes("--dedicated-ai");
+const scope = config.vars.EXPECTED_THREADS_USER_ID + "/0";
+const autoPosts = process.argv.includes("--autonomous-posts");
+const autoReplies = process.argv.includes("--authorized-replies");
 if (
   config.limits.cpu_ms !== 100 ||
   config.vars.WORKERS_PAID !== "true" ||
@@ -64,7 +67,10 @@ if (deploy) {
     live.ZERO_COST !== "true" ||
     live.AI_ENABLED !== "false" ||
     live.EXPECTED_THREADS_USER_ID !== config.vars.EXPECTED_THREADS_USER_ID ||
-    bindings.some((x) => x.name === "LAB_REPLY_AUTHORITY") ||
+    bindings.some((x) => x.name === "LAB_VERIFIED_SCOPES") ||
+    [live.LAB_POST_AUTHORITY, live.LAB_REPLY_AUTHORITY].some(
+      (value) => value && value !== scope,
+    ) ||
     !bindings.some(
       (x) => x.type === "d1" && x.id === config.d1_databases[0].database_id,
     )
@@ -77,7 +83,9 @@ config.d1_databases[0].migrations_dir = "../migrations";
 Object.assign(config.vars, {
   MODE: "LIVE",
   LIVE_PUBLISHING: "true",
-  LAB_AI_ALLOWANCE: withAI ? config.vars.EXPECTED_THREADS_USER_ID + "/0" : "",
+  LAB_AI_ALLOWANCE: withAI ? scope : "",
+  LAB_POST_AUTHORITY: autoPosts ? scope : "",
+  LAB_REPLY_AUTHORITY: autoReplies ? scope : "",
   CF_ACCOUNT_ID: config.account_id,
 });
 if (withAI) config.ai = { binding: "LAB_AI" };

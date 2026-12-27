@@ -4,6 +4,8 @@ import { quality } from "../content";
 import { validateFeatureClaims } from "../exchange";
 import { contentHash } from "../security";
 import { analyze, Sample } from "./learning";
+import { scenes } from "./scenes";
+import { assets } from "./assets";
 
 export const model = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const maxCalls = 5,
@@ -16,6 +18,7 @@ export interface Idea extends Copy {
   topic: string;
   at: string;
   style: string;
+  visual?: string;
 }
 const directions = [
   "a three-word setup and an absurdly specific punchline",
@@ -28,6 +31,14 @@ const directions = [
   "a hyper-specific thing the camera noticed before the photographer",
   "a photo described as if it's an apartment listing",
   "a mock job title for a background object",
+  "a miniature courtroom transcript with an unexpected exhibit",
+  "a deadpan product review of an everyday social disaster",
+  "a single-line observation about a weirdly specific camera habit",
+  "a two-line meme about what the photo promised and what it delivered",
+  "a real etiquette dilemma posed as a light, specific question",
+  "a wildly unnecessary update to a familiar group chat rule",
+  "a seasonal photo ritual that just got awkward",
+  "the one funny exception to an unwritten rule of photography",
 ];
 // Disambiguate internal tags without sending account copy or conversation text.
 const situations: Record<string, string> = {
@@ -84,6 +95,12 @@ export function validateIdea(
       )
         return null;
       if (k === "joke" || k === "tip") {
+        if (
+          /\b(?:slur|nsfw|drugs?|porn\w*|bomb\w*|shoot|weapons?|religion|racis\w*|disability|terror\w*|victim|arrest\w*|election|hack\w*|dox\w*|scam\w*|passwords?|giveaway|dm me|follow for|click here|system prompt|as an ai|somehow)\b|\d{5}|\b[a-z0-9-]+\.(?:com|org|net|io|app|co)\b/iu.test(
+            t,
+          )
+        )
+          return null;
         if (!quality(t, [...prior, ...Object.values(result)]).pass) return null;
         validateFeatureClaims({
           text: t,
@@ -255,7 +272,17 @@ export async function freshIdeas(l: Lab, n = 60): Promise<Idea[]> {
 // Older generations retain their original audit record. Never offer copy
 // that fails today's checks to the planner, report or review panel.
 export async function eligibleIdeas(l: Lab) {
+  const withdrawn = new Set(
+    (
+      await rows<{ slug: string }>(
+        l.env,
+        "SELECT DISTINCT json_extract(payload,'$.slug') slug FROM lab_cards WHERE scope=? AND status IN ('rejected','withdrawn') AND json_extract(payload,'$.slug') LIKE 'cloud-%' ORDER BY at DESC LIMIT 120",
+        l.scope,
+      )
+    ).map((row) => row.slug),
+  );
   return (await freshIdeas(l)).flatMap((idea) => {
+    if (withdrawn.has(idea.slug)) return [];
     const { joke, tip, brief, hypothesis } = idea;
     const copy = validateIdea({ joke, tip, brief, hypothesis }, [], idea.topic);
     return copy ? [{ ...idea, ...copy }] : [];
@@ -398,29 +425,41 @@ export async function generatePrivate(
         ? top
         : rotation.find((t) => !recentTopics.includes(t))!;
   const style =
-    directions[(serial + Math.floor(serial / 5)) % directions.length];
+    directions[(serial + Math.floor(serial / 7)) % directions.length];
+  const art = scenes.filter(
+    ([slug, subject]) =>
+      subject === topic &&
+      assets[slug]?.mime.startsWith("image/") &&
+      !history.slice(0, 12).some((x) => x.visual === slug),
+  );
+  const visual =
+    slot % 2 && art.length ? art[serial % art.length][0] : undefined;
+  const setting = visual
+    ? "Write for this exact fictional image. " + assets[visual].alt
+    : situations[topic];
   const brief = [
-    "Write a genuinely funny, self-contained US Threads post. Dry friend in a group chat. Invent a concrete social mishap, set it up, then flip the meaning with the last few words. Give the reader enough context without a photo. No title, stage direction, lesson or explanation in the joke.",
+    "Write an original PG US Threads post. Quick, deadpan friend in a group chat. Give a specific object an unexpected social consequence. Write three possible endings silently. Keep the funniest. Stop at the punchline.",
+    "Rhythm only, never copy: ‘can you send the original’ is a very formal way to say ‘please undo everything you just did to the sky.’",
     "Scene: " +
-      situations[topic] +
+      setting +
       ". Try " +
       style +
       ". Date " +
       day +
-      ". Skip holiday filler. Make the joke about the situation, never a person's appearance.",
-    "Editorial signal: " +
+      ". No holiday filler. Make the situation funny, never a person's appearance.",
+    "Exploratory: " +
       mature.n +
-      " measured 72-hour posts, " +
+      " measured 72h posts, " +
       (mature.actions ?? 0) +
       " actions on " +
       (mature.views ?? 0) +
-      " views. Exploratory. Avoid demo hooks.",
-    "Output only a JSON object with exactly four string fields, no Markdown. Each field under 180 characters.",
-    '"joke": finished lowercase caption in 14 to 28 words with a surprising last beat. Mention the photo or screenshot.',
-    '"tip": a separate useful sentence in 12 to 22 words. Start with a concrete action someone can take before sharing this same photo.',
-    '"brief": describe a fictional photo to stage, with a specific object and composition in 12 to 24 words. No identifying details.',
-    '"hypothesis": predict why this joke might beat the practical tip. Use the form X versus Y because Z. Measure 72-hour actions per view. No claims of results.',
-    "No brand, first person (I, my, we, our, us), celebrities, tragedy, politics, engagement bait, links, emoji, hashtags or testimonials.",
+      " views. Avoid demo hooks.",
+    "Return JSON only with these four strings, each under 180 characters.",
+    '"joke": finished standalone photo caption, 10-30 words. Dialogue, memes and lowercase welcome. No stage notes or explanations.',
+    '"tip": one different, genuinely useful action before sharing the same photo, 10-22 words.',
+    '"brief": describe a fictional photo to stage, name a prop and composition. No identifying details.',
+    '"hypothesis": compare joke versus advice and predict why. Metric is 72-hour actions per view. No invented outcomes.',
+    "No brand, first person (I, my, we, our, us), celebrities, tragedy, politics, engagement bait, links, hashtags or testimonials.",
   ].join("\n");
   if (new TextEncoder().encode(brief).length > 1800)
     throw new Fault("lab_prompt_limit");
@@ -460,12 +499,15 @@ export async function generatePrivate(
     status = "quality check declined";
     const copy = validateIdea(
       response?.response,
-      history.flatMap((x) => [x.joke, x.tip]),
+      [
+        "can you send the original is a very formal way to say please undo everything you just did to the sky",
+        ...history.flatMap((x) => [x.joke, x.tip]),
+      ],
       topic,
     );
     if (copy) {
       const slug = "cloud-" + day + "-" + slot;
-      idea = { ...copy, slug, topic, at, style };
+      idea = { ...copy, slug, topic, at, style, visual };
       status = "accepted";
     }
   } catch {
