@@ -23,3 +23,13 @@ Validate concurrency, denial, unsupported scopes, rollover, repeated and invalid
 Cloudflare grouped every observed binding invocation under an unattributed source. The account model, count and both token totals agreed with the settled D1 records on each of four UTC days. The CTO reviewed the decision to accept that source only when the complete daily aggregates reconcile exactly with the sole consumer. Any other group, unresolved reservation, missing usage, excess Neurons or discrepancy stops further inference. This is corroboration, not proof of attribution. The 950-Neuron ceiling bounds Lab reservations only. Do not share the account allowance with other consumers.
 
 A changed editorial filter applies to new recommendations and unselected model output. Keep historical audit records and approved content intact. Filling a dismissed, unexposed arm preserves the original experimental assignment when free. It cannot change a live exposure.
+
+## Delegated public operation · December 27, 2026
+
+Maksym explicitly superseded the individual review requirement for Veil posts and permitted replies. CTO gpt-6-astra reviewed the change before implementation. The Lead accepted account and generation scoped grants for posts and replies, separately from the legacy paid policy. Retaining manual handoff would leave the queue dependent on daily owner action. No new service, table or expense is needed.
+
+At Level 3, admit validated exact proposals into the existing publisher. Record delegated approval separately from human approval. A bounded transition may move a nontrial proposal into an untouched repetitive legacy slot by atomically checking the original approval, cancelling the old post, revising the proposal and queuing its replacement. Do not disturb work in flight or a publication intent. Keep the existing daily, spacing, link, cost and pause limits. Adapt timing and mix only for new work. Protect experiment controls.
+
+Require a verified reply creation grant in addition to the applicable read permissions. No unsolicited outreach without Meta access and an eligible prompt. The owner can stop new admissions by disabling publishing in the Lab or lowering its level. Emergency pause stops queued dispatch and replies. Removing the release grants disables further autonomous admission and replies. Preserve existing approval history.
+
+Acceptance uses existing checks, independent review, QA and real post, schedule, permission and usage observations. No new tests requested.

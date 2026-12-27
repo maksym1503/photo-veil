@@ -129,7 +129,7 @@ function validLink(url: string) {
   );
 }
 export function capabilities(l: Lab) {
-  // An operator attests reviewed grants for this exact identity and generation after Meta app review.
+  // The release grant records owner intent. Meta permissions remain independently required.
   const [scope, ...grants] = (l.env.LAB_VERIFIED_SCOPES || "").split(",");
   const has = (k: string) =>
     scope === l.scope && grants.includes("threads_basic") && grants.includes(k);
@@ -141,14 +141,17 @@ export function capabilities(l: Lab) {
     l.env.LIVE_PUBLISHING === "true" &&
     !!l.env.OWNER_LIVE_APPROVAL &&
     !!l.env.PUBLIC_ORIGIN?.startsWith("https://") &&
-    has("threads_content_publish");
+    read("threads_content_publish") &&
+    read("threads_manage_replies");
   return {
     readOwn: read("threads_read_replies"),
     insights: read("threads_manage_insights"),
     search: read("threads_keyword_search"),
     mentions: read("threads_manage_mentions"),
-    own: authority && has("threads_read_replies"),
-    external: authority && has("threads_keyword_search"),
+    own: authority && read("threads_read_replies"),
+    external:
+      authority &&
+      (read("threads_keyword_search") || read("threads_manage_mentions")),
   };
 }
 export async function inbox(l: Lab) {
@@ -239,7 +242,7 @@ export async function stage(l: Lab, kind: Kind, raw: any, manual = false) {
   await commit(l, [sql], unpaused);
   return !!(await one(l.env, "SELECT 1 FROM lab_inbox WHERE id=?", id));
 }
-// A fresh debug result can only add read capabilities. It cannot grant dispatch.
+// Debugged permissions are bound to this credential. Dispatch also needs the separate owner grant.
 export async function verifyReads(l: Lab, client?: Meta) {
   if (!l.config.discovery || l.config.level < 2)
     throw new Fault("lab_discovery_disabled", 409);
@@ -262,6 +265,8 @@ export async function verifyReads(l: Lab, client?: Meta) {
     throw new Fault("lab_unverified_grants", 403);
   const reads = [
     "threads_basic",
+    "threads_content_publish",
+    "threads_manage_replies",
     "threads_read_replies",
     "threads_manage_insights",
     "threads_keyword_search",
@@ -447,6 +452,7 @@ export async function answer(
     permission === "off" ||
     !(own ? caps.own : caps.external) ||
     (entry.kind === "mention" && !caps.mentions) ||
+    (entry.kind === "external" && !caps.search) ||
     (mode === "auto" &&
       (c.level !== 3 || permission !== "auto" || !autoEligible(entry.text))) ||
     !suggest(entry.text) ||
@@ -465,12 +471,19 @@ export async function answer(
     live.permalink?.split("?")[0] !== entry.url
   )
     throw new Fault("conversation_changed", 409);
+  // Production uses current token grants, never a cached permission from
+  // a previous connection. Recheck at both the container and intent fences.
+  const verified = l.reads.includes("threads_manage_replies");
   const guard =
     unpaused +
+    (verified
+      ? " AND EXISTS(SELECT 1 FROM lab_read_grants g JOIN credentials c ON c.id=1 AND c.issued_at=g.credential_at WHERE g.scope=? AND g.grants=? AND g.verified_at>?)"
+      : "") +
     " AND " +
     pending +
     ` AND EXISTS(SELECT 1 FROM credentials WHERE id=1 AND user_id=? AND expires_at>? AND lower(username)<>lower(?)) AND NOT EXISTS(SELECT 1 FROM lab_intents WHERE account=? AND (target=? OR (member=? AND at>?) OR (copy=? AND at>?) OR at>?)) AND (SELECT count(*) FROM lab_intents WHERE account=? AND day=?)<?`;
   const args = () => [
+    ...(verified ? [l.scope, JSON.stringify(l.reads), ago(24)] : []),
     id,
     l.scope,
     revision,
@@ -592,8 +605,13 @@ export async function followUp(l: Lab, client?: Meta) {
     ago(24),
     nowISO(),
   );
+  const caps = capabilities(l);
   const target = options.find(
     (e) =>
+      (e.kind === "own"
+        ? caps.own
+        : caps.external &&
+          (e.kind === "mention" ? caps.mentions : caps.search)) &&
       autoEligible(e.text) &&
       /^\d+$/.test(e.target) &&
       (e.kind === "own" ? l.config.own : l.config.external) === "auto",

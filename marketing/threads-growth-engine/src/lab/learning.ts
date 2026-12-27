@@ -314,5 +314,8 @@ export function train(samples: Sample[]) {
     predict,
     weights: [...w].sort((a, b) => b[1] - a[1]),
     n: data.length,
+    // Use the same smoothed observations to choose between nearby hours and
+    // formats. These are exploratory signals, never declarations of a winner.
+    groups: analyze(samples, 72).groups,
   };
 }

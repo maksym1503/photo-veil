@@ -3,6 +3,7 @@ export interface Env {
   LAB_AI?: { run(model: string, input: Record<string, unknown>): Promise<unknown> };
   LAB_AI_ALLOWANCE?: string;
   LAB_REPLY_AUTHORITY?: string;
+  LAB_POST_AUTHORITY?: string;
   DB: D1Database;
   MEDIA?: R2Bucket;
   ZERO_COST?: string;

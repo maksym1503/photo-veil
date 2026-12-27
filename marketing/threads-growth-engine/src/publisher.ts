@@ -290,6 +290,10 @@ export async function processPost(
           children: children.map((c) => c.id).join(","),
         };
       }
+      // Disclose generated Lab images and model copy on the final container.
+      if(media.some(m=>m.alt?.includes("Fictional AI photo")) ||
+         (p.strategy_version==="lab-v1" && JSON.parse(p.source_json||"{}").origin?.startsWith("Workers AI")))
+        params.is_made_with_ai="true";
       const c = await api.create(params);
       if (!c.id) throw new Fault("missing_container");
       const saved = await phaseWrite(

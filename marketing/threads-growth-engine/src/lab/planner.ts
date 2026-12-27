@@ -6,7 +6,7 @@ import { scenes } from "./scenes";
 import { assets } from "./assets";
 import { features, train, family } from "./learning";
 import { lane, Card, trials, evaluate } from "./experiments";
-import { Lab } from "./store";
+import { Lab, delegated } from "./store";
 import { eligibleIdeas } from "./inference";
 import { editorial, demos, odd, Mix } from "./editorial";
 
@@ -146,6 +146,35 @@ export async function plan(
     applied = config.strategy && config.level === 3;
   if (!config.content || config.level < 2) return [];
   const cloud = await eligibleIdeas(l);
+  const pictures = new Map(
+    cloud.filter((x) => x.visual).map((x) => [x.slug, x.visual!]),
+  );
+  const adaptive = applied && delegated(l);
+  const historyHooks = posts
+    .filter((p) => p.status === "published")
+    .slice(0, 15)
+    .map((p) => p.hook_type);
+  const bestHour = (hour: number) =>
+    model.groups.find(
+      (g) =>
+        g.dimension === "hour" &&
+        g.n >= 5 &&
+        g.views >= 40 &&
+        Math.abs(parseInt(g.value) - hour) <= 1,
+    );
+  const voice = results.find((t) => t.id === "voice")?.winner;
+  const hookSignals = model.groups.filter(
+    (g) =>
+      g.dimension === "hook" &&
+      g.n >= 5 &&
+      g.views >= 40 &&
+      ["punchline", "practical tip", "demonstration"].includes(g.value),
+  );
+  const lead =
+    hookSignals.length > 1 &&
+    hookSignals[0].score > hookSignals.at(-1)!.score + 0.005
+      ? hookSignals[0]
+      : undefined;
   const library = [
     ...scenes,
     ...cloud.map((x) => [x.slug, x.topic, x.joke, x.tip, x.brief] as const),
@@ -182,14 +211,15 @@ export async function plan(
       .map((c) => localDay(new Date(c.at))),
   ]);
   let nextIndex = Math.max(-1, ...history.map((p) => p.index)) + 1;
-  for (const at of pool) {
+  for (const slot of pool) {
+    let at = slot;
     if (made.length >= limit || (horizon > 14 && ideas.length >= 14 * volume))
       break;
     // A dismissed card can precede its surviving partner. Restore the original
     // slot and arm if still free, never overwrite a live or exposed assignment.
     const prior = history.find((c) => c.at === at);
     const index = prior?.index ?? nextIndex++;
-    const clock = easternClock(new Date(at));
+    let clock = easternClock(new Date(at));
     let allocation = lane(index);
     if (allocation === "experiment" && !config.experiments)
       allocation = "exploit";
@@ -244,7 +274,64 @@ export async function plan(
         ])
       : null;
     const experiment = trial?.id ?? null;
-    const target = editorial(index);
+    let target = editorial(index);
+    const adjustments: string[] = [];
+    if (adaptive && !prior && !trial) {
+      const base = timeBucket(at);
+      const measured = bestHour(base);
+      const hour =
+        allocation === "explore"
+          ? base - 1
+          : measured
+            ? parseInt(measured.value)
+            : base;
+      const proposed = localToUTC(clock.day, hour, 15);
+      if (
+        proposed !== at &&
+        ![...posts.map((p) => p.scheduled_at), ...ideas.map((c) => c.at)].some(
+          (t) => Math.abs(Date.parse(t) - Date.parse(proposed)) < 90 * 60000,
+        )
+      ) {
+        at = proposed;
+        clock = easternClock(new Date(at));
+        adjustments.push(
+          hour +
+            " ET · " +
+            (allocation === "explore"
+              ? "timing exploration"
+              : measured!.n + " mature posts"),
+        );
+      }
+      const original = target;
+      if (
+        target === "Product demo" &&
+        historyHooks.filter((h) => h === "demonstration").length >= 6 &&
+        index % 2 === 0
+      )
+        target = "Relatable humor";
+      else if (allocation === "exploit" && [4, 14].includes(index % 20)) {
+        if (voice) target = voice === "dry" ? "Relatable humor" : "Education";
+        else if (lead)
+          target =
+            lead.value === "punchline"
+              ? "Relatable humor"
+              : lead.value === "demonstration"
+                ? "Product demo"
+                : "Education";
+      }
+      if (target !== original)
+        adjustments.push(
+          original +
+            " → " +
+            target +
+            " · " +
+            (original === "Product demo"
+              ? "demo repetition"
+              : voice
+                ? "matched voice result"
+                : "smoothed hook signal"),
+        );
+    }
     const wantVisual = config.visuals && !trial && index % 20 !== 3;
     const topics = ideas.slice(-5).map((c) => c.topic);
     const signal =
@@ -264,7 +351,8 @@ export async function plan(
       reason: string;
     }[] = [];
     for (const [i, [slug, topic, joke, tip, brief]] of library.entries()) {
-      const asset = assets[slug];
+      const assetKey = pictures.get(slug) ?? slug;
+      const asset = assets[assetKey];
       const generated = slug.startsWith("cloud-");
       if (!asset && !generated) continue;
       const demo = asset?.mime === "video/mp4";
@@ -291,7 +379,7 @@ export async function plan(
         wantVisual &&
         !!asset &&
         !usage.has(asset.sha256) &&
-        !recentMedia.slice(-8).some((m) => family(m.key) === slug);
+        !recentMedia.slice(-8).some((m) => family(m.key) === assetKey);
       if (i < 6 && !available) continue;
       const media = available ? asset : null;
       const extraDemo = target === "Product demo" && demos[slug];
@@ -392,7 +480,11 @@ export async function plan(
         const rank =
           boost +
           (mix === target ? 12 : 0) +
-          (generated && (trial || !wantVisual || target === "Unconventional")
+          (generated &&
+          (trial ||
+            !wantVisual ||
+            target === "Unconventional" ||
+            (adaptive && (media || allocation === "explore")))
             ? 8
             : 0) +
           (demo ? 3 : 0) +
@@ -473,6 +565,7 @@ export async function plan(
     );
     const draft = {
       ...choice,
+      reason: [choice.reason, ...adjustments].join(" · "),
       id: uuid(),
       at,
       index,
@@ -482,7 +575,7 @@ export async function plan(
       variant,
       pair,
       origin: choice.slug.startsWith("cloud-")
-        ? "Workers AI · private"
+        ? "Workers AI · original"
         : choice.slug.startsWith("idea")
           ? "Local Apple model · owner review"
           : choice.media?.mime === "video/mp4"
@@ -499,7 +592,7 @@ export async function plan(
     };
     if (card.media) {
       usage.add(card.media.sha256);
-      visuals.push(assets[card.slug].dhash);
+      visuals.push(assets[pictures.get(card.slug) ?? card.slug].dhash);
       recentMedia.push(card.media);
     }
     if (choice.text.includes("https://")) linkedDays.add(clock.day);
