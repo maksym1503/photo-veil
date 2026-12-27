@@ -4,7 +4,6 @@ import { quality } from "../content";
 import { validateFeatureClaims } from "../exchange";
 import { contentHash } from "../security";
 import { analyze, Sample } from "./learning";
-import { scenes } from "./scenes";
 
 export const model = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const maxCalls = 5,
@@ -30,14 +29,36 @@ const directions = [
   "a photo described as if it's an apartment listing",
   "a mock job title for a background object",
 ];
-const topics = [...new Set(scenes.map((x) => x[1]))];
-const schema = {
-  type: "object",
-  properties: Object.fromEntries(keys.map((k) => [k, { type: "string" }])),
-  required: [...keys],
-  additionalProperties: false,
+// Disambiguate internal tags without sending account copy or conversation text.
+const situations: Record<string, string> = {
+  marketplace:
+    "a secondhand listing photo accidentally advertises something else in the room",
+  etiquette:
+    "friends deciding which group photo is safe for the group chat and which can go public",
+  cars: "a photo for a used-car listing where something on the back seat steals the show",
+  faces:
+    "a stranger stealing the scene in the background of an otherwise perfect phone photo",
+  manual:
+    "a photo with one tiny visible detail that needs covering before the group chat sees it",
+  screenshots:
+    "a screenshot ruined by a spectacularly timed notification banner",
+  creators:
+    "a photographer delivering a client gallery after an extremely specific edit request",
+  travel:
+    "a travel photo where a luggage tag, boarding pass or a reflection steals the show",
+  watermark:
+    "a photographer puts a giant PREVIEW text overlay on a client proof photo and the client posts that exact version",
+  metadata:
+    "a photo file with saved GPS location spoiling a supposedly secret hangout",
+  photography:
+    "a phone camera choosing the worst possible subject to focus on at dinner",
 };
-export function validateIdea(output: unknown, prior: string[]): Copy | null {
+const topics = Object.keys(situations);
+export function validateIdea(
+  output: unknown,
+  prior: string[],
+  topic?: string,
+): Copy | null {
   try {
     let v =
       typeof output === "string"
@@ -72,6 +93,44 @@ export function validateIdea(output: unknown, prior: string[]): Copy | null {
       }
       result[k] = t;
     }
+    const { joke, tip, brief, hypothesis } = result;
+    const words = (s: string) => s.split(/\s+/).length;
+    if (
+      words(joke) < 8 ||
+      joke.length < 40 ||
+      words(tip) < 7 ||
+      words(brief) < 6 ||
+      !/\b(?:photo\w*|camera|screenshot\w*|frame|image\w*|shot|selfie|crop\w*|portrait\w*|lens|flash|focus|zoom|gallery|picture\w*|shutter|timer|backdrop)\b/i.test(
+        [joke, tip, brief].join(" "),
+      ) ||
+      /\b(?:capture the (?:magic|moment|essence)|festive irony|say cheese|picture perfect)\b/i.test(
+        joke + " " + tip,
+      ) ||
+      (topic === "watermark" &&
+        (!/\b(?:overlay|proofs?|preview|logo|client|copyright)\b/i.test(
+          joke + " " + tip,
+        ) ||
+          /\b(?:stain\w*|wet|water damage|puddle\w*)\b/i.test(
+            joke + " " + tip + " " + brief,
+          ))) ||
+      words(hypothesis) < 6 ||
+      !/\b(?:vs|versus|against|than|beats?|outperform\w*|compared (?:to|with))\b/i.test(
+        hypothesis,
+      ) ||
+      /%|\b(?:won|proved|outperformed|increased|resulted|24[- ]?h\w*|clicks|installs|sales)\b/i.test(
+        hypothesis,
+      )
+    )
+      return null;
+    if (
+      !/\b72[- ]?h(?:our)?s?\b/i.test(hypothesis) ||
+      !/actions? per view/i.test(hypothesis)
+    ) {
+      result.hypothesis =
+        hypothesis.replace(/[.?!]+$/, "") +
+        ". Compare 72-hour actions per view.";
+      if (result.hypothesis.length > 240) return null;
+    }
     return result;
   } catch {
     return null;
@@ -99,7 +158,8 @@ export async function accountHeadroom(
     account = l.env.CF_ACCOUNT_ID;
   if (!token || !account || !/^[0-9a-f]{32}$/.test(account)) return false;
   const query =
-    "query($account: string,$since: string){viewer{accounts(filter:{accountTag:$account}){aiInferenceAdaptiveGroups(limit:2,filter:{datetime_geq:$since}){count sum{totalNeurons} dimensions{requestSource}}}}}";
+    "query($account: string,$since: string,$until: string){viewer{accounts(filter:{accountTag:$account}){aiInferenceAdaptiveGroups(limit:2,filter:{datetime_geq:$since,datetime_lt:$until}){count sum{totalNeurons totalInputTokens totalOutputTokens} dimensions{modelId requestSource}}}}}";
+  const since = day + "T00:00:00Z";
   try {
     const reply = await transport(
       "https://api.cloudflare.com/client/v4/graphql",
@@ -114,37 +174,70 @@ export async function accountHeadroom(
         },
         body: JSON.stringify({
           query,
-          variables: { account, since: day + "T00:00:00Z" },
+          variables: {
+            account,
+            since,
+            until: new Date(Date.parse(since) + 86400000)
+              .toISOString()
+              .replace(".000Z", "Z"),
+          },
         }),
         signal: AbortSignal.timeout(6000),
       },
     );
     if (!reply.ok) return false;
     const value = (await reply.json()) as any;
-    const groups =
-      value?.data?.viewer?.accounts?.[0]?.aiInferenceAdaptiveGroups;
-    if (value?.errors?.length || !Array.isArray(groups) || groups.length > 1)
-      return false;
-    if (!groups.length) return true;
+    const accounts = value?.data?.viewer?.accounts;
     if (
-      !/^workers?(?:[ _-]?binding)?$/i.test(
-        groups[0]?.dimensions?.requestSource ?? "",
+      (value?.errors != null &&
+        (!Array.isArray(value.errors) || value.errors.length)) ||
+      !Array.isArray(accounts) ||
+      accounts.length !== 1
+    )
+      return false;
+    const groups = accounts[0]?.aiInferenceAdaptiveGroups;
+    if (!Array.isArray(groups) || groups.length > 1) return false;
+    // The binding reports "unknown" on this dedicated account. Reconcile all
+    // UTC-day activity, across generations, even when the source has a label.
+    const ledger = await rows<{
+      model: string;
+      reserved: number;
+      status: string;
+      prompt_tokens: number | null;
+      completion_tokens: number | null;
+    }>(
+      l.env,
+      "SELECT model,reserved,status,prompt_tokens,completion_tokens FROM lab_inference WHERE day=?",
+      day,
+    );
+    if (!ledger.length) return !groups.length;
+    const exactCount = (n: unknown): n is number =>
+      typeof n === "number" && Number.isSafeInteger(n) && n >= 0;
+    if (
+      ledger.some(
+        (r) =>
+          r.model !== model ||
+          !["accepted", "quality check declined"].includes(r.status) ||
+          !exactCount(r.prompt_tokens) ||
+          !exactCount(r.completion_tokens),
       )
     )
       return false;
-    const total = groups[0].sum?.totalNeurons;
-    const reserved = await one<{ used: number; calls: number }>(
-      l.env,
-      "SELECT coalesce(sum(reserved),0) used,count(*) calls FROM lab_inference WHERE day=? AND status IN ('accepted','quality check declined')",
-      day,
-    );
+    const row = groups[0],
+      source = row?.dimensions?.requestSource,
+      total = row?.sum?.totalNeurons;
     return (
+      row?.dimensions?.modelId === model &&
+      typeof source === "string" &&
+      (source === "unknown" || /^workers?(?:[ _-]?binding)?$/i.test(source)) &&
+      row.count === ledger.length &&
+      row.sum?.totalInputTokens ===
+        ledger.reduce((n, r) => n + r.prompt_tokens!, 0) &&
+      row.sum?.totalOutputTokens ===
+        ledger.reduce((n, r) => n + r.completion_tokens!, 0) &&
       Number.isFinite(total) &&
-      total >= 0 &&
-      total <= reserved!.used &&
-      Number.isSafeInteger(groups[0].count) &&
-      groups[0].count >= 0 &&
-      groups[0].count <= reserved!.calls
+      total > 0 &&
+      total <= ledger.reduce((n, r) => n + r.reserved, 0)
     );
   } catch {
     return false;
@@ -158,6 +251,15 @@ export async function freshIdeas(l: Lab, n = 60): Promise<Idea[]> {
     n,
   );
   return data.map((r) => JSON.parse(r.idea));
+}
+// Older generations retain their original audit record. Never offer copy
+// that fails today's checks to the planner, report or review panel.
+export async function eligibleIdeas(l: Lab) {
+  return (await freshIdeas(l)).flatMap((idea) => {
+    const { joke, tip, brief, hypothesis } = idea;
+    const copy = validateIdea({ joke, tip, brief, hypothesis }, [], idea.topic);
+    return copy ? [{ ...idea, ...copy }] : [];
+  });
 }
 export async function aiStatus(l: Lab) {
   const day = nowISO().slice(0, 10);
@@ -182,7 +284,7 @@ export async function aiStatus(l: Lab) {
       "SELECT finished FROM lab_inference WHERE scope=? AND status='accepted' ORDER BY finished DESC LIMIT 1",
       l.scope,
     ),
-    freshIdeas(l, 5),
+    eligibleIdeas(l),
   ]);
   const failure = await one<{ at: string; reason: string }>(
     l.env,
@@ -229,7 +331,7 @@ export async function aiStatus(l: Lab) {
     maxCalls,
     promptTokens: usage!.prompt,
     completionTokens: usage!.completion,
-    examples,
+    examples: examples.slice(0, 5),
     spendMicros: 0,
     spendLimitMicros: 0,
   };
@@ -277,34 +379,48 @@ export async function generatePrivate(
   }
   const serial = Math.floor(Date.parse(day) / 86400000) * maxCalls + slot;
   const mature = analyze(samples, 72);
+  const history = await freshIdeas(l);
+  const recentTopics = history.slice(0, 3).map((x) => x.topic);
   const top = mature.groups.find(
-    (g) => g.dimension === "topic" && topics.includes(g.value),
+    (g) =>
+      g.dimension === "topic" &&
+      topics.includes(g.value) &&
+      !recentTopics.includes(g.value),
   )?.value;
+  const rotation = topics.map((_, i) => topics[(serial + i) % topics.length]);
   const topic =
-    slot === 2 && signal && topics.includes(signal)
+    slot === 2 &&
+    signal &&
+    topics.includes(signal) &&
+    !recentTopics.includes(signal)
       ? signal
       : slot === 0 && top
         ? top
-        : topics[serial % topics.length];
+        : rotation.find((t) => !recentTopics.includes(t))!;
   const style =
     directions[(serial + Math.floor(serial / 5)) % directions.length];
   const brief = [
-    "Write one entirely original US Threads photo comedy concept. Read like an observant younger friend with excellent comic timing. No brand or product. Specific everyday objects, surprising detail, a real joke with a turn. No privacy lecture.",
-    "Date " +
-      day +
-      ". Subject: " +
-      topic +
-      ". Format: " +
+    "Write a genuinely funny, self-contained US Threads post. Dry friend in a group chat. Invent a concrete social mishap, set it up, then flip the meaning with the last few words. Give the reader enough context without a photo. No title, stage direction, lesson or explanation in the joke.",
+    "Scene: " +
+      situations[topic] +
+      ". Try " +
       style +
-      ". Use a current seasonal detail if natural. No celebrity, news, tragedy, politics, engagement bait, emoji, hashtags, URLs, testimonials or first person.",
-    "Audience signal: " +
+      ". Date " +
+      day +
+      ". Skip holiday filler. Make the joke about the situation, never a person's appearance.",
+    "Editorial signal: " +
       mature.n +
       " measured 72-hour posts, " +
       (mature.actions ?? 0) +
       " actions on " +
       (mature.views ?? 0) +
-      " views. Evidence is exploratory. Avoid demonstration hooks.",
-    "Return JSON only with four strings, each 25-165 characters. joke: the finished caption, no explanation. tip: a different practical photo caption about the same scene. brief: a shootable fictional visual, no real people or data. hypothesis: propose an A/B test of two creative treatments with 72-hour actions per view as outcome. No invented results. Never use I, my, we or our.",
+      " views. Exploratory. Avoid demo hooks.",
+    "Output only a JSON object with exactly four string fields, no Markdown. Each field under 180 characters.",
+    '"joke": finished lowercase caption in 14 to 28 words with a surprising last beat. Mention the photo or screenshot.',
+    '"tip": a separate useful sentence in 12 to 22 words. Start with a concrete action someone can take before sharing this same photo.',
+    '"brief": describe a fictional photo to stage, with a specific object and composition in 12 to 24 words. No identifying details.',
+    '"hypothesis": predict why this joke might beat the practical tip. Use the form X versus Y because Z. Measure 72-hour actions per view. No claims of results.',
+    "No brand, first person (I, my, we, our, us), celebrities, tragedy, politics, engagement bait, links, emoji, hashtags or testimonials.",
   ].join("\n");
   if (new TextEncoder().encode(brief).length > 1800)
     throw new Fault("lab_prompt_limit");
@@ -336,17 +452,16 @@ export async function generatePrivate(
       messages: [{ role: "user", content: brief }],
       max_tokens: 384,
       temperature: 0.93,
-      response_format: { type: "json_schema", json_schema: schema },
     })) as any;
     const count = (n: unknown) =>
       typeof n === "number" && Number.isSafeInteger(n) && n >= 0 ? n : null;
     prompt = count(response?.usage?.prompt_tokens);
     completion = count(response?.usage?.completion_tokens);
     status = "quality check declined";
-    const history = await freshIdeas(l);
     const copy = validateIdea(
       response?.response,
       history.flatMap((x) => [x.joke, x.tip]),
+      topic,
     );
     if (copy) {
       const slug = "cloud-" + day + "-" + slot;

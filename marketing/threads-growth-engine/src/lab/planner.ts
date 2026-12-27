@@ -7,7 +7,7 @@ import { assets } from "./assets";
 import { features, train, family } from "./learning";
 import { lane, Card, trials, evaluate } from "./experiments";
 import { Lab } from "./store";
-import { freshIdeas } from "./inference";
+import { eligibleIdeas } from "./inference";
 import { editorial, demos, odd, Mix } from "./editorial";
 
 export function inventory(
@@ -145,7 +145,7 @@ export async function plan(
   const config = l.config,
     applied = config.strategy && config.level === 3;
   if (!config.content || config.level < 2) return [];
-  const cloud = await freshIdeas(l);
+  const cloud = await eligibleIdeas(l);
   const library = [
     ...scenes,
     ...cloud.map((x) => [x.slug, x.topic, x.joke, x.tip, x.brief] as const),
@@ -181,26 +181,44 @@ export async function plan(
       .filter((c) => c.text.includes("https://"))
       .map((c) => localDay(new Date(c.at))),
   ]);
-  let index = Math.max(-1, ...history.map((p) => p.index)) + 1;
+  let nextIndex = Math.max(-1, ...history.map((p) => p.index)) + 1;
   for (const at of pool) {
     if (made.length >= limit || (horizon > 14 && ideas.length >= 14 * volume))
       break;
+    // A dismissed card can precede its surviving partner. Restore the original
+    // slot and arm if still free, never overwrite a live or exposed assignment.
+    const prior = history.find((c) => c.at === at);
+    const index = prior?.index ?? nextIndex++;
     const clock = easternClock(new Date(at));
     let allocation = lane(index);
     if (allocation === "experiment" && !config.experiments)
       allocation = "exploit";
     const assigned = existing.filter((c) => c.experiment);
-    const open = assigned.find(
-      (c) =>
-        timeBucket(c.at) === Math.floor(clock.minuteOfDay / 60) &&
-        c.at < at &&
-        !assigned.some(
-          (b) =>
-            b.experiment === c.experiment &&
-            b.pair === c.pair &&
-            b.variant !== c.variant,
-        ),
-    );
+    const restore =
+      prior?.experiment &&
+      !assigned.some(
+        (c) =>
+          c.experiment === prior.experiment &&
+          c.pair === prior.pair &&
+          c.variant === prior.variant,
+      )
+        ? prior
+        : undefined;
+    const open = restore
+      ? assigned.find(
+          (c) => c.experiment === restore.experiment && c.pair === restore.pair,
+        )
+      : assigned.find(
+          (c) =>
+            timeBucket(c.at) === Math.floor(clock.minuteOfDay / 60) &&
+            c.at < at &&
+            !assigned.some(
+              (b) =>
+                b.experiment === c.experiment &&
+                b.pair === c.pair &&
+                b.variant !== c.variant,
+            ),
+        );
     const unusedPair = (trialId: string) =>
       Array.from({ length: 12 }, (_, i) => i).find(
         (i) => !assigned.some((c) => c.experiment === trialId && c.pair === i),
@@ -208,15 +226,22 @@ export async function plan(
     const trial =
       allocation === "experiment"
         ? trials.find((t) =>
-            open ? t.id === open.experiment : unusedPair(t.id) !== undefined,
+            restore
+              ? t.id === restore.experiment
+              : open
+                ? t.id === open.experiment
+                : unusedPair(t.id) !== undefined,
           )
         : undefined;
-    const pair = trial ? (open?.pair ?? unusedPair(trial.id) ?? null) : null;
+    const pair = trial
+      ? (restore?.pair ?? open?.pair ?? unusedPair(trial.id) ?? null)
+      : null;
     if (!trial && allocation === "experiment") allocation = "exploit";
     const variant = trial
-      ? trial.variants[
+      ? (restore?.variant ??
+        trial.variants[
           open ? Number(open.variant === trial.variants[0]) : pair! % 2
-        ]
+        ])
       : null;
     const experiment = trial?.id ?? null;
     const target = editorial(index);
@@ -412,10 +437,7 @@ export async function plan(
     // the alternate caption of the same scene without repeating the asset.
     if (trial && open && !options.length && trial.id === "voice") {
       const scene = library.find((s) => s[0] === open.slug);
-      if (!scene) {
-        index++;
-        continue;
-      }
+      if (!scene) continue;
       const dry = variant === "dry",
         text =
           variant === "question"
@@ -439,10 +461,7 @@ export async function plan(
     }
     options.sort((a, b) => b.rank - a.rank);
     const option = options.find((o) => quality(o.text, texts, o.category).pass);
-    if (!option) {
-      index++;
-      continue;
-    }
+    if (!option) continue;
     const { rank, ...choice } = option;
     const score = Math.round(
       100 -
@@ -490,7 +509,6 @@ export async function plan(
     existing.push(card);
     made.push(card);
     ideas.push(card);
-    index++;
   }
   return made;
 }

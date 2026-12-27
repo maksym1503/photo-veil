@@ -4,7 +4,15 @@
 
 [Desktop](../content/evidence/lab-desktop.png) · [Mobile](../content/evidence/lab-mobile.png) · [Creative Studio](../content/evidence/lab-cards.png) · [Architecture decision](../../../Documentation/Engineering/Decisions/016-threads-growth-lab.md)
 
-## Read-only production audit
+## December 27 production follow-up
+
+After migrations 0009 and 0010 and the December 24 release, the reviewed account continued publishing three times a day. At 09:47 UTC it had 49 published and 36 approved posts, 11 full days covered and nine slots requiring individual approval to reach 14 full days. Demonstration hooks occurred in 13 of the latest 15 posts. The 39 eligible 72-hour observations contained three actions on 220 views. A fresh, isolated replay changed 19 of 25 exploitation choices across the same 42 slots when ranking was enabled. This measures sensitivity to evidence. There is no established engagement lift.
+
+Four scheduled model calls from December 24–27 reconciled with Cloudflare by date, model and token counts. The provider reported the source as `unknown`, which had stopped later attempts each day. The revised check accepts that label only on the dedicated deployment when every request and both token totals match all settled D1 reservations for the UTC day. Extra groups, incomplete or stale totals and uncertain calls stop inference. The label alone cannot identify the caller.
+
+A short scene label and three off-topic concepts exposed gaps in the original editorial checks. The current generator gives the model a concrete photographic situation and rotates recent topics. The planner, report and dashboard recheck old ideas for photo relevance, complete captions and a measurable comparison. Original inference records remain available for audit. Replacing an unexposed trial proposal can restore its earlier slot even when its partner is scheduled later.
+
+## December 23 read-only production audit
 
 I checked the Worker deployment, bindings, D1 migration list, authenticated account state, paginated posts, account observations and post snapshots. The deployed December 21 version was `5d585921-ee0f-4e9b-9565-bcf525a9760f`. D1 was at 0008. The connected, reviewed account was @privacy.app24. The Worker had LIVE publishing enabled, pause off, static media, Workers Paid, ZERO_COST true, AI_ENABLED false and no Workers AI binding. Stored preferences allowed five daily slots and two links. Existing production safeguards limit that to three posts and one link per Eastern day. Recent full days showed three publications a day. Recent Meta requests for publication, replies and insights returned 200.
 
