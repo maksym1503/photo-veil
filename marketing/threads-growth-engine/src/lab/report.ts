@@ -2,7 +2,7 @@ import { Lab, commit, record, unpaused } from "./store";
 import { nowISO, one } from "../types";
 import { intelligence, Sample } from "./learning";
 import { evaluate } from "./experiments";
-import { freshIdeas } from "./inference";
+import { eligibleIdeas } from "./inference";
 import type { Post } from "../types";
 
 export async function weeklyReport(
@@ -48,7 +48,7 @@ export async function weeklyReport(
     l.scope,
     start,
   );
-  const idea = (await freshIdeas(l, 1))[0];
+  const idea = (await eligibleIdeas(l))[0];
   const winner = d.experiments.find((t) => t.winner);
   const upcoming = d.experiments.find((t) =>
     ["active", "proposed"].includes(t.status),

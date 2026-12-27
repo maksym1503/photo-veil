@@ -699,11 +699,33 @@ test("five bounded Workers AI slots a day, no double dispatch, actual model outp
     ),
   );
   assert.equal(d.inventory.approved, 0);
+  const reportedUsage: typeof fetch = async () =>
+    Response.json({
+      data: {
+        viewer: {
+          accounts: [
+            {
+              aiInferenceAdaptiveGroups: [
+                {
+                  count: calls,
+                  dimensions: { modelId: model, requestSource: "unknown" },
+                  sum: {
+                    totalInputTokens: 316 * calls,
+                    totalOutputTokens: 102 * calls,
+                    totalNeurons: 30 * calls,
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      },
+    });
   for (const hour of [5, 10, 15, 20, 22]) {
     t.mock.timers.setTime(
       Date.parse("2026-12-23T" + String(hour).padStart(2, "0") + ":15:00Z"),
     );
-    await generatePrivate(l, [], undefined, clearAccount);
+    await generatePrivate(l, [], undefined, reportedUsage);
   }
   assert.equal(calls, 5);
   assert.equal((await aiStatus(l)).remaining, 0);
@@ -890,4 +912,141 @@ test("AI account preflight uses workerd manual mode and never follows analytics 
     return clearAccount(url, init);
   });
   assert.equal(ready, true);
+});
+
+test("unattributed telemetry must reconcile with the entire UTC ledger before inference", async () => {
+  const { env, db, l } = await setup();
+  env.CF_ACCOUNT_ID = "a".repeat(32);
+  env.CF_ANALYTICS_TOKEN = "sample";
+  const observed = {
+    count: 1,
+    dimensions: { modelId: model, requestSource: "unknown" },
+    sum: {
+      totalInputTokens: 249,
+      totalOutputTokens: 61,
+      totalNeurons: 19.13337516784668,
+    },
+  };
+  const check = (...groups: unknown[]) =>
+    accountHeadroom(l, "2026-12-27", async (_, init) => {
+      const { variables, query } = JSON.parse(String(init?.body));
+      assert.equal(variables.since, "2026-12-27T00:00:00Z");
+      assert.equal(variables.until, "2026-12-28T00:00:00Z");
+      assert.match(query, /totalInputTokens totalOutputTokens/);
+      return Response.json({
+        data: { viewer: { accounts: [{ aiInferenceAdaptiveGroups: groups }] } },
+      });
+    });
+  assert.equal(await check(observed), false);
+  db.prepare(
+    "INSERT INTO lab_inference(day,slot,scope,at,model,reserved,status,prompt_tokens,completion_tokens) VALUES('2026-12-27',0,'previous/0','2026-12-27T00:15:55.535Z',?,190,'accepted',249,61)",
+  ).run(model);
+  assert.equal(await check(observed), true);
+  assert.equal(await check(), false);
+  assert.equal(await check(observed, observed), false);
+  for (const change of [
+    { count: 2 },
+    { dimensions: { ...observed.dimensions, modelId: "another" } },
+    { dimensions: { ...observed.dimensions, requestSource: "api" } },
+    ...[
+      { totalInputTokens: 248 },
+      { totalOutputTokens: 60 },
+      { totalNeurons: 191 },
+      { totalNeurons: null },
+    ].map((x) => ({ sum: { ...observed.sum, ...x } })),
+  ]) {
+    assert.equal(await check({ ...observed, ...change }), false);
+  }
+  db.exec("UPDATE lab_inference SET status='reserved'");
+  assert.equal(await check(observed), false);
+  db.exec("UPDATE lab_inference SET status='quality check declined'");
+  assert.equal(await check(observed), true);
+  db.exec("UPDATE lab_inference SET completion_tokens=NULL");
+  assert.equal(await check(observed), false);
+});
+test("photo briefs and test proposals must survive current checks, including old model output", async () => {
+  const { db, l } = await setup();
+  const weak = { ...exampleIdea, joke: "Mistletoe on airport gate sign" };
+  assert.equal(validateIdea(weak, []), null);
+  assert.equal(
+    validateIdea(
+      {
+        ...exampleIdea,
+        joke: "the client wanted to see the watermark stain on the kitchen ceiling, apparently.",
+      },
+      [],
+      "watermark",
+    ),
+    null,
+  );
+  assert.equal(
+    validateIdea(
+      {
+        ...exampleIdea,
+        hypothesis: "People want more fun photo editing ideas.",
+      },
+      [],
+    ),
+    null,
+  );
+  assert.equal(
+    validateIdea(
+      {
+        ...exampleIdea,
+        hypothesis: "Dry versus practical increased engagement by 20%.",
+      },
+      [],
+    ),
+    null,
+  );
+  const improved = validateIdea(
+    JSON.stringify({
+      ...exampleIdea,
+      hypothesis: "A dry group photo joke versus a practical framing tip.",
+    }),
+    [],
+  );
+  assert.match(improved!.hypothesis, /72-hour actions per view/);
+  db.prepare(
+    "INSERT INTO lab_inference(day,slot,scope,at,model,reserved,status,idea) VALUES('2026-12-24',1,?,'2026-12-24T09:15:58.161Z',?,190,'accepted',?)",
+  ).run(
+    l.scope,
+    model,
+    JSON.stringify({ ...weak, topic: "travel", slug: "cloud-2026-12-24-1" }),
+  );
+  assert.equal((await aiStatus(l)).examples.length, 0);
+  await cycle(l);
+  assert.equal(
+    (await dashboard(l)).creative.some((c) => c.slug.startsWith("cloud-")),
+    false,
+  );
+});
+test("replacing private proposals keeps both earlier and unpaired experimental slots intact", async () => {
+  const { env, l } = await setup();
+  for (let i = 0; i < 6; i++) await cycle(l, true);
+  const initial = (await dashboard(l)).creative;
+  const toReplace = initial.filter((c) => [1, 33].includes(c.index));
+  assert.equal(toReplace.length, 2);
+  for (const c of toReplace)
+    await labApi(env, "/reject", { ...auth, id: c.id, revision: c.revision });
+  assert.equal((await cycle(l, true)).created, 2);
+  const current = (await dashboard(l)).creative;
+  assert.equal(current.length, 42);
+  for (const c of initial) {
+    const replacement = current.find((x) => x.at === c.at)!;
+    if (!toReplace.includes(c)) assert.equal(replacement.revision, c.revision);
+    else {
+      assert.notEqual(replacement.text, c.text);
+      for (const k of [
+        "index",
+        "experiment",
+        "variant",
+        "pair",
+        "lane",
+        "mix",
+      ] as const)
+        assert.equal(replacement[k], c[k]);
+      if (c.index === 1) assert.equal(replacement.topic, c.topic);
+    }
+  }
 });
