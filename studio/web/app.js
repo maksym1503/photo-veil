@@ -192,6 +192,22 @@ function overview() {
         "engineering",
       ],
     ]) +
+    (D.councils.length
+      ? box(
+          "Executive desk",
+          row(
+            meetingName(D.councils[0]),
+            D.councils[0].reason || D.councils[0].id,
+            stateTag(D.councils[0].status),
+          ) +
+            D.actions
+              .filter((a) => a.status === "Assigned")
+              .slice(-3)
+              .map((a) => row(a.action, a.owner + " · " + a.due))
+              .join(""),
+          link("meetings", "Review"),
+        )
+      : "") +
     pair(
       chart(),
       box(
@@ -235,7 +251,7 @@ function overview() {
         .reverse()
         .map((x) =>
           row(
-            x.decision,
+            x.decision.slice(0, 200),
             x.role + " · " + x.date,
             link("decisions", "Inspect"),
           ),
@@ -270,13 +286,21 @@ function factory() {
         " responsibilities · no live presence feed",
       `<select aria-label="Task" id="task">${D.task.map((x) => `<option value="${e(x.id)}" ${x === task ? "selected" : ""}>${e(x.id + " · " + x.title)}</option>`).join("")}</select>`,
     ) +
+    graph(selectedCouncil()) +
     workflow +
     [...new Set(D.roles.map((x) => x.department))]
       .map(
         (d) =>
           `<h2 class="dept">${e(d)}</h2><div class="team">${D.roles
             .map((r, i) => {
-              const last = D.event.filter((x) => x.role === r.name).at(-1);
+              const recent = D.councils
+                  .flatMap((m) => m.calls.filter((c) => c.role === r.name))
+                  .sort((a, b) => b.at.localeCompare(a.at))[0],
+                old = D.event.filter((x) => x.role === r.name).at(-1);
+              const last =
+                recent && (!old || recent.at > old.at)
+                  ? { task: stageName[recent.stage], outcome: recent.status }
+                  : old;
               return r.department === d
                 ? `<button class="person" data-person="${i}">${avatar(r.name)}<div>${e(r.name)}<small>${last ? e(last.task + " · " + last.outcome.toLowerCase()) : "Idle · no assignment"}</small></div></button>`
                 : "";
@@ -405,6 +429,7 @@ function models() {
       ],
       ["Lab reservations", num(reserved), "of 950 Neurons · UTC", "growth"],
     ]) +
+    resources() +
     pair(
       box(
         "Codex subscription",
@@ -521,6 +546,455 @@ function report(text) {
     .replace(/^# (.+)$/gm, "<h3>$1</h3>")
     .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
 }
+let councilId = null;
+const selectedCouncil = () =>
+  D.councils.find((m) => m.id === councilId) || D.councils[0];
+const finishedCouncil = () => D.councils.find((m) => m.status === "Completed");
+const stageName = {
+  analysis: "Independent analysis",
+  challenge: "Peer challenge",
+  resolution: "Resolution",
+};
+const meetingName = (m) =>
+  ({
+    daily: "Operations",
+    weekly: "Executive meeting",
+    monthly: "Business strategy",
+  })[m.kind];
+const stateTag = (s) =>
+  pill(
+    s,
+    s === "Completed" || s === "Implemented" || s === "Reviewed"
+      ? "ok"
+      : ["Deferred", "Failed", "Blocked", "Unconfirmed", "Rejected"].includes(s)
+        ? "warn"
+        : "note",
+  );
+const totalTokens = (c) =>
+  c.usage ? c.usage.input_tokens + c.usage.output_tokens : null;
+function receipt(m, c) {
+  const detail = Object.entries(c.answer || {})
+    .filter(([k]) => k !== "proposals")
+    .map(([k, v]) =>
+      row(
+        k,
+        typeof v === "object"
+          ? Object.entries(v)
+              .map(
+                ([id, line]) =>
+                  id + " · " + (typeof line === "string" ? line : line.action),
+              )
+              .join("\n")
+          : v,
+      ),
+    )
+    .join("");
+  return (
+    '<div class="receipt">' +
+    row(
+      c.role + " · " + stageName[c.stage],
+      date(c.at) +
+        " · " +
+        (c.seconds == null ? "Duration unavailable" : c.seconds + "s"),
+      stateTag(c.status),
+    ) +
+    row("Assignment", c.task) +
+    row(
+      c.tier + " · Requested " + c.requested + " / " + c.effort,
+      "Observed model · " +
+        (c.observed || "CLI did not report") +
+        "\nRouting · " +
+        Object.entries(c.rationale)
+          .map(([k, v]) => k + " " + v)
+          .join(" · ") +
+        " · Escalations " +
+        c.escalation,
+    ) +
+    row(
+      "Execution",
+      (c.session || "No session reported") +
+        " · " +
+        num(c.usage?.input_tokens) +
+        " in · " +
+        num(c.usage?.cached_input_tokens) +
+        " cached · " +
+        num(c.usage?.output_tokens) +
+        " out\n" +
+        (c.skills.length
+          ? c.skills.join(", ")
+          : "No Codex skill invocation recorded"),
+    ) +
+    (c.reason ? row("Issue", c.reason) : "") +
+    detail +
+    (c.answer?.proposals ? backlog(m) : "") +
+    expand(
+      "Evidence supplied",
+      c.fields.map((k) => expand(k, tree(m.evidence[k]))).join(""),
+    ) +
+    "</div>"
+  );
+}
+function tree(value) {
+  if (value == null || typeof value !== "object")
+    return "<span>" + e(value) + "</span>";
+  return (
+    Object.entries(value)
+      .map(([k, v]) =>
+        v && typeof v === "object"
+          ? expand(k, tree(v))
+          : row(k, v ?? "Unavailable"),
+      )
+      .join("") || "<p>No observations</p>"
+  );
+}
+function backlog(m) {
+  if (!m?.backlog.length) return "";
+  return (
+    "<p>Estimated impact × confidence ÷ effort on 1–5 scales. Reach is unknown. Scores prioritize investigation.</p>" +
+    m.backlog
+      .map((p) =>
+        expand(
+          p.id + " · " + p.title + "  /  " + p.score,
+          tree(p) +
+            m.calls
+              .filter((c) => c.answer?.challenges?.[p.id])
+              .map((c) => row(c.role, c.answer.challenges[p.id]))
+              .join(""),
+        ),
+      )
+      .join("")
+  );
+}
+function tasks(m = null) {
+  const items = D.actions.filter((a) => !m || a.slot === m.id);
+  return items.length
+    ? box(
+        "Decisions & follow-up",
+        items
+          .slice()
+          .reverse()
+          .map((a) =>
+            expand(
+              a.status + " · " + a.action,
+              row(a.owner, "Due " + a.due + " · Follow-up " + a.review) +
+                row("Reason", a.reason) +
+                row("Alternative", a.alternative) +
+                row("Measure", a.measure) +
+                a.history
+                  .map((h) => row(h.status, h.detail, pill(date(h.at))))
+                  .join(""),
+            ),
+          )
+          .join(""),
+      )
+    : "";
+}
+function callButton(m, c, i) {
+  return (
+    '<button class="call" data-conference="' +
+    D.councils.indexOf(m) +
+    '" data-log="' +
+    i +
+    '">' +
+    avatar(c.role) +
+    "<span><b>" +
+    e(c.role) +
+    "</b><small>" +
+    e(stageName[c.stage]) +
+    " · " +
+    date(c.at) +
+    "</small></span>" +
+    stateTag(c.status) +
+    "</button>"
+  );
+}
+function graph(m) {
+  if (!m) return "";
+  const columns = Object.entries(stageName)
+    .map(([key, title], i) => {
+      const stage = m.agenda.filter((x) => x.stage === key),
+        prior = i
+          ? m.agenda.filter((x) => x.stage === Object.keys(stageName)[i - 1])
+          : [];
+      const completed = stage.filter((x) =>
+        m.calls.some((c) => c.stage === key && c.role === x.role && c.answer),
+      ).length;
+      return (
+        '<div class="round"><small>0' +
+        (i + 1) +
+        " · " +
+        completed +
+        "/" +
+        stage.length +
+        "</small><h3>" +
+        title +
+        "</h3><small>" +
+        (i
+          ? "Requires all " + prior.length + " previous assessments"
+          : "No peer input") +
+        "</small>" +
+        stage
+          .map((x) => {
+            const c = m.calls.findLast(
+              (c) => c.stage === key && c.role === x.role,
+            );
+            return c
+              ? '<button class="node" data-conference="' +
+                  D.councils.indexOf(m) +
+                  '" data-log="' +
+                  m.calls.indexOf(c) +
+                  '"><b>' +
+                  e(x.role) +
+                  "</b>" +
+                  stateTag(c.status) +
+                  "</button>"
+              : '<div class="node"><span>' +
+                  e(x.role) +
+                  "</span>" +
+                  pill("Waiting") +
+                  "</div>";
+          })
+          .join("") +
+        "</div>"
+      );
+    })
+    .join('<div class="turn">' + icon("arrow") + "</div>");
+  return box(
+    "Meeting dependencies",
+    '<div class="rounds">' +
+      columns +
+      "</div>" +
+      expand(
+        "Chronological execution log · " + m.calls.length,
+        m.calls.map((c, i) => callButton(m, c, i)).join(""),
+      ),
+    link("meetings", meetingName(m) + " · " + m.id.slice(0, 10)),
+  );
+}
+function conference(m) {
+  if (!m) return "";
+  const done = m.calls.filter((x) => x.answer),
+    final = done.find((x) => x.stage === "resolution")?.answer;
+  const elapsed = m.ended
+    ? Math.round((Date.parse(m.ended) - Date.parse(m.started)) / 60000) +
+      " min elapsed"
+    : "No closing record";
+  const consumption = m.calls
+    .filter((x) => x.usage)
+    .reduce((n, c) => n + totalTokens(c), 0);
+  return (
+    pair(
+      box(
+        meetingName(m),
+        "<small>" +
+          date(m.started || m.queued) +
+          " · " +
+          elapsed +
+          "</small>" +
+          '<div class="meetingstat">' +
+          [
+            [new Set(done.map((c) => c.role)).size, "Participants"],
+            [done.length + " / " + m.agenda.length, "Contributions"],
+            [consumption ? num(consumption) : "—", "Reported tokens"],
+          ]
+            .map(
+              ([n, k]) =>
+                "<div><b>" + e(n) + "</b><small>" + k + "</small></div>",
+            )
+            .join("") +
+          "</div>" +
+          (m.status === "Completed" && final
+            ? '<article lang="uk">' +
+              report(final.report) +
+              "</article>" +
+              expand(
+                "30 днів · план дій",
+                '<article lang="uk">' + report(final.plan30) + "</article>",
+              ) +
+              expand(
+                "Розбіжності та попередні рішення",
+                row("Розбіжності", final.dissent) +
+                  row("Результати", final.priorOutcomes),
+              )
+            : '<p class="hint">' +
+              e(m.reason || "No final report. Refresh to see saved progress.") +
+              "</p>"),
+        stateTag(m.status),
+      ),
+      box(
+        "Meeting history",
+        D.councils
+          .map(
+            (x, i) =>
+              '<button class="navbutton ' +
+              (x === m ? "active" : "") +
+              '" data-council="' +
+              i +
+              '"><div>' +
+              meetingName(x) +
+              "<small>" +
+              e(x.id) +
+              "</small></div>" +
+              stateTag(x.status) +
+              "</button>",
+          )
+          .join("") +
+          row(
+            "Automation",
+            "Warsaw time · Mac login required. Missed slots resume after wake.",
+          ) +
+          link("factory", "Inspect handoffs"),
+      ),
+    ) +
+    box(
+      "Participants & discussion",
+      expand(
+        "Agenda",
+        m.agenda.map((x) => row(stageName[x.stage], x.role)).join(""),
+      ) +
+        m.calls.map((c, i) => callButton(m, c, i)).join("") +
+        (m.evidence ? expand("Frozen evidence", tree(m.evidence)) : ""),
+      pill(m.calls.length + " attempts"),
+    ) +
+    (m.backlog.length ? box("Product opportunities", backlog(m)) : "") +
+    tasks(m)
+  );
+}
+function discover() {
+  const d = signal("inventory");
+  if (!d) return "";
+  const m = D.councils.find((m) => m.backlog.length);
+  return (
+    (m ? box("Prioritized product backlog", backlog(m), pill(m.id)) : "") +
+    box(
+      "Product inventory",
+      "<p>Source and documentation checks · " +
+        date(d.checked) +
+        "</p>" +
+        d.features
+          .map((f) =>
+            expand(
+              f.label + " · " + f.coverage,
+              f.evidence.map((v) => row("Matched", v)).join("") +
+                f.gap.map((v) => row("Unconfirmed", v)).join(""),
+            ),
+          )
+          .join("") +
+        expand("Known gaps", tree(d.gaps)) +
+        expand("Earlier decisions", tree(d.prior_rejections)),
+    ) +
+    box(
+      "AI search & discovery",
+      "<p>Public observations · no inferred ranking, referrals or customer demand</p>" +
+        expand("Live checks", tree(d.live)) +
+        expand("Intent queries", tree(d.search_queries)) +
+        expand("Competitor listing claims", tree(d.competitors)) +
+        expand("Opportunity hypotheses", tree(d.opportunities)) +
+        expand(
+          "Dated sources · " + d.as_of,
+          d.sources
+            .filter((x) => /^https:\/\//.test(x.url))
+            .map(
+              (x) =>
+                '<p><a rel="noreferrer" class="link" href="' +
+                e(x.url) +
+                '">' +
+                e(x.title) +
+                " ↗</a></p>",
+            )
+            .join(""),
+        ),
+    )
+  );
+}
+function strategy() {
+  const m = D.councils.find(
+    (m) => m.lab || m.calls.some((c) => c.answer?.marketing),
+  );
+  if (!m) return "";
+  const recommendations =
+    m.calls.find((c) => c.answer?.marketing)?.answer.marketing || {};
+  return box(
+    "Studio strategy",
+    Object.values(recommendations)
+      .map((v, i) => row("Experiment " + (i + 1), v))
+      .join("") +
+      row(
+        "Director",
+        m.calls.find((c) => c.answer?.experimentReason)?.answer
+          .experimentReason || "Awaiting resolution",
+      ) +
+      (m.lab
+        ? expand(
+            "Private Lab exchange · " + m.lab.plan.package_id,
+            row(
+              "Format order",
+              m.lab.initial.join(", ") + " → " + m.lab.selected.join(", "),
+            ) +
+              m.lab.plan.drafts
+                .map((d) => row(d.hook_type, d.text, pill(d.approval_state)))
+                .join("") +
+              "<p>Local planning only. No live queue changes.</p>",
+          )
+        : ""),
+    link("meetings", "Discussion"),
+  );
+}
+function resources() {
+  const calls = D.councils.flatMap((m) =>
+    m.calls.map((c) => ({ ...c, meeting: m.id })),
+  );
+  const by = (key) =>
+    [...new Set(calls.map((x) => x[key]))]
+      .map((k) => {
+        const list = calls.filter((c) => c[key] === k),
+          reported = list.filter((c) => c.usage);
+        return row(
+          k,
+          list.length +
+            " attempts · " +
+            reported.length +
+            " receipts · " +
+            list.filter((c) => c.status === "Failed").length +
+            " failed",
+          pill(
+            reported.length
+              ? num(reported.reduce((n, c) => n + totalTokens(c), 0)) +
+                  " tokens"
+              : "Unknown",
+          ),
+        );
+      })
+      .join("");
+  return box(
+    "Veil · meeting budget",
+    row(
+      "Reserved for interactive work",
+      "At least " +
+        (100 - D.limits.primary) +
+        "% of the short window and " +
+        (100 - D.limits.secondary) +
+        "% of the long window at dispatch. In-flight usage may overlap.",
+    ) +
+      row(
+        "Daily thresholds",
+        D.limits.callsPerDay +
+          " attempts · " +
+          num(D.limits.tokensPerDay) +
+          " observed tokens",
+        pill(
+          D.councils.filter((m) => m.status === "Deferred").length +
+            " deferred",
+          "warn",
+        ),
+      ) +
+      expand("Meeting usage", by("meeting")) +
+      expand("By participant", by("role")) +
+      expand("By requested model", by("requested")) +
+      "<p>Ephemeral CLI usage is separate from local session logs. Effective models are shown only when reported.</p>",
+  );
+}
+
 function meetings() {
   const active = D.meeting.find((x) => x.id === meetingId) || D.meeting[0];
   return (
@@ -528,7 +1002,8 @@ function meetings() {
       "Meeting room",
       "Warsaw · Daily 08:00 · Monday 09:00 · First of month 10:00",
     ) +
-    `<p class="hint">Local calendar · ${D.due.length} pending · Late runs use the actual observation date. ${e(D.due.join(", "))}</p><div class="section"></div>` +
+    conference(selectedCouncil()) +
+    `<h2 class="dept">Evidence archive · collection and prior reports</h2><p class="hint">Local calendar · ${D.due.length} pending · Late runs use the actual observation date. ${e(D.due.join(", "))}</p><div class="section"></div>` +
     pair(
       box(
         active?.title || "Briefing",
@@ -570,6 +1045,13 @@ function analytics() {
         Object.entries({
           downloads: "Downloads",
           impressions: "Impressions",
+          productPageViews: "Product page views",
+          conversionRate: "Conversion rate",
+          trialStarts: "Trial starts",
+          trialConversions: "Trial conversions",
+          renewals: "Renewals",
+          cancellations: "Cancellations",
+          proceedsUSD: "Proceeds · USD",
           conversions: "Conversions",
           subscriptions: "Subscriptions",
           revenueUSD: "Revenue · USD",
@@ -599,6 +1081,18 @@ function analytics() {
       true,
     ) +
     box(
+      "Apple reports",
+      row(
+        "Analytics Reports API",
+        D.apple.analyticsReports.error || "Status of the latest request",
+        stateTag(D.apple.analyticsReports.status),
+      ) +
+        expand(
+          "Release coverage and limitations",
+          tree(D.apple.releaseComparisons) + tree(D.apple.limitations),
+        ),
+    ) +
+    box(
       "Release impact",
       D.impact
         .map((r) =>
@@ -617,6 +1111,7 @@ function analytics() {
         .join("") ||
         "<p>Awaiting a confirmed release date, hypothesis and comparable 7, 14 and 30-day windows.</p>",
     ) +
+    discover() +
     box(
       "Imported daily totals",
       D.metric
@@ -642,6 +1137,13 @@ function growth() {
       ["Proposals", num(health.proposed), "Private inventory"],
       ["Exceptions", num(health.exceptions), "Failed or ambiguous"],
     ]) +
+    strategy() +
+    box(
+      "Format and audience evidence",
+      expand("Mature posts · 72 hours", tree(lab.formats)) +
+        expand("Follower snapshots and store link clicks", tree(lab.audience)) +
+        expand("Community observations", tree(lab.community)),
+    ) +
     pair(
       chart(),
       box(
@@ -692,6 +1194,7 @@ function decisions() {
       "Decision journal",
       "Reopen a settled decision when new evidence changes the tradeoff.",
     ) +
+    tasks() +
     box(
       "Decision history",
       D.decision
@@ -699,8 +1202,9 @@ function decisions() {
         .reverse()
         .map((d) =>
           expand(
-            d.decision,
-            `<small>${e(d.role)} · ${e(d.date)} · ${e(d.id)}</small>` +
+            d.decision.slice(0, 145),
+            row("Decision", d.decision) +
+              `<small>${e(d.role)} · ${e(d.date)} · ${e(d.id)}</small>` +
               [
                 "evidence",
                 "alternatives",
@@ -848,6 +1352,13 @@ function person(i) {
         .filter((x) => x.role === r.name)
         .map((d) => row("Decision", d.decision))
         .join("") +
+      D.councils
+        .map((m) =>
+          m.calls
+            .map((c, i) => (c.role === r.name ? callButton(m, c, i) : ""))
+            .join(""),
+        )
+        .join("") +
       `<h2>Execution history</h2>${
         events
           .reverse()
@@ -896,6 +1407,16 @@ document.addEventListener("click", (ev) => {
     $("detail").close();
   }
   const d = b.dataset;
+  if (d.council != null) {
+    councilId = D.councils[Number(d.council)].id;
+    render();
+    $("main").focus();
+  }
+  if (d.log != null) {
+    const m = D.councils[Number(d.conference)],
+      c = m.calls[Number(d.log)];
+    show(stageName[c.stage], receipt(m, c));
+  }
   if (d.person != null) person(Number(d.person));
   if (d.step != null) {
     eventIndex = Number(d.step);
