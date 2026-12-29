@@ -1,0 +1,146 @@
+{
+  "base": "95225061dc6be56a7a40f53c0e3a926e68b57671",
+  "digest": "87c456770d23759afb48dc543c43ab5e738b56c265993a823c41aabf1acf9d73",
+  "scopes": [
+    "architecture",
+    "critical",
+    "feature",
+    "localization",
+    "privacy",
+    "standard",
+    "ui"
+  ],
+  "implementers": [
+    "root",
+    "prototype"
+  ],
+  "implementerSessions": [
+    "65795c4bdd333f85",
+    "091a737b5f5498dc"
+  ],
+  "reviews": [
+    {
+      "actor": "review1 CLI",
+      "kind": "agent",
+      "gate": "review",
+      "digest": "a47a7d44bd689bf2eaec6e9426d1dbff6df2158923a7e0a44f7e139d741b3744",
+      "outcome": "CHANGES_REQUESTED",
+      "evidence": "First independent L4 review of c32ae8d",
+      "session": "d6af67d6cbab86c8",
+      "requested": "gpt-6.3-astra",
+      "observed": "gpt-6.3-astra",
+      "effort": "high",
+      "finding": "Enforce critical profile independently and reconcile corrected release IDs."
+    },
+    {
+      "actor": "design1 CLI",
+      "kind": "agent",
+      "gate": "design",
+      "digest": "a47a7d44bd689bf2eaec6e9426d1dbff6df2158923a7e0a44f7e139d741b3744",
+      "outcome": "CHANGES_REQUESTED",
+      "evidence": "meetings-320-light.png",
+      "session": "d8ddc449e39d17b1",
+      "requested": "gpt-6.1-terra",
+      "observed": "gpt-6.1-terra",
+      "effort": "medium",
+      "finding": "Format the report safely and capture missing states."
+    },
+    {
+      "actor": "qa CLI",
+      "kind": "agent",
+      "gate": "qa",
+      "digest": "36f679faac7201573296e6807a56c9784aa6d8fc61535f2d46639a64095035da",
+      "outcome": "BLOCKED",
+      "evidence": "Await independent visual acceptance and keyboard traversal evidence.",
+      "session": "aee30d7b6a8b3852",
+      "requested": "gpt-6-luna",
+      "observed": "gpt-6-luna",
+      "effort": "medium"
+    },
+    {
+      "actor": "design4 CLI",
+      "kind": "agent",
+      "gate": "design",
+      "digest": "36f679faac7201573296e6807a56c9784aa6d8fc61535f2d46639a64095035da",
+      "outcome": "CHANGES_REQUESTED",
+      "evidence": "models-320-dark.png and error-320-light.png",
+      "session": "aebfe4265cb424e8",
+      "requested": "gpt-6.1-terra",
+      "observed": "gpt-6.1-terra",
+      "effort": "medium",
+      "finding": "Avoid splitting large values and add a visible recovery button."
+    },
+    {
+      "actor": "review3 CLI",
+      "kind": "agent",
+      "gate": "cto",
+      "digest": "87c456770d23759afb48dc543c43ab5e738b56c265993a823c41aabf1acf9d73",
+      "outcome": "APPROVED",
+      "evidence": "ADR-017 and independent re-review of e0525f9 through 1b6fdf0. Local execution retained.",
+      "session": "b2ddf07784aeddee",
+      "requested": "gpt-6.3-astra",
+      "observed": "gpt-6.3-astra",
+      "effort": "high"
+    },
+    {
+      "actor": "review3 CLI",
+      "kind": "agent",
+      "gate": "privacy",
+      "digest": "87c456770d23759afb48dc543c43ab5e738b56c265993a823c41aabf1acf9d73",
+      "outcome": "APPROVED",
+      "evidence": "Read-only loopback, fixed aggregate adapters and local recovery reviewed. No release or publishing changes.",
+      "session": "b2ddf07784aeddee",
+      "requested": "gpt-6.3-astra",
+      "observed": "gpt-6.3-astra",
+      "effort": "high"
+    },
+    {
+      "actor": "review3 CLI",
+      "kind": "agent",
+      "gate": "review",
+      "digest": "87c456770d23759afb48dc543c43ab5e738b56c265993a823c41aabf1acf9d73",
+      "outcome": "APPROVED",
+      "evidence": "Independent CTO profile reviewed original changes, corrected L4 floor, release correction and final dashboard delta. Prototype isolated.",
+      "session": "b2ddf07784aeddee",
+      "requested": "gpt-6.3-astra",
+      "observed": "gpt-6.3-astra",
+      "effort": "high"
+    },
+    {
+      "actor": "design6 CLI",
+      "kind": "agent",
+      "gate": "design",
+      "digest": "87c456770d23759afb48dc543c43ab5e738b56c265993a823c41aabf1acf9d73",
+      "outcome": "APPROVED",
+      "evidence": "overview-1440-light.png, models-320-dark.png, error-320-light.png and demo-options-es-320-light.png. Both themes, full views and five locales checked. Private manifest at 1b6fdf0.",
+      "session": "8abb1e82c2c9b528",
+      "requested": "gpt-6.1-terra",
+      "observed": "gpt-6.1-terra",
+      "effort": "medium"
+    },
+    {
+      "actor": "design6 CLI",
+      "kind": "agent",
+      "gate": "language",
+      "digest": "87c456770d23759afb48dc543c43ab5e738b56c265993a823c41aabf1acf9d73",
+      "outcome": "APPROVED",
+      "evidence": "Five-language browser prototype. Fourteen keys per locale and localized sheet/return evidence. No native acceptance.",
+      "session": "8abb1e82c2c9b528",
+      "requested": "gpt-6.1-terra",
+      "observed": "gpt-6.1-terra",
+      "effort": "medium"
+    },
+    {
+      "actor": "qa2 CLI",
+      "kind": "agent",
+      "gate": "qa",
+      "digest": "87c456770d23759afb48dc543c43ab5e738b56c265993a823c41aabf1acf9d73",
+      "outcome": "APPROVED",
+      "evidence": "Private tests-final.txt, browser.cjs manifest, additional keyboard-only traversal evidence, 320 and 1440 widths in both themes. Browser-only selector.",
+      "session": "5cdc686727acd0a8",
+      "requested": "gpt-6-luna",
+      "observed": "gpt-6-luna",
+      "effort": "medium"
+    }
+  ]
+}
