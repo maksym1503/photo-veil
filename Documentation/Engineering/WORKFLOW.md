@@ -80,39 +80,15 @@ For another app, reuse these principles, not Veil's concrete test plans.
 
 ## Models and maintenance
 
-Verified against CLI 0.160.0 account catalog on 2026-10-09 (installed background
-app-server reports 0.162.0; versions can differ):
-
-| Role | Model | Default effort | Reason |
-| --- | --- | --- | --- |
-| CTO | gpt-6-astra | low | Strongest available frontier reasoning; short decisions |
-| Root / Engineering Lead | gpt-6.1-sol | medium | Current coding workhorse; coordination and ambiguity |
-| Developer | gpt-6-luna | medium | Fast/affordable model for bounded implementation |
-| QA | gpt-6-luna | medium | Focused evidence and test selection |
-| Reviewer | gpt-6.1-sol | medium | Stronger than ordinary implementation model |
-
-Catalog supports low/medium/high/xhigh/max for all three, plus ultra for Astra/Sol.
-Do not use max/ultra automatically. Increase reasoning to high for expensive mistakes.
-Luna suitability is task-specific: its smoke test is not proof for arbitrary Swift work.
-If scope is ambiguous, delegate complex implementation to engineering_lead (Sol) or let
-root implement. If Luna fails a well-scoped attempt, diagnose once, then promote if needed;
-never cycle cheaper agents hoping for success. Review must be at least implementation
-capability; if Astra implementation is exceptionally necessary, request an independent Astra
-review using CTO's read-only role with an explicit review assignment; the reviewer must
-not be the Astra implementer.
-
-Named role files pin model and effort and take precedence over spawn overrides. For a
-one-task higher-effort review/CTO consultation, use a generic fresh agent with explicit
-verified model/effort and the corresponding role instructions; do not pretend an override
-changed a pinned role. Log the effective role/model. No redundant strongest-model reread.
-There is no verified account price table here; affordability follows catalog descriptions,
-not invented dollar or token savings.
-
-To update: run `codex --version` and `codex debug models`, inspect available model IDs and
-supported efforts, update .codex/config.toml and relevant agent files, then update this
-table. Run `python3 scripts/validate_orchestration.py` and the read-only smoke procedure in
-VALIDATION.md. Do not silently substitute an unavailable model; report and choose a
-verified suitable replacement. No OpenAI API keys or additional services are needed.
+As of CLI 0.180.0 the project default is gpt-6.2-sol medium. See
+[Studio operations](../Studio/OPERATIONS.md) for the current tier matrix, review
+envelope and local memory. ADR-001's catalog is historical. Check `codex debug models`
+and `python3.11 scripts/validate_orchestration.py` before changing pins. Named agents
+take precedence over overrides. The active root cannot switch models. If an assigned
+model is absent, block that assignment and record the reason before selecting a
+verified alternative. An L4 implementation needs an independent equally capable
+reviewer, e.g. a different read-only CTO execution. Keep evidence of actual model
+and effort separately from requested pins.
 
 ## Limits and bypass
 
@@ -128,7 +104,7 @@ Routing, owner boundaries, no nesting and file ownership are instruction policie
 security enforcement. The CLI caps open child threads per session, not a universal
 cross-process budget; root enforces the total tree limit. Read-only CTO/reviewer sandboxes
 restrict filesystem writes, not every external connector. Existing host permissions remain
-in force. No hooks, auto-merge, new CI, secrets or global configuration were installed.
+in force. The repository-security job checks revision evidence on PRs. It cannot authenticate agent identity.
 
 For deliberate simple work say: “FAST: fix this typo; keep it in one agent.” This bypasses
 ceremony, not owner boundaries or architecture gates. Completion reports distinguish tests

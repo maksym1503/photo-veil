@@ -15,7 +15,7 @@ except ImportError:
         sys.exit('Use Python 3.11+ or an environment with tomli installed.')
 
 ROOT = Path(__file__).resolve().parents[1]
-ROLES = {'cto', 'engineering_lead', 'developer', 'qa', 'reviewer'}
+ROLES = {'cto', 'engineering_lead', 'developer', 'qa', 'reviewer', 'designer'}
 
 
 def run(*args):
@@ -44,7 +44,7 @@ def main():
         raise ValueError(f'Expected {ROLES}, got {set(roles)}')
     if config['agents']['max_concurrent_threads_per_session'] != 2 or not config['agents']['enabled']:
         raise ValueError('Expected enabled agents with two-child cap')
-    for name in ('cto', 'reviewer'):
+    for name in ('cto', 'reviewer', 'designer'):
         if roles[name].get('sandbox_mode') != 'read-only':
             raise ValueError(f'{name} must be read-only')
     if args.schema:
@@ -55,6 +55,19 @@ def main():
             # These two manifest fields are defined by the standalone-agent format.
             jsonschema.validate({k: v for k, v in role.items() if k not in ('name', 'description')}, schema)
         print('Official JSON schema: PASS')
+    team = json.loads((ROOT / 'studio/roles.json').read_text())
+    if len({r['name'] for r in team}) != 20 or any(
+            r['agent'] not in {*roles, 'root'} or not all(r.values()) for r in team):
+        raise ValueError('Invalid logical specialist registry')
+    names = {s for r in team for s in r['skills']}
+    paths = list((ROOT / '.agents/skills').glob('studio-*/SKILL.md'))
+    if len(names) != 24 or names != {p.parent.name for p in paths}:
+        raise ValueError('Unowned or missing Studio skill')
+    for path in paths:
+        content = path.read_text()
+        if not content.startswith(f'---\nname: {path.parent.name}\ndescription: ') or '## Return as evidence' not in content:
+            raise ValueError(f'Incomplete skill {path}')
+    print('Role contracts and skill ownership: PASS')
     catalog = {m['slug']: m for m in json.loads(run('codex', 'debug', 'models'))['models']}
     selections = {'root': config, **roles, 'fallback': {
         'model': config['agents']['default_subagent_model'],
@@ -79,7 +92,13 @@ def main():
     prompt = run('codex', 'debug', 'prompt-input', 'Orchestration instruction discovery only')
     if 'Veil engineering instructions' not in prompt:
         raise ValueError('Root AGENTS.md not discovered')
-    print('Root instructions discovered: PASS')
+    for name in names:
+        if f'/{name}/SKILL.md' not in prompt:
+            raise ValueError(f'Skill undiscovered: {name}')
+    for name in roles:
+        if f'{name}: {{' not in prompt:
+            raise ValueError(f'Role undiscovered: {name}')
+    print('Root, named agents and 24 skills discovered: PASS')
     print('Static checks do not prove role invocation. See Documentation/Engineering/VALIDATION.md for live smoke tests.')
 
 
