@@ -128,6 +128,8 @@ def infer(paths):
             )
         ) or p.startswith(".agents/"):
             scopes.add("standard")
+            if p.startswith(".agents/") and p.endswith(".md"):
+                continue
         if p.startswith(("sources/", "studio/", "marketing/", "supabase/")):
             scopes.add("feature")
         if p.startswith((".github/", ".codex/", "supabase/", "studio/")) or re.search(
