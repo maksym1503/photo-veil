@@ -53,7 +53,7 @@ const { chromium } = require("playwright"),
       page.on("console", (msg) => {
         if (msg.type() === "error") errors.push(msg.text());
       });
-      const capture = async (name) => {
+      const capture = async (name, fullPage = false) => {
         assert(
           await page.evaluate(
             () => document.documentElement.scrollWidth <= innerWidth,
@@ -67,6 +67,7 @@ const { chromium } = require("playwright"),
               name + "-" + width + "-" + colorScheme + ".png",
             ),
             animations: "disabled",
+            fullPage,
           });
           manifest.captures[name + "-" + width + "-" + colorScheme + ".png"] =
             digest(image);
@@ -118,9 +119,17 @@ const { chromium } = require("playwright"),
         await page.locator("[role=alert]").waitFor();
         await capture("error");
         await page.unroute("**/data");
-        await page.locator("#refresh").click();
+        await page.getByRole("button", { name: "Reload records" }).click();
         await page.locator("#main h1").waitFor();
         await capture("overview");
+        await capture("full-overview", true);
+        if (width === 320) {
+          await page.locator("#menu").click();
+          await page.locator("nav").waitFor();
+          await capture("navigation");
+          await page.keyboard.press("Escape");
+          await page.locator("nav").waitFor({ state: "hidden" });
+        }
         for (const name of [
           "factory",
           "engineering",
@@ -138,7 +147,22 @@ const { chromium } = require("playwright"),
             assert(
               !/^(# |\*\*)/m.test(await page.locator("article").innerText()),
             );
+          if (name === "models") {
+            assert(
+              await page
+                .locator(".stat strong")
+                .evaluateAll((nodes) =>
+                  nodes.every(
+                    (el) =>
+                      el.offsetHeight <=
+                      parseFloat(getComputedStyle(el).lineHeight) + 1,
+                  ),
+                ),
+              "Multiline token count",
+            );
+          }
           await capture(name);
+          await capture("full-" + name, true);
           if (name === "factory") {
             await page.locator("[data-person]").first().press("Enter");
             await page.locator("dialog[open]").waitFor();

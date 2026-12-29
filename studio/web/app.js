@@ -946,7 +946,8 @@ async function load() {
     render();
   } catch {
     $("main").innerHTML =
-      '<p role="alert">Local records unavailable. Reload after the service recovers.</p>';
+      '<section class="panel"><h2 role="alert">Local records unavailable</h2><p>Check that Studio OS is running on this Mac.</p><button class="btn" id="retry">Reload records</button></section>';
+    $("retry").onclick = load;
   }
 }
 $("refresh").onclick = load;
