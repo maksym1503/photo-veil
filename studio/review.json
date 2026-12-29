@@ -1,6 +1,6 @@
 {
   "base": "95225061dc6be56a7a40f53c0e3a926e68b57671",
-  "digest": "87c456770d23759afb48dc543c43ab5e738b56c265993a823c41aabf1acf9d73",
+  "digest": "5fe8099da700f1d1ef430ceb22572d0c4326daea916d4986144f4b5b0436beeb",
   "scopes": [
     "architecture",
     "critical",
@@ -12,11 +12,15 @@
   ],
   "implementers": [
     "root",
-    "prototype"
+    "prototype",
+    "apple",
+    "discovery"
   ],
   "implementerSessions": [
     "65795c4bdd333f85",
-    "091a737b5f5498dc"
+    "091a737b5f5498dc",
+    "fb9e1fc327b9ec39",
+    "067f7791bccfddf6"
   ],
   "reviews": [
     {
@@ -138,6 +142,191 @@
       "outcome": "APPROVED",
       "evidence": "Private tests-final.txt, browser.cjs manifest, additional keyboard-only traversal evidence, 320 and 1440 widths in both themes. Browser-only selector.",
       "session": "5cdc686727acd0a8",
+      "requested": "gpt-6-luna",
+      "observed": "gpt-6-luna",
+      "effort": "medium"
+    },
+    {
+      "actor": "council-review1 CLI",
+      "kind": "agent",
+      "gate": "cto",
+      "digest": "062e1b6a9f9631890cca5d94966674088a79f1e36f17b3f54550a80b4ce3ab36",
+      "outcome": "CHANGES_REQUESTED",
+      "evidence": "Scoped review ddc2b3f including scheduler, billing and privacy",
+      "session": "a661f6fa72639173",
+      "requested": "gpt-6.3-astra",
+      "observed": "gpt-6.3-astra",
+      "effort": "high",
+      "finding": "Reject conflicting receipts, preserve long reports, reconcile aggregate corrections and sanitize import errors."
+    },
+    {
+      "actor": "council-review1 CLI",
+      "kind": "agent",
+      "gate": "privacy",
+      "digest": "062e1b6a9f9631890cca5d94966674088a79f1e36f17b3f54550a80b4ce3ab36",
+      "outcome": "CHANGES_REQUESTED",
+      "evidence": "Scoped review ddc2b3f including scheduler, billing and privacy",
+      "session": "a661f6fa72639173",
+      "requested": "gpt-6.3-astra",
+      "observed": "gpt-6.3-astra",
+      "effort": "high",
+      "finding": "Reject conflicting receipts, preserve long reports, reconcile aggregate corrections and sanitize import errors."
+    },
+    {
+      "actor": "council-review1 CLI",
+      "kind": "agent",
+      "gate": "review",
+      "digest": "062e1b6a9f9631890cca5d94966674088a79f1e36f17b3f54550a80b4ce3ab36",
+      "outcome": "CHANGES_REQUESTED",
+      "evidence": "Scoped review ddc2b3f including scheduler, billing and privacy",
+      "session": "a661f6fa72639173",
+      "requested": "gpt-6.3-astra",
+      "observed": "gpt-6.3-astra",
+      "effort": "high",
+      "finding": "Reject conflicting receipts, preserve long reports, reconcile aggregate corrections and sanitize import errors."
+    },
+    {
+      "actor": "council-review2 CLI",
+      "kind": "agent",
+      "gate": "cto",
+      "digest": "b47d92c4ce8d9c4af18a46710063a20e89bf624ce53aed966c9106a3d58230ff",
+      "outcome": "CHANGES_REQUESTED",
+      "evidence": "Independent recheck 98e7b53",
+      "session": "79d7e403e0cb9f95",
+      "requested": "gpt-6.3-astra",
+      "observed": "gpt-6.3-astra",
+      "effort": "high",
+      "finding": "Defer on unknown counters across slots and handle malformed sales compression."
+    },
+    {
+      "actor": "council-review2 CLI",
+      "kind": "agent",
+      "gate": "review",
+      "digest": "b47d92c4ce8d9c4af18a46710063a20e89bf624ce53aed966c9106a3d58230ff",
+      "outcome": "CHANGES_REQUESTED",
+      "evidence": "Independent recheck 98e7b53",
+      "session": "79d7e403e0cb9f95",
+      "requested": "gpt-6.3-astra",
+      "observed": "gpt-6.3-astra",
+      "effort": "high",
+      "finding": "Defer on unknown counters across slots and handle malformed sales compression."
+    },
+    {
+      "actor": "council-review2 CLI",
+      "kind": "agent",
+      "gate": "privacy",
+      "digest": "b47d92c4ce8d9c4af18a46710063a20e89bf624ce53aed966c9106a3d58230ff",
+      "outcome": "APPROVED",
+      "evidence": "Scoped correction review including import failures.",
+      "session": "79d7e403e0cb9f95",
+      "requested": "gpt-6.3-astra",
+      "observed": "gpt-6.3-astra",
+      "effort": "high"
+    },
+    {
+      "actor": "council-design1 CLI",
+      "kind": "agent",
+      "gate": "design",
+      "digest": "b47d92c4ce8d9c4af18a46710063a20e89bf624ce53aed966c9106a3d58230ff",
+      "outcome": "BLOCKED",
+      "evidence": "meetings-320-dark.png and factory-1440-dark.png checked. Missing keyboard and empty states.",
+      "session": "ce9234a95bec6a65",
+      "requested": "gpt-6.1-terra",
+      "observed": "gpt-6.1-terra",
+      "effort": "medium"
+    },
+    {
+      "actor": "council-design1 CLI",
+      "kind": "agent",
+      "gate": "language",
+      "digest": "b47d92c4ce8d9c4af18a46710063a20e89bf624ce53aed966c9106a3d58230ff",
+      "outcome": "APPROVED",
+      "evidence": "Five-language browser-only selector verified against unchanged demo assets and selected renders.",
+      "session": "ce9234a95bec6a65",
+      "requested": "gpt-6.1-terra",
+      "observed": "gpt-6.1-terra",
+      "effort": "medium"
+    },
+    {
+      "actor": "council-design2 CLI",
+      "kind": "agent",
+      "gate": "design",
+      "digest": "5fe8099da700f1d1ef430ceb22572d0c4326daea916d4986144f4b5b0436beeb",
+      "outcome": "BLOCKED",
+      "evidence": "empty-meetings-320.png and retry-focus-320.png confirmed. Supply brief for final comparison.",
+      "session": "d57b04d84d2f9b5c",
+      "requested": "gpt-6.1-terra",
+      "observed": "gpt-6.1-terra",
+      "effort": "medium"
+    },
+    {
+      "actor": "council-design2 CLI",
+      "kind": "agent",
+      "gate": "language",
+      "digest": "5fe8099da700f1d1ef430ceb22572d0c4326daea916d4986144f4b5b0436beeb",
+      "outcome": "APPROVED",
+      "evidence": "Unchanged five-language browser exercise and Ukrainian selection verified. No native iOS acceptance.",
+      "session": "d57b04d84d2f9b5c",
+      "requested": "gpt-6.1-terra",
+      "observed": "gpt-6.1-terra",
+      "effort": "medium"
+    },
+    {
+      "actor": "council-review3 CLI",
+      "kind": "agent",
+      "gate": "cto",
+      "digest": "5fe8099da700f1d1ef430ceb22572d0c4326daea916d4986144f4b5b0436beeb",
+      "outcome": "APPROVED",
+      "evidence": "04effff independent critical recheck closed both outstanding findings. Budget rollover and corrupt gzip isolation exercised.",
+      "session": "01f454375f680866",
+      "requested": "gpt-6.3-astra",
+      "observed": "gpt-6.3-astra",
+      "effort": "high"
+    },
+    {
+      "actor": "council-review3 CLI",
+      "kind": "agent",
+      "gate": "privacy",
+      "digest": "5fe8099da700f1d1ef430ceb22572d0c4326daea916d4986144f4b5b0436beeb",
+      "outcome": "APPROVED",
+      "evidence": "04effff independent critical recheck closed both outstanding findings. Budget rollover and corrupt gzip isolation exercised.",
+      "session": "01f454375f680866",
+      "requested": "gpt-6.3-astra",
+      "observed": "gpt-6.3-astra",
+      "effort": "high"
+    },
+    {
+      "actor": "council-review3 CLI",
+      "kind": "agent",
+      "gate": "review",
+      "digest": "5fe8099da700f1d1ef430ceb22572d0c4326daea916d4986144f4b5b0436beeb",
+      "outcome": "APPROVED",
+      "evidence": "04effff independent critical recheck closed both outstanding findings. Budget rollover and corrupt gzip isolation exercised.",
+      "session": "01f454375f680866",
+      "requested": "gpt-6.3-astra",
+      "observed": "gpt-6.3-astra",
+      "effort": "high"
+    },
+    {
+      "actor": "council-design3 CLI",
+      "kind": "agent",
+      "gate": "design",
+      "digest": "5fe8099da700f1d1ef430ceb22572d0c4326daea916d4986144f4b5b0436beeb",
+      "outcome": "APPROVED",
+      "evidence": "04effff design brief, meetings-1440-light.png, factory-1440-dark.png, scroll-320.png and keyboard.json. Empty, focus return and recovery checked.",
+      "session": "aadef9dbaf706f87",
+      "requested": "gpt-6.1-terra",
+      "observed": "gpt-6.1-terra",
+      "effort": "medium"
+    },
+    {
+      "actor": "council-qa1 CLI",
+      "kind": "agent",
+      "gate": "qa",
+      "digest": "5fe8099da700f1d1ef430ceb22572d0c4326daea916d4986144f4b5b0436beeb",
+      "outcome": "APPROVED",
+      "evidence": "04effff independent QA against local receipts, targeted tests and rendered browser evidence. Selector exercise only.",
+      "session": "5f9be56248b3b3f3",
       "requested": "gpt-6-luna",
       "observed": "gpt-6-luna",
       "effort": "medium"
