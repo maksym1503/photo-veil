@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Studio OS · Veil</title>
+    <link rel="stylesheet" href="/app.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <aside id="rail">
+      <a class="brand" href="#overview"
+        ><svg width="29" height="27" viewBox="0 0 32 28" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M0 26 12 2h7L7 26zm10 0L22 2h7L17 26zm10 0 6-12 6 12z"
+          /></svg
+        >Studio OS</a
+      >
+      <div class="project">
+        <span class="veil">V</span>
+        <div>Veil<small>iOS · Workspace</small></div>
+      </div>
+      <nav id="nav" aria-label="Workspace"></nav>
+      <div class="identity">
+        <b>М</b>
+        <div>Maksym<small>CEO &amp; Product Owner</small></div>
+      </div>
+    </aside>
+    <div class="shell">
+      <header>
+        <button id="menu" aria-label="Toggle navigation" aria-expanded="false">
+          ☰</button
+        ><span class="crumb">Veil</span><span class="slash">/</span
+        ><span id="where"></span><span class="spacer"></span
+        ><button id="search" aria-label="Find a section or specialist">
+          Search <kbd>⌘ K</kbd></button
+        ><button id="refresh" aria-label="Reload local evidence"></button
+        ><button id="theme" aria-label="Switch appearance"></button>
+      </header>
+      <main id="main" tabindex="-1">
+        <p role="status">Reading private records…</p>
+      </main>
+    </div>
+    <dialog id="detail">
+      <div class="dialogtop">
+        <strong id="detailtitle"></strong
+        ><button id="close" aria-label="Close">×</button>
+      </div>
+      <div id="body"></div>
+    </dialog>
+  </body>
+</html>

@@ -1,58 +1,89 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <meta name="description" content="A Veil language selector prototype">
-  <title>Veil · Language</title>
-  <link rel="stylesheet" href="./demo.css">
-  <script src="./demo.js" defer></script>
-</head>
-<body>
-  <main class="stage">
-    <article class="phone" aria-labelledby="screen-title">
-      <header class="topbar">
-        <div class="wordmark">
-          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span>veil</span>
-        </div>
-        <span class="prototype-tag" id="prototype-tag">Prototype</span>
-      </header>
-      <section class="content">
-        <div class="eyebrow" id="eyebrow">YOUR VEIL</div>
-        <h1 id="screen-title">Language</h1>
-        <p class="intro" id="intro">Choose the language you’d like to use in Veil.</p>
-        <div class="current-card" id="current-card">
-          <div class="language-glyph" aria-hidden="true">A<span>あ</span></div>
-          <div class="current-copy">
-            <span class="field-label" id="current-label">CURRENT LANGUAGE</span>
-            <strong id="current-language">English</strong>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="A Veil language selector prototype" />
+    <title>Veil · Language</title>
+    <link rel="stylesheet" href="./demo.css" />
+    <script src="./demo.js" defer></script>
+  </head>
+  <body>
+    <main class="stage">
+      <article class="phone" aria-labelledby="screen-title">
+        <header class="topbar">
+          <div class="wordmark">
+            <span class="brand-mark" aria-hidden="true"
+              ><i></i><i></i><i></i
+            ></span>
+            <span>veil</span>
           </div>
-          <span class="check-mark" aria-hidden="true">✓</span>
-        </div>
-        <button class="choose-button" id="choose-button" type="button">
-          <span id="choose-label">Choose language</span>
-          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m7.5 4.5 5.5 5.5-5.5 5.5"/></svg>
-        </button>
-        <p class="status" id="status" role="status" aria-live="polite"></p>
-      </section>
-      <footer class="footnote" id="footnote">Your choice applies to Veil on this screen.</footer>
-      <section class="language-panel" id="language-panel" role="dialog" aria-modal="true" aria-labelledby="panel-title" hidden>
-        <div class="panel-scrim" data-dismiss="true"></div>
-        <div class="panel-sheet">
-          <div class="sheet-handle" aria-hidden="true"></div>
-          <div class="panel-heading">
-            <div>
-              <span class="field-label" id="panel-eyebrow">LANGUAGE</span>
-              <h2 id="panel-title">Choose language</h2>
+          <span class="prototype-tag" id="prototype-tag">Prototype</span>
+        </header>
+        <section class="content">
+          <div class="eyebrow" id="eyebrow">YOUR VEIL</div>
+          <h1 id="screen-title">Language</h1>
+          <p class="intro" id="intro">
+            Choose the language you’d like to use in Veil.
+          </p>
+          <div class="current-card" id="current-card">
+            <div class="language-glyph" aria-hidden="true">
+              A<span>あ</span>
             </div>
-            <button type="button" class="close-button" id="close-button" aria-label="Close language list">×</button>
+            <div class="current-copy">
+              <span class="field-label" id="current-label"
+                >CURRENT LANGUAGE</span
+              >
+              <strong id="current-language">English</strong>
+            </div>
+            <span class="check-mark" aria-hidden="true">✓</span>
           </div>
-          <div class="language-options" id="language-options" role="group" aria-label="Available languages"></div>
-        </div>
-      </section>
-    </article>
-  </main>
-</body>
+          <button class="choose-button" id="choose-button" type="button">
+            <span id="choose-label">Choose language</span>
+            <svg aria-hidden="true" viewBox="0 0 20 20">
+              <path d="m7.5 4.5 5.5 5.5-5.5 5.5" />
+            </svg>
+          </button>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+        </section>
+        <footer class="footnote" id="footnote">
+          Your choice applies to Veil on this screen.
+        </footer>
+        <section
+          class="language-panel"
+          id="language-panel"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="panel-title"
+          hidden
+        >
+          <div class="panel-scrim" data-dismiss="true"></div>
+          <div class="panel-sheet">
+            <div class="sheet-handle" aria-hidden="true"></div>
+            <div class="panel-heading">
+              <div>
+                <span class="field-label" id="panel-eyebrow">LANGUAGE</span>
+                <h2 id="panel-title">Choose language</h2>
+              </div>
+              <button
+                type="button"
+                class="close-button"
+                id="close-button"
+                aria-label="Close language list"
+              >
+                ×
+              </button>
+            </div>
+            <div
+              class="language-options"
+              id="language-options"
+              role="group"
+              aria-label="Available languages"
+            ></div>
+          </div>
+        </section>
+      </article>
+    </main>
+  </body>
 </html>
