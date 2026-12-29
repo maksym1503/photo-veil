@@ -6,6 +6,10 @@ import fcntl
 import json
 import sys
 from collect import sync
+from council import progress, enqueue, resume, councils
+from actions import update
+from intelligence import research
+from apple import import_report, sync_apple
 from memory import HOME, ZONE, append, connect, due, now
 from meetings import run_due
 from server import serve, snapshot
@@ -16,7 +20,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "command",
-        choices=["sync", "serve", "tick", "record", "show", "start", "backup"],
+        choices=[
+            "sync",
+            "serve",
+            "tick",
+            "record",
+            "show",
+            "start",
+            "backup",
+            "meet",
+            "resume",
+            "import",
+            "action",
+            "advance",
+        ],
     )
     parser.add_argument("kind", nargs="?")
     args = parser.parse_args()
@@ -50,18 +67,51 @@ def main():
         except BlockingIOError:
             sys.exit("Studio collection already running")
         instant = dt.datetime.now(ZONE)
+        if args.command == "import":
+            with db:
+                print(json.dumps(import_report(db, args.kind)))
+            return
+        if args.command == "action":
+            with db:
+                update(db, args.kind, **json.load(sys.stdin))
+            return
+        if args.command == "resume":
+            resume(db, args.kind)
+            return progress(db, args.kind)
+        if args.command == "advance":
+            return progress(db, args.kind)
+        manual = args.command == "meet"
+        if manual and args.kind not in ("weekly", "daily", "monthly"):
+            sys.exit("Choose daily, weekly or monthly")
+        slot = f"{instant.date()}/{args.kind}-manual" if manual else None
         with db:
             if args.command == "start":
                 db.execute(
                     "INSERT OR IGNORE INTO config VALUES('installed',?)",
                     (str(instant.date()),),
                 )
-        with db:
-            if args.command == "tick" and not due(db, instant):
-                return
-            sync(db)
-            run_due(db, dt.datetime.now(ZONE))
-            db.execute("INSERT OR REPLACE INTO config VALUES('last',?)", (now(),))
+        slots = due(db, instant)
+        if manual or slots or args.command != "tick":
+            with db:
+                sync(db)
+                status = sync_apple(db)["analyticsReports"]
+                from memory import store_signal
+
+                store_signal(
+                    db,
+                    "analyticsRequests",
+                    dict(count=status["requestCount"]),
+                    status["error"],
+                )
+                research(db)
+                run_due(db, instant)
+                for key in slots:
+                    enqueue(db, key)
+                if manual:
+                    enqueue(db, slot)
+                db.execute("INSERT OR REPLACE INTO config VALUES('last',?)", (now(),))
+        if args.command != "sync":
+            progress(db, slot)
 
 
 if __name__ == "__main__":

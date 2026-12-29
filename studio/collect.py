@@ -41,7 +41,7 @@ WITH sample AS (
  json_extract(metrics_json,'$.views') views,json_extract(metrics_json,'$.likes') likes,
  json_extract(metrics_json,'$.replies') replies,json_extract(metrics_json,'$.reposts') reposts,
  json_extract(metrics_json,'$.quotes') quotes
- FROM posts JOIN snapshots ON post_id=posts.id JOIN account_context c ON c.account_id=posts.account_id
+ FROM posts JOIN snapshots ON snapshots.post_id=posts.id JOIN account_context c ON c.account_id=posts.account_id
  WHERE c.reviewed=1 AND status='published' AND window_hours IN (24,72)
  AND published_at>=date('now','-67 days')),
  clean AS (SELECT *, age>=h AND age<h+24 AND json_type(metrics_json,'$.views') IN ('integer','real') AND views=cast(views as integer) AND views<=9007199254740991 AND views>0
@@ -52,6 +52,36 @@ WITH sample AS (
  FROM clean GROUP BY day,h ORDER BY day DESC;
 SELECT date(published_at) day,count(*) n FROM posts p JOIN account_context c ON p.account_id=c.account_id
  WHERE reviewed=1 AND status='published' AND published_at>=date('now','-67 days') GROUP BY day ORDER BY day DESC;
+WITH sample AS (
+ SELECT date(published_at) day,window_hours h,metrics_json,
+ CASE WHEN posts.hook_type IN ('tip','question','checklist','observation','contrast','scenario','product_demo','humor','practical tip','punchline','demonstration') THEN posts.hook_type ELSE 'other' END format,
+ CASE json_extract(cards.payload,'$.origin') WHEN 'Workers AI · original' THEN 'Workers AI'
+ WHEN 'Editorial text' THEN 'Editorial' WHEN 'Fictional AI photo' THEN 'AI photo'
+ WHEN 'Original photo diary' THEN 'Photo diary' WHEN 'Simulator' THEN 'Simulator' ELSE 'Unclassified' END origin,
+ CASE WHEN posts.campaign_link IS NOT NULL THEN 1 ELSE 0 END linked,
+ (julianday(observed_at)-julianday(published_at))*24 age,
+ json_extract(metrics_json,'$.views') views,json_extract(metrics_json,'$.likes') likes,
+ json_extract(metrics_json,'$.replies') replies,json_extract(metrics_json,'$.reposts') reposts,
+ json_extract(metrics_json,'$.quotes') quotes
+ FROM posts JOIN snapshots ON snapshots.post_id=posts.id JOIN account_context c ON c.account_id=posts.account_id
+ LEFT JOIN lab_cards cards ON cards.post_id=posts.id AND cards.scope=c.account_id||'/'||c.generation
+ WHERE c.reviewed=1 AND posts.status='published' AND window_hours IN (24,72)
+ AND published_at>=date('now','-10 days')),
+ clean AS (SELECT *, age>=h AND age<h+24 AND json_type(metrics_json,'$.views') IN ('integer','real') AND views=cast(views as integer) AND views<=9007199254740991 AND views>0
+ AND json_type(metrics_json,'$.likes') IN ('integer','real') AND likes=cast(likes as integer) AND likes<=9007199254740991 AND json_type(metrics_json,'$.replies') IN ('integer','real') AND replies=cast(replies as integer) AND replies<=9007199254740991 AND json_type(metrics_json,'$.reposts') IN ('integer','real') AND reposts=cast(reposts as integer) AND reposts<=9007199254740991
+ AND json_type(metrics_json,'$.quotes') IN ('integer','real') AND quotes=cast(quotes as integer) AND quotes<=9007199254740991 AND min(likes,replies,reposts,quotes)>=0 ok FROM sample)
+
+ SELECT format,origin,count(*) n,sum(views) views,sum(likes+replies+reposts+quotes) actions,
+ sum(replies) replies,sum(linked) links FROM clean WHERE ok AND h=72
+ AND day>=date('now','-10 days') AND day<date('now','-3 days') GROUP BY format,origin;
+SELECT date(observed_at) day,json_extract(metrics_json,'$.followers_count.data[0].total_value.value') followers,
+ (SELECT sum(json_extract(l.value,'$.value')) FROM json_each(s.metrics_json,'$.clicks.data[0].link_total_values') l
+ WHERE json_extract(l.value,'$.link_url') LIKE 'https://apps.apple.com/%/id6822230720'
+ AND json_type(l.value,'$.value')='integer') storeLinkClicks FROM account_snapshots s JOIN account_context c
+ ON c.account_id=s.account_id WHERE c.reviewed=1 AND observed_at>=date('now','-8 days')
+ ORDER BY observed_at DESC LIMIT 10;
+SELECT count(*) observed,count(CASE WHEN status='sent' THEN 1 END) sent FROM lab_inbox i JOIN account_context c
+ ON i.scope=c.account_id||'/'||c.generation WHERE c.reviewed=1 AND i.at>=date('now','-7 days');
 """
 
 
@@ -73,13 +103,26 @@ def growth():
     result = call(
         WRANGLER, "d1", "execute", "DB", "--remote", "--command", SQL, "--json", cwd=LAB
     )
-    if len(result) != 5 or not all(row["success"] for row in result):
+    if len(result) != 8 or not all(row["success"] for row in result):
         raise ValueError("incomplete")
-    health, usage, trials, samples, posts = [row["results"] for row in result]
+    health, usage, trials, samples, posts, formats, audience, community = [
+        row["results"] for row in result
+    ]
     if len(health) != 1:
         raise ValueError("unverified account")
+    for row in audience:
+        for key in ("followers", "storeLinkClicks"):
+            if type(row[key]) is not int or row[key] < 0:
+                row[key] = None
     return dict(
-        health=health[0], usage=usage, trials=trials, samples=samples, posts=posts
+        health=health[0],
+        usage=usage,
+        trials=trials,
+        samples=samples,
+        posts=posts,
+        formats=formats,
+        audience=audience,
+        community=community,
     )
 
 
@@ -138,9 +181,9 @@ def github():
     )
 
 
-def runtime():
+def runtime(guard=False):
     proc = subprocess.Popen(
-        ["codex", "app-server"],
+        ["codex", "app-server", "--forced-login-method", "chatgpt"],
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
@@ -168,7 +211,22 @@ def runtime():
             1,
         )
         rpc("initialized", {})
-        usage = rpc("account/rateLimits/read", {}, 2).get("rateLimits", {})
+        limits = rpc("account/rateLimits/read", {}, 2)
+        usage = limits.get("rateLimits", {})
+        if guard:
+            account = rpc("account/read", {}, 3).get("account") or {}
+            credits = usage.get("credits") or {}
+            if not (
+                account.get("type") == "chatgpt"
+                and account.get("planType") == "plus"
+                and usage.get("planType") == "plus"
+                and limits.get("ordinaryUsageAllowed") is True
+                and credits.get("hasCredits") is False
+                and credits.get("unlimited") is False
+                and credits.get("balance") == "0"
+                and not usage.get("spendControlReached")
+            ):
+                return {}
         return {
             key: {
                 k: usage[key].get(k)
@@ -258,7 +316,6 @@ def sync(db):
         "reviews": lambda: apple("reviews list"),
         "feedback": lambda: apple("testflight feedback list"),
         "betaCrashes": lambda: apple("testflight crashes list"),
-        "analyticsRequests": lambda: apple("analytics requests"),
         "catalog": catalog,
         "usage": usage,
         "windows": lambda: call(sys.executable, str(BASE / "collect.py"), "windows"),
@@ -283,5 +340,5 @@ def sync(db):
         store_signal(db, name, value, error)
 
 
-if __name__ == "__main__" and sys.argv[1:] == ["windows"]:
-    print(json.dumps(runtime()))
+if __name__ == "__main__" and sys.argv[1:] in (["windows"], ["guard"]):
+    print(json.dumps(runtime(sys.argv[1] == "guard")))

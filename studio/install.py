@@ -1,6 +1,7 @@
 """Install a private snapshot, keeping unattended execution outside the mutable checkout."""
 
 import datetime as dt
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -52,6 +53,13 @@ def install():
         dest.mkdir()
         for filename in [
             "studio",
+            "agenda",
+            "council",
+            "intelligence",
+            "inference",
+            "discovery",
+            "apple",
+            "actions",
             "server",
             "policy",
             "collect",
@@ -62,6 +70,7 @@ def install():
             shutil.copyfile(BASE / (filename + ".py"), dest / (filename + ".py"))
         for asset in (
             "roles.json",
+            "research.json",
             "web/index.html",
             "web/app.css",
             "web/app.js",
@@ -75,6 +84,16 @@ def install():
         (dest / "project.txt").write_text(str(BASE.parent))
         lab = BASE.parent / "marketing/threads-growth-engine"
         (dest / "lab").mkdir()
+        for directory in ("src", "scripts"):
+            (dest / "lab" / directory).mkdir()
+        for filename in ("package.json", "scripts/studio-plan.ts"):
+            shutil.copyfile(lab / filename, dest / "lab" / filename)
+        for file in (lab / "src").rglob("*.ts"):
+            if file.is_symlink():
+                raise ValueError("Unexpected source symlink")
+            copy = dest / "lab" / file.relative_to(lab)
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(file, copy)
         # Copy the existing dependency tree once per install. Never source project .dev.vars.
         # APFS copy-on-write clone avoids a second full workerd binary allocation.
         subprocess.run(
@@ -130,8 +149,8 @@ def install():
             ),
         )
         if job == "tick":
-            # Minute zero of every hour catches both UTC offsets. Warsaw civil time governs eligibility.
-            config["StartCalendarInterval"] = {"Minute": 0}
+            # Calendar triggers coalesce after sleep. The DB owns Warsaw eligibility.
+            config["StartCalendarInterval"] = [{"Minute": n} for n in range(0, 60, 15)]
         else:
             config["KeepAlive"] = True
         plist.write_bytes(plistlib.dumps(config))
@@ -140,7 +159,10 @@ def install():
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["install"]:
-        install()
+        connect().close()
+        with (HOME / "calendar.lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            install()
     elif sys.argv[1:] == ["stop"]:
         unload()
     else:

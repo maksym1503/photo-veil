@@ -269,5 +269,19 @@
     "acceptance": "Evidence for exact candidate and owner gate",
     "escalate": "Missing release authority",
     "access": "Sanitized read-only evidence"
+  },
+  {
+    "department": "Growth",
+    "name": "AI Search & Discovery Specialist",
+    "agent": "root",
+    "skills": [
+      "studio-discovery",
+      "studio-aso"
+    ],
+    "inputs": "Public listing, crawler rules, intent queries and dated source links",
+    "authority": "Audit and propose reversible listing and website improvements",
+    "acceptance": "Verifiable sources with visibility and demand clearly separated",
+    "escalate": "Public copy, crawler or publishing changes",
+    "access": "Public pages and aggregate traffic only"
   }
 ]

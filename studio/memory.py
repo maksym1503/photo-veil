@@ -34,6 +34,15 @@ METRICS = {
     "crashes",
     "productPageViews",
     "conversions",
+    "installations",
+    "appUnits",
+    "purchases",
+    "trialStarts",
+    "trialConversions",
+    "renewals",
+    "cancellations",
+    "conversionRate",
+    "proceedsUSD",
 }
 
 
@@ -245,7 +254,11 @@ def comparisons(db):
                     )
                     for i in range(1, n + 1)
                 ]
-                return None if None in values else sum(values)
+                return (
+                    None
+                    if None in values
+                    else sum(values) / (n if r["metric"] == "conversionRate" else 1)
+                )
 
             before, after = window(-1), window(1)
             ready = dt.datetime.now(ZONE).date() > day + dt.timedelta(days=n)
@@ -263,13 +276,17 @@ def comparisons(db):
                         "Incomplete"
                         if not complete
                         else (
-                            "Keep under observation"
-                            if (
-                                after <= r["goal"]
-                                if r["metric"] == "crashes"
-                                else after >= r["goal"]
+                            "Observational only"
+                            if r["id"].startswith("US-")
+                            else (
+                                "Keep under observation"
+                                if (
+                                    after <= r["goal"]
+                                    if r["metric"] == "crashes"
+                                    else after >= r["goal"]
+                                )
+                                else "Investigate shortfall"
                             )
-                            else "Investigate shortfall"
                         )
                     ),
                 )

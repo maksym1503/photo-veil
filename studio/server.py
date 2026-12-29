@@ -20,6 +20,10 @@ from memory import (
     ZONE,
 )
 from meetings import cohort
+from apple import apple_snapshot
+from actions import get
+from council import councils
+from inference import limits
 
 PORT = 8743
 FILES = {
@@ -83,6 +87,10 @@ def snapshot(db):
     ]
     return dict(
         **result,
+        councils=councils(db)[:90],
+        actions=get(db, "actions", []),
+        apple=apple_snapshot(db),
+        limits=limits(),
         **registry,
         signals=s,
         roles=ROLES,

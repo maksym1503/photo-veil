@@ -74,13 +74,13 @@ def main():
             )
         print("Official JSON schema: PASS")
     team = json.loads((ROOT / "studio/roles.json").read_text())
-    if len({r["name"] for r in team}) != 20 or any(
+    if len({r["name"] for r in team}) != 21 or len(team) != 21 or any(
         r["agent"] not in {*roles, "root"} or not all(r.values()) for r in team
     ):
         raise ValueError("Invalid logical specialist registry")
     names = {s for r in team for s in r["skills"]}
     paths = list((ROOT / ".agents/skills").glob("studio-*/SKILL.md"))
-    if len(names) != 24 or names != {p.parent.name for p in paths}:
+    if len(names) != 25 or names != {p.parent.name for p in paths}:
         raise ValueError("Unowned or missing Studio skill")
     for path in paths:
         content = path.read_text()
@@ -139,7 +139,7 @@ def main():
     for name in roles:
         if f"{name}: {{" not in prompt:
             raise ValueError(f"Role undiscovered: {name}")
-    print("Root, named agents and 24 skills discovered: PASS")
+    print("Root, named agents and 25 skills discovered: PASS")
     print(
         "Static checks do not prove role invocation. See Documentation/Engineering/VALIDATION.md for live smoke tests."
     )
