@@ -1,0 +1,147 @@
+"""Install a private snapshot, keeping unattended execution outside the mutable checkout."""
+
+import datetime as dt
+import json
+import os
+from pathlib import Path
+import plistlib
+import shutil
+import subprocess
+import sys
+import tempfile
+
+from memory import BASE, HOME, ZONE, connect
+from server import inventory
+
+DOMAIN = f"gui/{os.getuid()}"
+AGENTS = Path.home() / "Library/LaunchAgents"
+TARGET = HOME / "app"
+JOBS = ("serve", "tick")
+
+
+def launch(*args, required=True):
+    return subprocess.run(
+        ["launchctl", *args],
+        check=required,
+        stdout=subprocess.DEVNULL,
+        stderr=None if required else subprocess.DEVNULL,
+    )
+
+
+def label(job):
+    return "local.studioos.veil." + job
+
+
+def unload():
+    for job in JOBS:
+        name = label(job)
+        plist = AGENTS / (name + ".plist")
+        if plist.exists():
+            if plistlib.loads(plist.read_bytes()).get("WorkingDirectory") != str(
+                TARGET
+            ):
+                raise ValueError("Another service owns this label")
+            launch("bootout", DOMAIN + "/" + name, required=False)
+            plist.unlink()
+
+
+def install():
+    db = connect()
+    with tempfile.TemporaryDirectory(dir=HOME) as temp:
+        dest = Path(temp) / "app"
+        dest.mkdir()
+        for filename in [
+            "studio",
+            "server",
+            "policy",
+            "collect",
+            "specialist",
+            "memory",
+            "meetings",
+        ]:
+            shutil.copyfile(BASE / (filename + ".py"), dest / (filename + ".py"))
+        for asset in (
+            "roles.json",
+            "web/index.html",
+            "web/app.css",
+            "web/app.js",
+            "demo/index.html",
+            "demo/demo.js",
+            "demo/demo.css",
+        ):
+            (dest / asset).parent.mkdir(exist_ok=True)
+            shutil.copyfile(BASE / asset, dest / asset)
+        (dest / "registry.json").write_text(json.dumps(inventory(BASE.parent)))
+        (dest / "project.txt").write_text(str(BASE.parent))
+        lab = BASE.parent / "marketing/threads-growth-engine"
+        (dest / "lab").mkdir()
+        # Copy the existing dependency tree once per install. Never source project .dev.vars.
+        # APFS copy-on-write clone avoids a second full workerd binary allocation.
+        subprocess.run(
+            [
+                "/bin/cp",
+                "-cR",
+                str(lab / "node_modules"),
+                str(dest / "lab/node_modules"),
+            ],
+            check=True,
+        )
+        for p in (dest / "lab/node_modules").rglob("*"):
+            if p.is_symlink() and not p.resolve().is_relative_to(dest):
+                raise ValueError("External dependency symlink")
+        config = json.loads((lab / "wrangler.jsonc").read_text())
+        (dest / "lab/wrangler.jsonc").write_text(
+            json.dumps(
+                {
+                    key: config[key]
+                    for key in (
+                        "name",
+                        "account_id",
+                        "d1_databases",
+                        "compatibility_date",
+                    )
+                }
+            )
+        )
+        unload()
+        prior = HOME / "previous-app"
+        if prior.exists():
+            shutil.rmtree(prior)
+        if TARGET.exists():
+            TARGET.rename(prior)
+        dest.rename(TARGET)
+    with db:
+        db.execute(
+            "INSERT OR IGNORE INTO config VALUES('installed',?)",
+            (str(dt.datetime.now(ZONE).date()),),
+        )
+    AGENTS.mkdir(exist_ok=True)
+    for job in JOBS:
+        name = label(job)
+        plist = AGENTS / (name + ".plist")
+        config = dict(
+            Label=name,
+            ProgramArguments=[sys.executable, str(TARGET / "studio.py"), job],
+            WorkingDirectory=str(TARGET),
+            RunAtLoad=True,
+            Umask=63,
+            EnvironmentVariables=dict(
+                PATH="/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+            ),
+        )
+        if job == "tick":
+            # Minute zero of every hour catches both UTC offsets. Warsaw civil time governs eligibility.
+            config["StartCalendarInterval"] = {"Minute": 0}
+        else:
+            config["KeepAlive"] = True
+        plist.write_bytes(plistlib.dumps(config))
+        launch("bootstrap", DOMAIN, str(plist))
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["install"]:
+        install()
+    elif sys.argv[1:] == ["stop"]:
+        unload()
+    else:
+        sys.exit("Pass install or stop")
