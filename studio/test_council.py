@@ -98,3 +98,59 @@ class CouncilTests(unittest.TestCase):
         with self.db:
             update(self.db, "a", "In progress", "Check")
         self.assertEqual(len(get(self.db, "actions", [])[0]["history"]), 1)
+
+    def test_require_complete_unambiguous_usage(self):
+        import json
+        from types import SimpleNamespace
+        from inference import execute
+
+        for counters, failed in (
+            (None, False),
+            ({"input_tokens": 1, "output_tokens": -1}, False),
+            ({"input_tokens": 4, "output_tokens": 3}, True),
+        ):
+            events = [
+                dict(type="thread.started", thread_id="test"),
+                dict(
+                    type="item.completed", item={"type": "agent_message", "text": "{}"}
+                ),
+            ]
+            if failed:
+                events.append(dict(type="turn.failed"))
+            events.append(dict(type="turn.completed", usage=counters))
+            result = SimpleNamespace(
+                stdout="\n".join(map(json.dumps, events)), returncode=0
+            )
+            with patch("inference.subprocess.run", return_value=result):
+                self.assertIsNotNone(
+                    execute("fixture", {}, dict(requested="test", effort="low"))[2]
+                )
+
+    def test_long_ukrainian_resolution_fits_journal(self):
+        from actions import resolve
+        from memory import records
+
+        report = "ї" * 5800
+        decision = dict(
+            action="Fixture",
+            owner="CTO",
+            dueDays=1,
+            followupDays=7,
+            reason="Test",
+            alternative="None",
+            measure="Test",
+            disposition="hold",
+        )
+        answer = dict(
+            report=report,
+            priorOutcomes="None",
+            decisions=[decision],
+            plan30=report,
+            dissent=report,
+            experimentReason=report,
+            focus="hold",
+        )
+        self.m.update(kind="daily", calls=[dict(session="fixture", answer=answer)])
+        with self.db:
+            resolve(self.db, self.m)
+        self.assertEqual(records(self.db, "decision")[-1]["decision"], report)

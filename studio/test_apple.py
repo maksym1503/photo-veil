@@ -116,6 +116,24 @@ class AppleTests(unittest.TestCase):
             import_report(self.db, path)
         self.assertEqual(apple_snapshot(self.db)["importedMetrics"][0]["value"], 7)
 
+    def test_corrected_refund_and_overlapping_events(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "aggregate.csv"
+            for value in ("-2", "3"):
+                path.write_text(
+                    f"Date,App Apple Identifier,Purchases\n2026-12-01,{APP},{value}\n"
+                )
+                import_report(self.db, path)
+            self.assertEqual(
+                [x["metric"] for x in apple_snapshot(self.db)["importedMetrics"]],
+                ["purchases"],
+            )
+            path.write_text(
+                f"Date,App Apple Identifier,Event,Counts,Impressions\n2026-12-01,{APP},Impression,3,3\n"
+            )
+            with self.assertRaisesRegex(ValueError, "Overlapping"):
+                import_report(self.db, path)
+
     def test_release_windows_exclude_launch_day_and_report_coverage(self):
         append(
             self.db,

@@ -108,7 +108,13 @@ def append(db, kind, value, catalog=None):
         if kind == "event"
         else set()
     )
-    if not fields <= value.keys() <= fields | extra or len(json.dumps(value)) > 24000:
+    # Four resolution fields can each contain 6000 Unicode codepoints.
+    # Measure the actual compact representation, not escaped ASCII expansion.
+    maximum = 26000 if kind == "decision" else 24000
+    if (
+        not fields <= value.keys() <= fields | extra
+        or len(json.dumps(value, ensure_ascii=False)) > maximum
+    ):
         raise ValueError(FIELDS[kind])
     for key in fields - {"facts", "seconds", "value", "goal"}:
         if not isinstance(value[key], str) or not value[key].strip():
@@ -190,7 +196,7 @@ def append(db, kind, value, catalog=None):
                 raise ValueError("render evidence required")
     db.execute(
         "INSERT INTO records(at,type,body) VALUES(?,?,?)",
-        (now(), kind, json.dumps(value, allow_nan=False)),
+        (now(), kind, json.dumps(value, ensure_ascii=False, allow_nan=False)),
     )
 
 

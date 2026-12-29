@@ -167,9 +167,9 @@ const { chromium } = require("playwright"),
           await capture("full-" + name, true);
           if (
             name === "meetings" &&
-            (await page.locator("[data-log]").count())
+            (await page.locator("main [data-log]").count())
           ) {
-            const receipt = page.locator("[data-log]").last();
+            const receipt = page.locator("main [data-log]").last();
             await receipt.press("Enter");
             await page.locator("dialog[open]").waitFor();
             await capture("last-contribution");

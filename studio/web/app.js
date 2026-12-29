@@ -600,7 +600,7 @@ function receipt(m, c) {
         (c.seconds == null ? "Duration unavailable" : c.seconds + "s"),
       stateTag(c.status),
     ) +
-    row("Assignment", c.task) +
+    expand("Assignment", "<p>" + e(c.task) + "</p>") +
     row(
       c.tier + " · Requested " + c.requested + " / " + c.effort,
       "Observed model · " +
@@ -792,6 +792,21 @@ function graph(m) {
       link("meetings", meetingName(m) + " · " + m.id.slice(0, 10)),
   );
 }
+function briefReport(text) {
+  // Show the exact cited version next to the short reading view.
+  return text
+    .replace(/\s*\[(?:[a-zA-Z]+[.])[^[\]]*(?:\[\d+\][^\]]*)?\]/g, "")
+    .split(/\n\n+/)
+    .map((part) => {
+      const lines = part.split("\n");
+      const heading =
+        lines.length > 1 && lines[0].length < 72
+          ? "<h3>" + e(lines.shift()) + "</h3>"
+          : "";
+      return heading + "<p>" + report(lines.join("\n")) + "</p>";
+    })
+    .join("");
+}
 function conference(m) {
   if (!m) return "";
   const done = m.calls.filter((x) => x.answer),
@@ -826,8 +841,12 @@ function conference(m) {
           "</div>" +
           (m.status === "Completed" && final
             ? '<article lang="uk">' +
-              report(final.report) +
+              briefReport(final.report) +
               "</article>" +
+              expand(
+                "Звіт із посиланнями на докази",
+                '<article lang="uk">' + report(final.report) + "</article>",
+              ) +
               expand(
                 "30 днів · план дій",
                 '<article lang="uk">' + report(final.plan30) + "</article>",
@@ -961,6 +980,7 @@ function strategy() {
     (m) => m.lab || m.calls.some((c) => c.answer?.marketing),
   );
   if (!m) return "";
+  const output = m.followupPlan || m.lab;
   const recommendations =
     m.calls.find((c) => c.answer?.marketing)?.answer.marketing || {};
   return box(
@@ -973,14 +993,14 @@ function strategy() {
         m.calls.find((c) => c.answer?.experimentReason)?.answer
           .experimentReason || "Awaiting resolution",
       ) +
-      (m.lab
+      (output
         ? expand(
-            "Private Lab exchange · " + m.lab.plan.package_id,
+            "Private Lab exchange · " + output.plan.package_id,
             row(
               "Format order",
-              m.lab.initial.join(", ") + " → " + m.lab.selected.join(", "),
+              output.initial.join(", ") + " → " + output.selected.join(", "),
             ) +
-              m.lab.plan.drafts
+              output.plan.drafts
                 .map((d) => row(d.hook_type, d.text, pill(d.approval_state)))
                 .join("") +
               "<p>Local planning only. No live queue changes.</p>",

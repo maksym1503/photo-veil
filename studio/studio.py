@@ -1,6 +1,8 @@
 """Run from this directory or pass the absolute path to this script."""
 
 import argparse
+import csv
+import zlib
 import datetime as dt
 import fcntl
 import json
@@ -65,11 +67,18 @@ def main():
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
+            if args.command == "tick":
+                return
             sys.exit("Studio collection already running")
         instant = dt.datetime.now(ZONE)
         if args.command == "import":
-            with db:
-                print(json.dumps(import_report(db, args.kind)))
+            try:
+                with db:
+                    print(json.dumps(import_report(db, args.kind)))
+            except (ValueError, TypeError, OSError, EOFError, csv.Error, zlib.error):
+                raise SystemExit(
+                    "Import rejected. Verify the file, daily dates, app ID, columns, units and aggregate values."
+                ) from None
             return
         if args.command == "action":
             with db:

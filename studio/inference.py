@@ -160,6 +160,8 @@ def execute(prompt, schema, selection):
         )
         message = None
         reason = "Failed invocation"
+        failed = False
+        terminal = 0
         for line in result.stdout.splitlines():
             event = json.loads(line)
             item = event.get("item", {})
@@ -169,6 +171,28 @@ def execute(prompt, schema, selection):
                     event["thread_id"].encode()
                 ).hexdigest()[:16]
             if kind == "turn.completed":
+                terminal += 1
+                counters = event.get("usage")
+                if (
+                    not isinstance(counters, dict)
+                    or not {"input_tokens", "output_tokens"} <= counters.keys()
+                ):
+                    return receipt, None, "Missing token counters"
+                if (
+                    any(
+                        type(counters.get(k, 0)) is not int or counters.get(k, 0) < 0
+                        for k in (
+                            "input_tokens",
+                            "output_tokens",
+                            "cached_input_tokens",
+                            "reasoning_output_tokens",
+                        )
+                    )
+                    or counters.get("cached_input_tokens", 0) > counters["input_tokens"]
+                    or counters.get("reasoning_output_tokens", 0)
+                    > counters["output_tokens"]
+                ):
+                    return receipt, None, "Invalid token counters"
                 receipt["usage"] = {
                     k: v
                     for k, v in (event.get("usage") or {}).items()
@@ -184,6 +208,11 @@ def execute(prompt, schema, selection):
             if kind == "item.completed" and item.get("type") == "agent_message":
                 message = item["text"]
             if kind in ("error", "turn.failed") or item.get("type") == "error":
+                if (
+                    kind in ("error", "turn.failed")
+                    or item.get("severity") != "warning"
+                ):
+                    failed = True
                 error = line.lower()
                 if any(
                     word in error
@@ -206,7 +235,9 @@ def execute(prompt, schema, selection):
             elif item and item.get("type") not in ("agent_message", "reasoning"):
                 return receipt, None, "Unexpected tool or item"
         if (
-            result.returncode
+            failed
+            or terminal != 1
+            or result.returncode
             or not message
             or not receipt.get("session")
             or "usage" not in receipt

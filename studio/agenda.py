@@ -134,7 +134,8 @@ def check(value, shape):
         return type(value) is type(shape["enum"][0]) and value in shape["enum"]
     return (
         isinstance(value, str)
-        and 0 < len(value.strip()) <= 6000
+        and 0 < len(value.strip())
+        and len(json.dumps(value, ensure_ascii=False)) <= 6002
         and "\x00" not in value
     )
 

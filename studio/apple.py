@@ -332,6 +332,11 @@ def import_report(db, path):
         )
         for h in chosen
     ]
+    if (
+        "Counts" in chosen
+        and {"Impressions", "Product Page Views", "Downloads"} & headers
+    ):
+        raise ValueError("Overlapping event counts and totals")
     if len(set(aliases)) != len(aliases):
         raise ValueError("Conflicting metric columns")
     if per_unit and "Currency of Proceeds" not in headers:
@@ -340,6 +345,13 @@ def import_report(db, path):
         raise ValueError("No supported aggregate metric column found")
     sums = {}
     unknown = set()
+    touched = set()
+    refunds = {
+        "appUnits": "appUnitRefunds",
+        "purchases": "purchaseRefunds",
+        "revenueUSD": "refundsUSD",
+        "proceedsUSD": "proceedsRefundsUSD",
+    }
     seen_rows = set()
     rows = 0
     for row in reader:
@@ -377,13 +389,13 @@ def import_report(db, path):
         raw_day = (row.get(date_key) or "").strip()
         try:
             day = _date(raw_day)
-        except ValueError as exc:
-            raise ValueError("Invalid or missing daily date") from exc
+        except ValueError:
+            raise ValueError("Invalid or missing daily date") from None
         if "End Date" in headers:
             try:
                 end_day = _date((row.get("End Date") or "").strip())
-            except ValueError as exc:
-                raise ValueError("Invalid report end date") from exc
+            except ValueError:
+                raise ValueError("Invalid report end date") from None
             if end_day != day:
                 raise ValueError("Only daily Apple reports are supported")
         for col in chosen:
@@ -433,6 +445,8 @@ def import_report(db, path):
                 raise ValueError("Invalid territory")
             source = f"{SOURCE}/{territory}" if territory else SOURCE
             key = (metric, day, source)
+            if metric in refunds:
+                touched.update((key, (refunds[metric], day, source)))
             proceeds_currency = row.get("Currency of Proceeds", "USD").strip().upper()
             if metric in {"revenueUSD", "proceedsUSD"} and proceeds_currency != "USD":
                 unknown.add(key)
@@ -460,8 +474,8 @@ def import_report(db, path):
                         unknown.add(key)
                         continue
                     number = float(value.removesuffix("%").replace(",", ""))
-            except ValueError as exc:
-                raise ValueError("Invalid aggregate metric value") from exc
+            except ValueError:
+                raise ValueError("Invalid aggregate metric value") from None
             if metric in {"revenueUSD", "proceedsUSD"} and number < 0:
                 metric = (
                     "refundsUSD" if metric == "revenueUSD" else "proceedsRefundsUSD"
@@ -481,6 +495,10 @@ def import_report(db, path):
             if metric == "conversionRate" and key in sums:
                 raise ValueError("Supply one conversion rate per day and territory")
             sums[key] = sums.get(key, 0) + number
+    for metric, day, source in list(unknown):
+        if metric in refunds:
+            unknown.add((refunds[metric], day, source))
+    unknown.update(touched - sums.keys())
     for key in unknown:
         sums.pop(key, None)
     # Append corrections. Historical observations remain available; snapshots select the latest point.

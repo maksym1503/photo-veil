@@ -224,7 +224,7 @@ def runtime(guard=False):
                 and credits.get("hasCredits") is False
                 and credits.get("unlimited") is False
                 and credits.get("balance") == "0"
-                and not usage.get("spendControlReached")
+                and usage.get("spendControlReached") is False
             ):
                 return {}
         return {
