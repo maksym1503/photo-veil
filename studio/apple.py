@@ -3,6 +3,7 @@
 import csv
 import datetime as dt
 import gzip
+import zlib
 import io
 import json
 import re
@@ -188,7 +189,14 @@ def sync_apple(db):
         result, error = sales(db)
         db.execute("RELEASE daily_summary")
         batch.append(("appleSales", result, error))
-    except (ValueError, OSError, EOFError, csv.Error, subprocess.SubprocessError):
+    except (
+        ValueError,
+        OSError,
+        EOFError,
+        csv.Error,
+        zlib.error,
+        subprocess.SubprocessError,
+    ):
         db.execute("ROLLBACK TO daily_summary")
         db.execute("RELEASE daily_summary")
         batch.append(("appleSales", None, "No supported daily summary"))

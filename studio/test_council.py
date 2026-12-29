@@ -60,6 +60,16 @@ class CouncilTests(unittest.TestCase):
             for k in ("primary", "secondary")
         }
         self.assertIsNone(capacity(w, DEFAULTS, [], now))
+        for counters in (None, {}, {"input_tokens": 10, "output_tokens": -1}):
+            self.assertIn(
+                "Usage unknown",
+                capacity(
+                    w,
+                    DEFAULTS,
+                    [dict(at=now.isoformat(), status="Failed", usage=counters)],
+                    now,
+                ),
+            )
         self.assertTrue(capacity(w, DEFAULTS, [], now + dt.timedelta(days=1)))
         paused = dict(w, primary=dict(w["primary"], usedPercent=95))
         answer = dict(
@@ -79,7 +89,14 @@ class CouncilTests(unittest.TestCase):
         ), patch("council.preflight", side_effect=[w, paused, w]), patch(
             "council.execute",
             side_effect=[
-                ({"session": "fixture"}, answer, None),
+                (
+                    {
+                        "session": "fixture",
+                        "usage": {"input_tokens": 1, "output_tokens": 1},
+                    },
+                    answer,
+                    None,
+                ),
                 ({}, "", "Resource limit"),
             ],
         ) as run:

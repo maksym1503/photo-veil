@@ -60,10 +60,17 @@ def capacity(windows, budget, calls, instant):
         for x in calls
         if dt.datetime.fromisoformat(x["at"]).astimezone(ZONE).date() == day
     ]
-    tokens = sum(
-        (u.get("input_tokens", 0) + u.get("output_tokens", 0))
-        for u in (x.get("usage") or {} for x in today)
-    )
+    # Missing counters count against the whole remaining daily allowance.
+    # This applies across slots, including interrupted and unsuccessful calls.
+    tokens = 0
+    for attempt in today:
+        u = attempt.get("usage")
+        if not isinstance(u, dict) or any(
+            type(u.get(k)) is not int or u[k] < 0
+            for k in ("input_tokens", "output_tokens")
+        ):
+            return "Usage unknown. Daily budget reserved until Warsaw midnight"
+        tokens += u["input_tokens"] + u["output_tokens"]
     if len(today) >= budget["callsPerDay"] or tokens >= budget["tokensPerDay"]:
         return "Daily meeting budget"
     for key in ("primary", "secondary"):

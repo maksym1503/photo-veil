@@ -118,7 +118,8 @@ dispatch. The token threshold counts reported input and output, including cached
 once. It cannot predict an in-flight call or other sessions. Inspect a blocked slot
 before `python3.11 studio/studio.py resume YYYY-MM-DD/weekly`. This explicitly acknowledges
 an uncertain attempt. A failed stage escalates once. Two failures require reassessment.
-Completed steps are retained. Quota deferrals resume automatically. No paid fallback.
+Completed steps are retained. Quota deferrals resume automatically. Unknown usage
+reserves the remaining daily allowance until Warsaw midnight. No paid fallback.
 
 Action history lives in Decision journal. Given an explicit owner decision or evidence
 of execution, use `python3.11 studio/studio.py action ACTION_ID` with JSON on stdin,

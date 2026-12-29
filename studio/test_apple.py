@@ -1,5 +1,6 @@
 import datetime as dt
 import gzip
+import zlib
 import sqlite3
 import tempfile
 import unittest
@@ -106,6 +107,24 @@ class AppleTests(unittest.TestCase):
             )
             with self.assertRaisesRegex(ValueError, "date"):
                 import_report(self.db, path)
+
+    def test_broken_sales_archive_does_not_stop_other_collectors(self):
+        with patch("apple.sales", side_effect=zlib.error("fixture")), patch(
+            "apple._call", return_value={"data": []}
+        ):
+            sync_apple(self.db)
+        self.assertEqual(
+            self.db.execute(
+                "SELECT error FROM signals WHERE name='appleSales'"
+            ).fetchone()[0],
+            "No supported daily summary",
+        )
+        self.assertEqual(
+            self.db.execute(
+                "SELECT count(*) FROM signals WHERE name='appleAnalytics'"
+            ).fetchone()[0],
+            1,
+        )
 
     def test_event_counts_are_not_unique_devices(self):
         with tempfile.TemporaryDirectory() as folder:
