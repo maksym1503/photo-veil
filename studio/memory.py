@@ -30,12 +30,15 @@ METRICS = {
     "impressions",
     "trials",
     "subscriptions",
+    "subscriptionStarts",
     "revenueUSD",
     "crashes",
     "productPageViews",
     "conversions",
     "installations",
     "appUnits",
+    "appUnitRefunds",
+    "purchaseRefunds",
     "purchases",
     "trialStarts",
     "trialConversions",
@@ -43,6 +46,8 @@ METRICS = {
     "cancellations",
     "conversionRate",
     "proceedsUSD",
+    "proceedsRefundsUSD",
+    "refundsUSD",
 }
 
 
@@ -116,6 +121,10 @@ def append(db, kind, value, catalog=None):
     if "metric" in value and value["metric"] not in METRICS:
         raise ValueError("Unsupported metric")
     for key in ("seconds", "value", "goal"):
+        if kind == "metric" and key == "value" and value[key] is None:
+            continue
+        if kind == "release" and key == "goal" and value[key] is None:
+            continue
         if key in value and (
             type(value[key]) not in (float, int) or not 0 <= value[key] < 1e15
         ):
@@ -218,8 +227,12 @@ def due(db, instant):
     start = db.execute("SELECT value FROM config WHERE key='installed'").fetchone()
     if not start:
         return []
-    first = max(dt.date.fromisoformat(start[0]), local.date() - dt.timedelta(days=31))
+    first = dt.date.fromisoformat(start[0])
     done = {r[0] for r in db.execute("SELECT slot FROM meetings")}
+    done.update(
+        r[0].removeprefix("council:")
+        for r in db.execute("SELECT key FROM config WHERE key LIKE 'council:%'")
+    )
     slots = []
     for i in range((local.date() - first).days + 1):
         day = first + dt.timedelta(days=i)
@@ -277,7 +290,7 @@ def comparisons(db):
                         if not complete
                         else (
                             "Observational only"
-                            if r["id"].startswith("US-")
+                            if r["goal"] is None
                             else (
                                 "Keep under observation"
                                 if (

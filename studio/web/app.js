@@ -239,7 +239,9 @@ function overview() {
             .join("") +
           row(
             "Downloads & revenue",
-            "No verified commercial feed",
+            D.apple.importedMetrics.length
+              ? "Local aggregate imports available"
+              : "No verified commercial feed",
             link("analytics", "Analytics"),
           ),
       ),
@@ -283,7 +285,7 @@ function factory() {
       "AI factory",
       "Recorded handoffs · " +
         D.roles.length +
-        " responsibilities · no live presence feed",
+        " roles · local records, no persistent agents",
       `<select aria-label="Task" id="task">${D.task.map((x) => `<option value="${e(x.id)}" ${x === task ? "selected" : ""}>${e(x.id + " · " + x.title)}</option>`).join("")}</select>`,
     ) +
     graph(selectedCouncil()) +
@@ -302,7 +304,7 @@ function factory() {
                   ? { task: stageName[recent.stage], outcome: recent.status }
                   : old;
               return r.department === d
-                ? `<button class="person" data-person="${i}">${avatar(r.name)}<div>${e(r.name)}<small>${last ? e(last.task + " · " + last.outcome.toLowerCase()) : "Idle · no assignment"}</small></div></button>`
+                ? `<button class="person" data-person="${i}">${avatar(r.name)}<div>${e(r.name)}<small>${last ? e(last.task + " · " + last.outcome.toLowerCase()) : "Offline · no assignment"}</small></div></button>`
                 : "";
             })
             .join("")}</div>`,
@@ -626,6 +628,20 @@ function receipt(m, c) {
     ) +
     (c.reason ? row("Issue", c.reason) : "") +
     detail +
+    (c.stage !== "analysis"
+      ? expand(
+          "Dependencies supplied",
+          m.calls
+            .filter(
+              (p) =>
+                p.answer &&
+                (p.stage === "analysis" ||
+                  (c.stage === "resolution" && p.stage === "challenge")),
+            )
+            .map((p) => callButton(m, p, m.calls.indexOf(p)))
+            .join(""),
+        )
+      : "") +
     (c.answer?.proposals ? backlog(m) : "") +
     expand(
       "Evidence supplied",
@@ -680,6 +696,10 @@ function tasks(m = null) {
                 row("Reason", a.reason) +
                 row("Alternative", a.alternative) +
                 row("Measure", a.measure) +
+                row("Reference", a.id) +
+                (a.observations
+                  ? expand("Observed follow-up", tree(a.observations))
+                  : "") +
                 a.history
                   .map((h) => row(h.status, h.detail, pill(date(h.at))))
                   .join(""),
@@ -768,7 +788,8 @@ function graph(m) {
         "Chronological execution log · " + m.calls.length,
         m.calls.map((c, i) => callButton(m, c, i)).join(""),
       ),
-    link("meetings", meetingName(m) + " · " + m.id.slice(0, 10)),
+    stateTag(m.status) +
+      link("meetings", meetingName(m) + " · " + m.id.slice(0, 10)),
   );
 }
 function conference(m) {
@@ -843,7 +864,35 @@ function conference(m) {
             "Automation",
             "Warsaw time · Mac login required. Missed slots resume after wake.",
           ) +
-          link("factory", "Inspect handoffs"),
+          link("factory", "Inspect handoffs") +
+          (done.length
+            ? expand(
+                "Requested models",
+                [...new Set(done.map((c) => c.requested))]
+                  .map((k) =>
+                    row(
+                      k,
+                      "Ephemeral CLI · effective model unreported",
+                      pill(
+                        done.filter((c) => c.requested === k).length + " calls",
+                      ),
+                    ),
+                  )
+                  .join(""),
+              )
+            : "") +
+          (final
+            ? expand(
+                "CEO decisions",
+                D.actions
+                  .filter(
+                    (a) =>
+                      a.slot === m.id && a.disposition === "propose to CEO",
+                  )
+                  .map((a) => row(a.action, a.reason, stateTag(a.status)))
+                  .join("") || "<p>No owner requests</p>",
+              )
+            : ""),
       ),
     ) +
     box(
@@ -942,7 +991,7 @@ function strategy() {
 }
 function resources() {
   const calls = D.councils.flatMap((m) =>
-    m.calls.map((c) => ({ ...c, meeting: m.id })),
+    m.calls.map((c) => ({ ...c, meeting: m.id, day: c.at.slice(0, 10) })),
   );
   const by = (key) =>
     [...new Set(calls.map((x) => x[key]))]
@@ -989,6 +1038,14 @@ function resources() {
         ),
       ) +
       expand("Meeting usage", by("meeting")) +
+      expand("UTC daily trend", by("day")) +
+      row(
+        "Escalated calls",
+        calls.filter((c) => c.escalation).length +
+          " of " +
+          calls.length +
+          " attempts in displayed history",
+      ) +
       expand("By participant", by("role")) +
       expand("By requested model", by("requested")) +
       "<p>Ephemeral CLI usage is separate from local session logs. Effective models are shown only when reported.</p>",
@@ -1054,6 +1111,11 @@ function analytics() {
           proceedsUSD: "Proceeds · USD",
           conversions: "Conversions",
           subscriptions: "Subscriptions",
+          subscriptionStarts: "Subscription starts",
+          purchases: "Purchases",
+          installations: "Installations",
+          appUnits: "App units",
+          refundsUSD: "Refunds · USD",
           revenueUSD: "Revenue · USD",
           crashes: "Production crashes",
         })
@@ -1083,10 +1145,23 @@ function analytics() {
     box(
       "Apple reports",
       row(
-        "Analytics Reports API",
-        D.apple.analyticsReports.error || "Status of the latest request",
-        stateTag(D.apple.analyticsReports.status),
+        "Sales & Trends",
+        D.signals.appleSales?.error ||
+          (signal("appleSales")
+            ? "Aggregate summary delivered"
+            : "Unavailable"),
       ) +
+        row(
+          "Performance metrics",
+          signal("applePerformance")?.series
+            ? signal("applePerformance").series + " series"
+            : "No product series available",
+        ) +
+        row(
+          "Analytics Reports API",
+          D.apple.analyticsReports.error || "Status of the latest request",
+          stateTag(D.apple.analyticsReports.status),
+        ) +
         expand(
           "Release coverage and limitations",
           tree(D.apple.releaseComparisons) + tree(D.apple.limitations),
@@ -1112,6 +1187,16 @@ function analytics() {
         "<p>Awaiting a confirmed release date, hypothesis and comparable 7, 14 and 30-day windows.</p>",
     ) +
     discover() +
+    box(
+      "Country & territory",
+      D.apple.importedMetrics
+        .filter((m) => m.source.includes("/"))
+        .slice(-40)
+        .map((m) =>
+          row(m.source, m.date + " · " + m.metric, pill(num(m.value))),
+        )
+        .join("") || "<p>Awaiting an aggregate territory export.</p>",
+    ) +
     box(
       "Imported daily totals",
       D.metric
@@ -1268,7 +1353,7 @@ function inbox() {
     box(
       "Open decisions",
       open("inbox")
-        .map((i) => row(i.decision, i.role + " · " + i.reason))
+        .map((i) => row(i.decision, i.role + " · " + i.reason + " · " + i.id))
         .join("") || "<p>No decisions awaiting your approval.</p>",
     )
   );
@@ -1319,7 +1404,11 @@ function render() {
       inbox,
     }[view]() +
     `<div class="foot">Local workspace · Growth snapshot ${date(observed)} · Read-only<br>${issues.length ? "Unavailable or older than 24h · " + e(issues.join(", ")) : ""}</div>`;
-  if (issues.some((k) => k !== "analyticsRequests"))
+  if (
+    issues.some(
+      (k) => !["analyticsRequests", "appleAnalytics", "appleSales"].includes(k),
+    )
+  )
     main.insertAdjacentHTML(
       "afterbegin",
       `<p class="hint">Last saved observations · check freshness for ${e(issues.join(", "))}</p>`,
@@ -1479,3 +1568,21 @@ window.addEventListener("hashchange", () => {
   scrollTo(0, 0);
 });
 load();
+
+// Refresh active records without interrupting keyboard navigation or an open receipt.
+setInterval(() => {
+  if (
+    !D ||
+    document.hidden ||
+    $("detail").open ||
+    document.querySelector("main details[open]") ||
+    $("main").contains(document.activeElement)
+  )
+    return;
+  if (
+    D.councils.some((m) =>
+      ["Waiting", "Running", "Reviewing", "Deferred"].includes(m.status),
+    )
+  )
+    load();
+}, 30000);

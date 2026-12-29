@@ -60,7 +60,7 @@ class AppleTests(unittest.TestCase):
             for m in apple_snapshot(self.db)["importedMetrics"]
         }
         self.assertIn(("appUnits", 2.0), metrics)
-        self.assertIn(("proceedsUSD", 9.25), metrics)
+        self.assertIn(("proceedsUSD", 74.5), metrics)
         self.assertNotIn(("downloads", 2.0), metrics)
 
     def test_reimport_replaces_prior_apple_values(self):
@@ -107,6 +107,15 @@ class AppleTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "date"):
                 import_report(self.db, path)
 
+    def test_event_counts_are_not_unique_devices(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "events.tsv"
+            path.write_text(
+                f"Date\tApp Apple Identifier\tEvent\tCounts\tUnique Devices\n2026-12-01\t{APP}\tImpression\t7\t4\n"
+            )
+            import_report(self.db, path)
+        self.assertEqual(apple_snapshot(self.db)["importedMetrics"][0]["value"], 7)
+
     def test_release_windows_exclude_launch_day_and_report_coverage(self):
         append(
             self.db,
@@ -150,7 +159,9 @@ class AppleTests(unittest.TestCase):
                 }
             raise PermissionError("analytics request permission denied")
 
-        with patch("apple._call", side_effect=fake):
+        with patch(
+            "apple.sales", return_value=(None, "Vendor number not configured")
+        ), patch("apple._call", side_effect=fake):
             snapshot = sync_apple(self.db)
         self.assertEqual(snapshot["listing"]["averageRating"], 4.5)
         self.assertNotIn("description", snapshot["listing"])

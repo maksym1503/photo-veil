@@ -4,7 +4,18 @@ import json
 from memory import ROLES
 
 DIRECTOR, PM, CTO, LEAD, QA, DESIGN, GROWTH, CREATIVE, MARKET, DATA, COST, SEARCH = [
-    ROLES[i]["name"] for i in [0, 1, 2, 3, 7, 9, 13, 14, 15, 17, 18, 20]
+    "Studio Director",
+    "Product Manager",
+    "CTO",
+    "Engineering Lead",
+    "QA Engineer",
+    "UI/UX Designer",
+    "Growth Director",
+    "Creative Director",
+    "Market Research Analyst",
+    "Product Data Analyst",
+    "AI Resource & Cost Analyst",
+    "AI Search & Discovery Specialist",
 ]
 ASSIGN = {
     PM: "Rank actual iOS product opportunities. Distinguish evidence of a gap from unverified demand. Include what to avoid. At least five different opportunities if warranted, otherwise explain why. Consider UX, privacy education, monetization, access, localization and meaningful alternatives beyond the website. Score estimated impact, confidence and effort each 1–5. Effort 1 is smallest. No invented measured reach.",
@@ -20,6 +31,8 @@ ASSIGN = {
     SEARCH: "Audit dated search evidence, technical discoverability, user-intent queries and feasible organic improvements across search and assistant surfaces.",
     DIRECTOR: "Assess priorities, risks and unfinished commitments. Identify alternatives and what would change your mind.",
 }
+if ASSIGN.keys() - {r["name"] for r in ROLES}:
+    raise ValueError("Missing meeting role")
 CHALLENGE = [PM, CTO, DESIGN, GROWTH, DATA, CREATIVE]
 
 
@@ -169,7 +182,7 @@ def assignment(step, meeting):
         if stage == "challenge":
             task += " Challenge each product ID from your remit, including your own proposals. One short sentence each. Also critique the growth plan. Do not speak as any other role."
         else:
-            task = """Resolve, do not simulate anyone. Produce a concise executive report in natural Ukrainian. Use plain lines, readable headings and 3–7 priorities. Include changes, wins, failures, lessons, stop/start/continue, what to build or avoid, costs, risks, owner decisions, what the team will do next. Evaluate all previous commitments, disagreements and marketing plans. Supply a concrete phased 30-day plan and technical recommendations. Every decision must have a matching specific action including rejected alternatives. Include IDs when prioritizing. Propose to CEO only genuine significant product, external authority, permission, spend or release decisions. Never re-open settled decisions absent new facts. Private actions are internal analysis and planning only. Choose a safe hook preference for a private unreviewed Lab draft plan or hold. No public actions."""
+            task = """Resolve, do not simulate anyone. Produce a concise executive report in natural Ukrainian. Use plain lines, readable headings and 3–7 priorities. Include changes, wins, failures, lessons, stop/start/continue, what to build or avoid, costs, risks, owner decisions, what the team will do next. Evaluate all previous commitments, disagreements and marketing plans. Supply a concrete phased 30-day plan and technical recommendations. Every decision must have a matching specific action including rejected alternatives. Include IDs when prioritizing. Propose to CEO only genuine significant product, external authority, permission, spend or release decisions. Never re-open settled decisions absent new facts. Private actions are internal analysis and planning only. Choose checklist, question, scenario or tip as the lead hook for a private unreviewed Growth Lab draft plan, or hold if unsafe. Keep experiment exposure separate from this private exercise. No public actions."""
     if meeting["kind"] == "monthly":
         task += " Compare prior and current business periods against goals, product growth, commercial performance, engineering efficiency and strategic trade-offs."
     if meeting["kind"] == "daily":
@@ -200,6 +213,11 @@ def assignment(step, meeting):
                 PM: ["research", "apple", "growth"],
             }.get(role, ["operations", "apple", "growth", "resources"])
         )
+    if observations.get("previous") and observations["previous"].get("actions"):
+        if stage == "analysis":
+            task += " In finding, review unfinished commitments assigned to you by exact ID and cite any new verified evidence. Do not claim completion based on a plan."
+        if stage == "resolution":
+            task += " In priorOutcomes, evaluate previous commitments by exact action ID, including any measured outcomes. Reuse an existing action instead of opening a duplicate. No software or publication is authorized by this meeting."
     data = dict(evidence={k: observations[k] for k in fields})
     if peers:
         data.update(peers=peers, priorities=meeting["backlog"])

@@ -3,8 +3,9 @@
 import datetime as dt
 import json
 import hashlib
-from memory import append, now, ZONE, records
+from memory import append, now, ZONE
 from intelligence import plan
+from agenda import GROWTH
 
 
 def get(db, key, default):
@@ -66,23 +67,49 @@ def resolve(db, m):
     def after(days):
         return str(today + dt.timedelta(days=days))
 
+    # Only a follow-up that names the action and has an actual observation can close it.
     for a in actions:
         if (
+            a["status"] == "Measured"
+            and a["id"] in final["priorOutcomes"]
+            and any(x["id"] == a["id"] for x in m["evidence"]["previous"]["actions"])
+        ):
+            change(a, "Reviewed", final["priorOutcomes"][:500])
+        elif (
             a["status"] == "Implemented"
             and a["review"] <= str(today)
             and a.get("kind") == "plan"
         ):
             mature = m["evidence"]["growth"]["cohorts"]["72"][0]
             if mature["valid"] and mature["start"] >= a["created"]:
-                change(
-                    a,
-                    "Measured",
-                    f"Account observation only, no attribution to private drafts. {mature['valid']} eligible posts, {mature['views']} views.",
+                a.setdefault("observations", []).append(
+                    dict(
+                        slot=m["id"],
+                        cohort=mature,
+                        note="Account context only. No draft exposure verified.",
+                    )
                 )
-        elif a["status"] == "Measured" and any(
-            x["id"] == a["id"] for x in m["evidence"]["previous"]["actions"]
-        ):
-            change(a, "Reviewed", final["priorOutcomes"][:500])
+        elif a["status"] in ("Assigned", "In progress"):
+            execution = next(
+                (
+                    x
+                    for x in m["calls"]
+                    if x.get("answer")
+                    and x["role"] == a["owner"]
+                    and x["stage"] == "analysis"
+                ),
+                None,
+            )
+            if execution and a["id"] in execution["answer"].get("finding", ""):
+                if a["status"] == "Assigned":
+                    change(a, "In progress", "Follow-up by " + a["owner"])
+                a.setdefault("observations", []).append(
+                    dict(
+                        slot=m["id"],
+                        session=execution["session"],
+                        note=execution["answer"]["finding"],
+                    )
+                )
 
     def add(d, kind="recommendation"):
         key = (
@@ -130,6 +157,22 @@ def resolve(db, m):
     for d in final["decisions"]:
         add(d)
     if m["kind"] != "daily":
+        # Persist every experiment hypothesis, even if the director did not select it.
+        for c in m["calls"]:
+            for experiment in (c.get("answer") or {}).get("marketing", {}).values():
+                add(
+                    dict(
+                        action=experiment,
+                        owner=GROWTH,
+                        reason="Independent Growth proposal. See challenge and resolution before any exposure.",
+                        alternative="Existing cadence",
+                        measure="Qualified observations after verified implementation only",
+                        dueDays=7,
+                        followupDays=14,
+                        disposition="hold",
+                    ),
+                    "experiment",
+                )
         focus = final["focus"]
         item = add(
             dict(
@@ -158,6 +201,42 @@ def resolve(db, m):
                 + m["lab"]["plan"]["package_id"]
                 + ". No publication.",
             )
+    # A private research dossier is the only automatically delivered analysis.
+    # It is separate from product, publishing and CEO commitments.
+    dossier = add(
+        dict(
+            action=m["id"] + " • Evidence and recommendation brief",
+            owner="Studio Director",
+            reason="Preserve role findings and concrete follow-up",
+            alternative="Manual meeting notes",
+            measure="Contributions with evidence and action owners",
+            dueDays=1,
+            followupDays=7,
+            disposition="private action",
+        ),
+        "brief",
+    )
+    if dossier:
+        change(dossier, "In progress", "Assemble verified session references")
+        m["brief"] = dict(
+            source=m["id"],
+            sessions=[c["session"] for c in m["calls"] if c.get("answer")],
+            priorities=final["plan30"],
+            actions=[
+                a["id"]
+                for a in actions
+                if a["slot"] == m["id"] and a["kind"] != "brief"
+            ],
+        )
+        change(dossier, "Implemented", "Private brief saved with meeting record")
+        change(
+            dossier,
+            "Measured",
+            str(len(m["brief"]["sessions"]))
+            + " contributions, "
+            + str(len(m["brief"]["actions"]))
+            + " actions",
+        )
     put(db, "actions", actions)
     append(
         db,

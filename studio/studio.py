@@ -6,11 +6,11 @@ import fcntl
 import json
 import sys
 from collect import sync
-from council import progress, enqueue, resume, councils
+from council import progress, enqueue, resume
 from actions import update
 from intelligence import research
 from apple import import_report, sync_apple
-from memory import HOME, ZONE, append, connect, due, now
+from memory import HOME, ZONE, append, connect, due, now, store_signal
 from meetings import run_due
 from server import serve, snapshot
 from specialist import catalog
@@ -95,7 +95,6 @@ def main():
             with db:
                 sync(db)
                 status = sync_apple(db)["analyticsReports"]
-                from memory import store_signal
 
                 store_signal(
                     db,

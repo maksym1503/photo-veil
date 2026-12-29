@@ -127,7 +127,7 @@ def research(db):
                     date=release["release"],
                     hypothesis="Exploratory • compare daily download volume around the US release. No preregistered target.",
                     metric="downloads",
-                    goal=0,
+                    goal=None,
                     source="Apple",
                 ),
             )
@@ -210,8 +210,10 @@ def packet(db, kind, actions):
                 for d in list(history.values())[-8:]
             ],
             actions=[
-                {k: a[k] for k in ("id", "action", "status", "due", "outcome")}
-                for a in actions[-15:]
+                {k: a[k] for k in ("id", "owner", "action", "status", "due", "outcome")}
+                for a in [
+                    x for x in actions if x["status"] not in ("Reviewed", "Rejected")
+                ][-30:]
             ],
         ),
         apple=dict(
@@ -232,6 +234,15 @@ def packet(db, kind, actions):
             openPRs=[p["number"] for p in gh.get("pr", [])] if gh else None,
             mergedSample=(
                 [len(period(gh["merged"], "mergedAt", i)) for i in [0, 1]]
+                if gh
+                else None
+            ),
+            failedInPeriod=(
+                [
+                    x["databaseId"]
+                    for x in period(gh["runs"], "createdAt", 0)
+                    if x["conclusion"] in ("failure", "timed_out", "action_required")
+                ]
                 if gh
                 else None
             ),
@@ -263,6 +274,27 @@ def packet(db, kind, actions):
         resources=dict(
             windows=get("windows"),
             observedSessions=len(usage) if get("usage") is not None else None,
+            priorMeetings=[
+                dict(
+                    id=r["id"],
+                    status=r["status"],
+                    calls=len(r["calls"]),
+                    failures=sum(c["status"] == "Failed" for c in r["calls"]),
+                    tokens=sum(
+                        (c.get("usage") or {}).get("input_tokens", 0)
+                        + (c.get("usage") or {}).get("output_tokens", 0)
+                        for c in r["calls"]
+                    )
+                    or None,
+                )
+                for r in (
+                    json.loads(row[0])
+                    for row in db.execute(
+                        "SELECT value FROM config WHERE key LIKE 'council:%' ORDER BY key DESC LIMIT 8"
+                    )
+                )
+                if r.get("calls")
+            ],
             localSessionTokens=(
                 sum(x["input_tokens"] + x["output_tokens"] for x in usage)
                 if usage

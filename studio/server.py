@@ -73,6 +73,13 @@ def snapshot(db):
         for row in db.execute("SELECT * FROM meetings ORDER BY slot DESC LIMIT 100")
     ]
     result["meeting"].sort(key=lambda m: m["at"], reverse=True)
+    result["metric"] = [
+        x
+        for x in {
+            (m["source"], m["date"], m["metric"]): m for m in result["metric"]
+        }.values()
+        if x["value"] is not None
+    ]
     s = signals(db)
     t = dt.datetime.now(dt.timezone.utc)
     lab = s.get("growth", {}).get("data") or {}

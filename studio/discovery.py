@@ -14,6 +14,34 @@ from typing import Any
 # These are deliberately narrow signatures, not a general repository scraper.
 FEATURES = (
     {
+        "id": "localization",
+        "label": "Permission string bundles for English and Polish. No proof of translated UI.",
+        "checks": {
+            "Sources/PhotoVeil/Resources/en.lproj/InfoPlist.strings": None,
+            "Sources/PhotoVeil/Resources/pl.lproj/InfoPlist.strings": None,
+        },
+    },
+    {
+        "id": "accessibility",
+        "label": "Dynamic Type, preview labels and historical fixtures. Current device acceptance unknown.",
+        "checks": {
+            "Sources/PhotoVeil/PhotoVeilHome.swift": (
+                b"dynamicTypeSize",
+                b"accessibilityLabel",
+            ),
+            "Documentation/QA/V3/accessibility-largest-dark-plates.png": None,
+            "Documentation/QA/NextRelease/FinalReview/results/pr-accessibility.json": None,
+        },
+    },
+    {
+        "id": "optional_cloud",
+        "label": "Optional account support. Provider readiness needs separate verification.",
+        "checks": {
+            "Documentation/Backend/BACKEND_SETUP.md": (b"Supabase", b"local-only"),
+            "Documentation/Architecture/V4_SECURITY.md": (b"quotas",),
+        },
+    },
+    {
         "id": "redaction",
         "label": "Photo redaction and review",
         "checks": {
@@ -102,7 +130,12 @@ def _exists_with_markers(
     project: Path, relative: str, markers: tuple[bytes, ...] | None
 ) -> bool:
     path = project / relative
-    if not path.is_file():
+    if (
+        path.is_symlink()
+        or not path.resolve().is_relative_to(project.resolve())
+        or not path.is_file()
+        or path.stat().st_size > 8_000_000
+    ):
         return False
     if markers is None:
         return True

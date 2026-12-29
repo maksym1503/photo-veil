@@ -68,3 +68,33 @@ or keyword-volume evidence are included. Keep rank, impressions, store conversio
 downloads, revenue, reviews, demand and crawler visits unknown until authorized
 aggregate evidence supports a claim. Any opportunity needs a measurable outcome,
 guardrail, counterevidence, and reversible next step before implementation.
+
+## Reversible editorial draft
+
+Draft a page at `/guides/photo-privacy-iphone` titled **Check an iPhone photo
+before sharing**. Lead with the specific task. Review faces and plates, cover
+any missed address or text manually, inspect the processed copy, choose what to
+do with supported source metadata, then share that copy. Explain why a visible
+address is separate from location metadata. State that detection can miss details.
+Use synthetic examples. Link the app name to the current Apple listing and link
+back to the support and privacy pages. Keep the existing legal documents intact.
+
+A second tutorial can address redacting screenshots before sharing them with
+support. A third can explain when a visible watermark helps identify a copy and
+why it does not hide private text. Keep each page independently useful. Give
+the first page a canonical URL, descriptive headings and contextual internal links.
+A future approved sitemap can include only canonical, verified 200 HTML pages.
+Use `SoftwareApplication` structured data only on a product page with matching
+visible information, accurate operating system and a verified App Store URL.
+Leave prices and review scores out when unverified. Keep ADR-009's current static
+package and CSP intact. Do not deploy this editorial draft.
+
+For App Store search, test the existing title against intent for face blur,
+license plates, screenshot redaction and location metadata. Keep title, subtitle
+and screenshots consistent with shipped features. For Google Search and Gemini,
+ChatGPT Search, Perplexity and Claude, compare the same dated queries and note
+country, language, accessible citation URL and whether the result was actually
+visible. Record an unavailable surface as unknown. Do not automate assistant
+search with a consumer login. Public listing checks only establish what a listing
+claims. The daily collector samples the home, support, robots, sitemap and four
+fixed Apple lookups, keeping only status, release facts and fixed keyword matches.

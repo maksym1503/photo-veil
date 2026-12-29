@@ -156,7 +156,17 @@ def progress(db, slot=None):
             call.get("seconds"),
             flush=True,
         )
-    with db:
-        resolve(db, m)
-        m.update(status="Completed", ended=now())
-        put(db, "council:" + m["id"], m)
+    try:
+        # All local outputs and actions commit together. Retrying never re-runs inference.
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            resolve(db, m)
+            m.update(status="Completed", ended=now())
+            put(db, "council:" + m["id"], m)
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError):
+        m.pop("lab", None)
+        m.pop("brief", None)
+        return stop(
+            "Blocked",
+            "Private output validation failed. Repair planner or data before resume.",
+        )

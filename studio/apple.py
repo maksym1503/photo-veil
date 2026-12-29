@@ -8,6 +8,8 @@ import json
 import re
 from pathlib import Path
 import subprocess
+import tempfile
+import os
 
 from memory import append, records, store_signal, signals
 
@@ -18,54 +20,91 @@ MAX_REPORT_BYTES = 20 * 1024 * 1024
 # Only aggregate columns are admitted. Unknown columns fail closed, so a report
 # containing subscriber, customer, device, or other row-level identifiers is never read.
 ALLOWED_HEADERS = {
-    "Date",
-    "App Name",
+    "Alternate Level",
+    "App Apple ID",
     "App Apple Identifier",
+    "App Download Date",
+    "App Download Type",
+    "App ID",
+    "App Name",
+    "App Purchase Date",
+    "App Units",
+    "App Version",
     "Apple Identifier",
-    "SKU",
-    "Title",
-    "Version",
+    "Begin Date",
+    "CMB",
+    "Cancellations",
+    "Category",
+    "Client",
+    "Client Type",
+    "Conversion Rate",
+    "Country Code",
+    "Country of Sale",
+    "Counts",
+    "Crashes",
+    "Currency of Proceeds",
+    "Customer Country",
+    "Customer Currency",
+    "Customer Price",
+    "Date",
+    "Developer",
+    "Developer Proceeds",
+    "Developer Proceeds (USD)",
+    "Developer Proceeds (per unit)",
+    "Device",
+    "Download Type",
+    "Downloads",
+    "End Date",
+    "Event",
+    "Event Type",
+    "Impressions",
+    "Installations",
+    "License Type",
+    "Marketing Opt-In",
+    "OS Version",
+    "Offer Type",
+    "Order Type",
+    "Page Title",
+    "Page Type",
+    "Paid Renewals",
+    "Parent Identifier",
+    "Parent SKU",
+    "Period",
+    "Platform",
+    "Platform Version",
+    "Pre-Order",
+    "Preserved Pricing",
+    "Price Level",
+    "Proceeds (USD)",
+    "Proceeds Reason",
+    "Proceeds in USD",
+    "Product Page Views",
+    "Product Type Identifier",
+    "Promo Code",
     "Provider",
     "Provider Country",
-    "Developer",
-    "Product Type Identifier",
-    "Download Type",
-    "Source Type",
-    "Platform",
-    "Territory",
-    "Country Code",
-    "Platform Version",
-    "Counts",
-    "Units",
-    "Impressions",
-    "Product Page Views",
-    "Downloads",
-    "App Units",
-    "Units",
-    "Installations",
-    "Crashes",
     "Purchases",
-    "Subscriptions",
-    "Subscription Starts",
-    "Trial Starts",
-    "Trial Conversions",
-    "Paid Renewals",
+    "Quantity",
     "Renewals",
-    "Cancellations",
+    "SKU",
     "Sales (USD)",
     "Sales in USD",
-    "Conversion Rate",
-    "Developer Proceeds (USD)",
-    "Proceeds (USD)",
-    "Proceeds in USD",
-    "Currency of Proceeds",
-    "Developer Proceeds",
-    "Customer Currency",
-    "Parent Identifier",
-    "Promo Code",
+    "Source Info",
+    "Source Name",
+    "Source Type",
     "Subscription",
-    "Begin Date",
-    "End Date",
+    "Subscription Group ID",
+    "Subscription Starts",
+    "Subscriptions",
+    "Supported Platforms",
+    "Territory",
+    "Title",
+    "Total Count",
+    "Trial Conversions",
+    "Trial Starts",
+    "Unique Devices",
+    "Units",
+    "Version",
 }
 METRIC_COLUMNS = {
     "Impressions": "impressions",
@@ -76,7 +115,7 @@ METRIC_COLUMNS = {
     "Purchases": "purchases",
     "Crashes": "crashes",
     "Subscriptions": "subscriptions",
-    "Subscription Starts": "trialStarts",
+    "Subscription Starts": "subscriptionStarts",
     "Trial Starts": "trialStarts",
     "Trial Conversions": "trialConversions",
     "Paid Renewals": "renewals",
@@ -85,7 +124,6 @@ METRIC_COLUMNS = {
     "Sales (USD)": "revenueUSD",
     "Sales in USD": "revenueUSD",
     "Developer Proceeds (USD)": "proceedsUSD",
-    "Developer Proceeds": "proceedsUSD",
     "Proceeds (USD)": "proceedsUSD",
     "Proceeds in USD": "proceedsUSD",
     "Conversion Rate": "conversionRate",
@@ -98,7 +136,7 @@ def _call(*args):
         stdin=subprocess.DEVNULL,
         capture_output=True,
         timeout=30,
-        env={**__import__("os").environ, "GH_PROMPT_DISABLED": "1"},
+        env={**os.environ, "GH_PROMPT_DISABLED": "1"},
     )
     if result.returncode:
         detail = result.stderr.decode("utf-8", "replace").lower()
@@ -110,10 +148,52 @@ def _call(*args):
     return json.loads(result.stdout)
 
 
+def sales(db):
+    """Use only the configured vendor and the daily aggregate sales summary."""
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "sales.tsv.gz"
+        res = subprocess.run(
+            [
+                "asc",
+                "analytics",
+                "sales",
+                "--type",
+                "SALES",
+                "--subtype",
+                "SUMMARY",
+                "--frequency",
+                "DAILY",
+                "--allow-missing",
+                "--output",
+                str(path),
+            ],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            timeout=35,
+        )
+        if res.returncode:
+            if b"--vendor is required" in res.stderr:
+                return None, "Vendor number not configured"
+            return None, "Sales summary unavailable"
+        if not path.exists():
+            return None, "No summary delivered"
+        return import_report(db, path), None
+
+
 def sync_apple(db):
     """Refresh public listing data and report-request availability using read-only ASC calls."""
     batch = []
+    try:
+        db.execute("SAVEPOINT daily_summary")
+        result, error = sales(db)
+        db.execute("RELEASE daily_summary")
+        batch.append(("appleSales", result, error))
+    except (ValueError, OSError, EOFError, csv.Error, subprocess.SubprocessError):
+        db.execute("ROLLBACK TO daily_summary")
+        db.execute("RELEASE daily_summary")
+        batch.append(("appleSales", None, "No supported daily summary"))
     for name, args in (
+        ("applePerformance", ("asc", "performance", "metrics", "list", "--app", APP)),
         ("applePublic", ("asc", "apps", "public", "view", "--app", APP)),
         ("appleAnalytics", ("asc", "analytics", "requests", "--app", APP)),
     ):
@@ -136,6 +216,16 @@ def sync_apple(db):
                     )
                     if data.get(k) is not None
                 }
+            elif name == "applePerformance":
+                rows = data["productData"]
+                if not isinstance(rows, list):
+                    raise ValueError("Invalid performance response")
+                data = {
+                    "series": len(rows),
+                    "regressions": (
+                        len(data["insights"]["regressions"]) if rows else None
+                    ),
+                }
             elif not isinstance(data.get("data"), list):
                 raise ValueError("unexpected report response")
             if name == "appleAnalytics":
@@ -143,7 +233,15 @@ def sync_apple(db):
             batch.append((name, data, None))
         except PermissionError:
             batch.append(
-                (name, None, "API key does not allow analytics report requests")
+                (
+                    name,
+                    None,
+                    (
+                        "API key does not allow analytics report requests"
+                        if name == "appleAnalytics"
+                        else "Request permission unavailable"
+                    ),
+                )
             )
         except (ValueError, TypeError, OSError, KeyError, subprocess.SubprocessError):
             batch.append(
@@ -193,6 +291,15 @@ def _read_report(path):
     return reader, set(headers)
 
 
+def _date(value):
+    for fmt in ("%Y-%m-%d", "%m/%d/%Y"):
+        try:
+            return dt.datetime.strptime(value, fmt).date().isoformat()
+        except ValueError:
+            pass
+    raise ValueError("Invalid date")
+
+
 def import_report(db, path):
     """Import only supported aggregate daily columns, discarding source rows after summing."""
     reader, headers = _read_report(path)
@@ -200,8 +307,35 @@ def import_report(db, path):
     chosen = [h for h in headers if h in METRIC_COLUMNS]
     if "Units" in headers and "Product Type Identifier" in headers:
         chosen.append("Units")
-    if "Counts" in headers and "Download Type" in headers:
+    per_unit = next(
+        (
+            h
+            for h in ("Developer Proceeds", "Developer Proceeds (per unit)")
+            if h in headers
+        ),
+        None,
+    )
+    if per_unit:
+        if "Units" not in headers:
+            raise ValueError("Per-unit proceeds need the daily Units column")
+        chosen.append(per_unit)
+    if "Counts" in headers and {"Download Type", "Event", "Event Type"} & headers:
         chosen.append("Counts")
+    aliases = [
+        METRIC_COLUMNS.get(
+            h,
+            (
+                "downloads"
+                if h == "Counts"
+                else "appUnits" if h == "Units" else "proceedsUSD"
+            ),
+        )
+        for h in chosen
+    ]
+    if len(set(aliases)) != len(aliases):
+        raise ValueError("Conflicting metric columns")
+    if per_unit and "Currency of Proceeds" not in headers:
+        raise ValueError("Per-unit proceeds need an explicit currency")
     if not chosen:
         raise ValueError("No supported aggregate metric column found")
     sums = {}
@@ -219,10 +353,19 @@ def import_report(db, path):
             raise ValueError("Duplicate report row")
         seen_rows.add(fingerprint)
         app_id = (
-            row.get("App Apple Identifier") or row.get("Apple Identifier") or ""
+            row.get("App Apple Identifier")
+            or row.get("App Apple ID")
+            or row.get("App ID")
+            or row.get("Apple Identifier")
+            or ""
         ).strip()
         app_name = (row.get("App Name") or row.get("Title") or "").strip()
-        if {"App Apple Identifier", "Apple Identifier"} & headers and not app_id:
+        if {
+            "App Apple Identifier",
+            "Apple Identifier",
+            "App Apple ID",
+            "App ID",
+        } & headers and not app_id:
             raise ValueError("Missing app identifier")
         if app_id and app_id != APP:
             continue
@@ -233,14 +376,12 @@ def import_report(db, path):
             raise ValueError("Cannot verify report belongs to Veil")
         raw_day = (row.get(date_key) or "").strip()
         try:
-            day = dt.date.fromisoformat(raw_day[:10]).isoformat()
+            day = _date(raw_day)
         except ValueError as exc:
             raise ValueError("Invalid or missing daily date") from exc
         if "End Date" in headers:
             try:
-                end_day = dt.date.fromisoformat(
-                    (row.get("End Date") or "")[:10]
-                ).isoformat()
+                end_day = _date((row.get("End Date") or "").strip())
             except ValueError as exc:
                 raise ValueError("Invalid report end date") from exc
             if end_day != day:
@@ -249,38 +390,90 @@ def import_report(db, path):
             metric = (
                 "downloads"
                 if col == "Counts"
-                else "appUnits" if col == "Units" else METRIC_COLUMNS[col]
+                else (
+                    "appUnits"
+                    if col == "Units"
+                    else "proceedsUSD" if col == per_unit else METRIC_COLUMNS[col]
+                )
             )
-            if (
-                col == "Units"
-                and (row.get("Product Type Identifier") or "").strip() != "1"
-            ):
+            product_type = (row.get("Product Type Identifier") or "").strip().upper()
+            if col == "Units" and product_type not in {
+                "1",
+                "1F",
+                "1T",
+                "1E",
+                "1EP",
+                "1EU",
+                "F1",
+            }:
                 continue
             if col == "Counts":
-                kind = (row.get("Download Type") or "").strip().casefold()
-                if kind not in {"first-time download", "redownload", "download"}:
+                kind = (
+                    (
+                        row.get("Event")
+                        or row.get("Event Type")
+                        or row.get("Download Type")
+                        or ""
+                    )
+                    .strip()
+                    .casefold()
+                )
+                metric = {
+                    "impression": "impressions",
+                    "page view": "productPageViews",
+                    "product page view": "productPageViews",
+                    "first-time download": "downloads",
+                    "redownload": "downloads",
+                    "download": "downloads",
+                }.get(kind)
+                if not metric:
                     continue
             territory = (row.get("Territory") or row.get("Country Code") or "").strip()
             if territory and not re.fullmatch("[A-Z]{2,3}", territory):
                 raise ValueError("Invalid territory")
             source = f"{SOURCE}/{territory}" if territory else SOURCE
             key = (metric, day, source)
-            proceeds_currency = (
-                (row.get("Currency of Proceeds") or "USD").strip().upper()
-            )
+            proceeds_currency = row.get("Currency of Proceeds", "USD").strip().upper()
             if metric in {"revenueUSD", "proceedsUSD"} and proceeds_currency != "USD":
                 unknown.add(key)
                 continue
             value = (row.get(col) or "").strip()
-            if not value:
-                unknown.add(
-                    key
-                )  # Suppression invalidates this entire date/metric group.
-                continue
             try:
-                number = float(value.strip().removesuffix("%").replace(",", ""))
+                if col == per_unit:
+                    units = (row.get("Units") or "").strip()
+                    if not value or not units:
+                        unknown.update(
+                            {
+                                ("proceedsUSD", day, source),
+                                ("proceedsRefundsUSD", day, source),
+                            }
+                        )
+                        continue
+                    number = float(value.replace(",", "")) * float(
+                        units.replace(",", "")
+                    )
+                    if number < 0:
+                        metric, number = "proceedsRefundsUSD", abs(number)
+                    key = (metric, day, source)
+                else:
+                    if not value:
+                        unknown.add(key)
+                        continue
+                    number = float(value.removesuffix("%").replace(",", ""))
             except ValueError as exc:
                 raise ValueError("Invalid aggregate metric value") from exc
+            if metric in {"revenueUSD", "proceedsUSD"} and number < 0:
+                metric = (
+                    "refundsUSD" if metric == "revenueUSD" else "proceedsRefundsUSD"
+                )
+                number = abs(number)
+                key = (metric, day, source)
+            elif metric == "appUnits" and number < 0:
+                metric, number = "appUnitRefunds", abs(number)
+                key = (metric, day, source)
+            elif metric == "purchases" and number < 0:
+                metric, number = "purchaseRefunds", abs(number)
+                key = (metric, day, source)
             if not number >= 0 or number > (
                 100 if metric == "conversionRate" else 1e15
             ):
@@ -291,7 +484,19 @@ def import_report(db, path):
     for key in unknown:
         sums.pop(key, None)
     # Append corrections. Historical observations remain available; snapshots select the latest point.
+    latest = {
+        (p["metric"], p["date"], p["source"]): p["value"] for p in records(db, "metric")
+    }
+    # Corrections can suppress an earlier total. A missing point clears that total.
+    for key in unknown:
+        if latest.get(key) is not None:
+            metric, day, source = key
+            append(
+                db, "metric", dict(date=day, metric=metric, source=source, value=None)
+            )
     for (metric, day, source), value in sorted(sums.items()):
+        if latest.get((metric, day, source)) == value:
+            continue
         append(
             db,
             "metric",
@@ -346,14 +551,14 @@ def apple_snapshot(db):
             after = combine(after_vals) if after_ready and after_complete else None
             complete = before is not None and after is not None
             if complete:
-                meets_target = (
+                meets_target = release["goal"] is not None and (
                     after <= release["goal"]
                     if release["metric"] == "crashes"
                     else after >= release["goal"]
                 )
                 assessment = (
                     "Observational only"
-                    if release["id"].startswith("US-")
+                    if release["goal"] is None
                     else (
                         "Target met; keep under observation"
                         if meets_target
@@ -400,7 +605,7 @@ def apple_snapshot(db):
             "error": requests.get("error"),
             "lastAttempt": requests.get("attempted"),
         },
-        "importedMetrics": list(imported.values()),
+        "importedMetrics": [m for m in imported.values() if m["value"] is not None],
         "releaseComparisons": releases,
         "limitations": [
             "Apple usage reports include only opted-in users and may omit or perturb small cells.",

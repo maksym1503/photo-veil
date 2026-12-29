@@ -145,7 +145,9 @@ const { chromium } = require("playwright"),
           await page.locator("main[data-view=" + name + "]").waitFor();
           if (name === "meetings" && (await page.locator("article").count()))
             assert(
-              !/^(# |\*\*)/m.test(await page.locator("article").innerText()),
+              !/^(# |\*\*)/m.test(
+                await page.locator("article").first().innerText(),
+              ),
             );
           if (name === "models") {
             assert(
@@ -163,6 +165,19 @@ const { chromium } = require("playwright"),
           }
           await capture(name);
           await capture("full-" + name, true);
+          if (
+            name === "meetings" &&
+            (await page.locator("[data-log]").count())
+          ) {
+            const receipt = page.locator("[data-log]").last();
+            await receipt.press("Enter");
+            await page.locator("dialog[open]").waitFor();
+            await capture("last-contribution");
+            await page.keyboard.press("Escape");
+            assert(
+              await receipt.evaluate((node) => document.activeElement === node),
+            );
+          }
           if (name === "factory") {
             await page.locator("[data-person]").first().press("Enter");
             await page.locator("dialog[open]").waitFor();

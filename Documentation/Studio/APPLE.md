@@ -21,8 +21,7 @@ workflow. Do not copy raw reports into the repository.
 
 ## Local aggregate import
 
-Call `import_report(db, path)` from the local Studio Python environment, where `db`
-is the existing connection from `memory.connect()`. It accepts UTF-8 CSV or TSV and
+Run `python3.11 studio/studio.py import "/private/path/daily.tsv.gz"`. It accepts UTF-8 CSV or TSV and
 `.gz` versions up to 20 MB compressed or expanded. The importer accepts only known
 aggregate columns, filters rows to app ID `6822230720` where Apple provides an app
 identifier, and keeps only daily date plus numeric aggregates. It never saves source
@@ -38,10 +37,12 @@ Downloads, App Units, Installations, Impressions, Product Page Views, Crashes,
 Subscriptions, Trial Starts, Trial Conversions, Renewals, Cancellations, Conversion
 Rate, Sales (USD), and explicit USD proceeds. Counts are treated as downloads only
 for recognized first-time or redownload types. Updates are excluded. App Units (Sales
-and Trends Product Type Identifier `1`) and Installations remain distinct from
-downloads. Sales and proceeds remain separate because Apple proceeds are not sales.
+and Trends app product identifiers) and Installations remain distinct from downloads.
+Refunds are reported separately. Sales and proceeds remain separate because Apple
+proceeds are not sales.
 Window conversion rates are unweighted means of daily rates; totals are summed for
-count and currency metrics. Proceeds in another currency are omitted. Columns not listed
+count and currency metrics. Sales and Trends per-unit proceeds are multiplied by units
+before aggregation. Proceeds in another currency are omitted. Columns not listed
 by the importer are rejected; extend the allowlist only for Apple aggregate fields
 that do not identify a person or device.
 
@@ -52,7 +53,7 @@ and each saved release hypothesis with equal 7, 14, and 30-day windows before an
 launch. Launch day is excluded. It reports observed-day coverage, totals, delta, and a
 target assessment; an incomplete window has unknown totals and no delta. For `crashes`,
 after-window totals are compared with the goal as a ceiling; other metrics use it as a
-floor. Set the release source to `Apple` for overall imported metrics or `Apple/United States`
+floor. Set the release source to `Apple` for overall imported metrics or `Apple/US`
 (for example) for an explicitly territory-scoped hypothesis.
 
 Apple analytics usage reports reflect only users who opted in, may suppress small
@@ -67,5 +68,29 @@ Apple references:
 
 - [Analytics Reports API access and formats](https://developer.apple.com/help/app-store-connect-analytics/overview/analytics-reports-api/)
 - [App Store Downloads report fields](https://developer.apple.com/documentation/analytics-reports/app-download)
+- [Summary Sales Report fields](https://developer.apple.com/help/app-store-connect/reference/reporting/summary-sales-report)
 - [Sales and Trends report availability](https://developer.apple.com/help/app-store-connect/reference/reporting/sales-and-trends-reports-availability)
 - [Download and view Sales and Trends reports](https://developer.apple.com/help/app-store-connect/measure-app-performance/download-and-view-reports)
+
+
+### Minimal owner route
+
+The configured key returned a permission denial for `asc analytics requests`. The
+local CLI does not reveal the key's role. This error cannot establish whether a
+report request already exists. The web session was unauthenticated. No account
+change was made. Open [Users and Access → Integrations](https://appstoreconnect.apple.com/access/integrations/api)
+and check the active key's role. For automation an Admin must first request ongoing
+reports if missing. Use an existing authorized Sales and Reports or Finance key to
+download generated reports. Keep keys outside Studio. See [Apple's report access rules](https://developer.apple.com/help/app-store-connect-analytics/overview/analytics-reports-api/).
+
+No extra permission is needed by Studio to import an authorized aggregate export.
+The app ID is 6822230720. For a normalized import use the header
+`Date,App Apple Identifier,Downloads,Impressions,Product Page Views` with ISO dates
+and complete daily totals. Use percentages for conversion rates. The release view
+shows a simple mean of daily rates, not a weighted period rate. Avoid suppressed
+or mixed segments. The importer accepts only the listed column subset.
+The existing CLI also needs the vendor number from [Payments and Financial Reports](https://appstoreconnect.apple.com/itc/payments_and_financial_reports)
+for sales. The scheduled job requests only the latest daily aggregate summary through
+the authenticated CLI when configured. It never requests subscriber detail. The report
+listing probe does not download all available Analytics reports. Import the authorized
+daily exports for historical and unsupported sources. Do not send keys in chat.
