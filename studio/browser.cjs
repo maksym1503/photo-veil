@@ -3,10 +3,40 @@ const { chromium } = require("playwright"),
   assert = require("node:assert/strict"),
   path = require("node:path");
 (async () => {
+  const fs = require("node:fs"),
+    crypto = require("node:crypto");
+  const git = (...args) =>
+    require("node:child_process").execFileSync("git", args, { cwd: __dirname });
+  const digest = (b) => crypto.createHash("sha256").update(b).digest("hex");
+  const manifest = {
+    head: git("rev-parse", "HEAD").toString().trim(),
+    assets: {},
+    captures: {},
+  };
   const browser = await chromium.launch({ channel: "chrome", headless: true });
   const url = "http://127.0.0.1:8743",
     errors = [];
   try {
+    for (const file of [
+      "web/index.html",
+      "web/app.css",
+      "web/app.js",
+      "demo/index.html",
+      "demo/demo.js",
+      "demo/demo.css",
+    ]) {
+      const route =
+        "/" + file.replace(/^web\//, "").replace(/index\.html$/, "");
+      const response = await fetch(url + route);
+      assert(response.ok);
+      const hash = digest(Buffer.from(await response.arrayBuffer()));
+      assert.equal(
+        hash,
+        digest(git("show", "HEAD:studio/" + file)),
+        "installed asset differs from HEAD: " + file,
+      );
+      manifest.assets[file] = hash;
+    }
     for (const [width, colorScheme] of [
       [1440, "light"],
       [320, "dark"],
@@ -30,16 +60,21 @@ const { chromium } = require("playwright"),
           ),
           "overflow " + name,
         );
-        if (process.env.STUDIO_CAPTURE)
-          await page.screenshot({
+        if (process.env.STUDIO_CAPTURE) {
+          const image = await page.screenshot({
             path: path.join(
               process.env.STUDIO_CAPTURE,
               name + "-" + width + "-" + colorScheme + ".png",
             ),
             animations: "disabled",
           });
+          manifest.captures[name + "-" + width + "-" + colorScheme + ".png"] =
+            digest(image);
+        }
       };
       await page.goto(url + "/demo/");
+      assert.equal(await page.locator("html").getAttribute("lang"), "en");
+      await capture("demo-initial");
       for (const code of ["uk", "pl", "de", "es", "en"]) {
         await page.locator("#choose-button").press("Enter");
         await page.locator("button[lang=" + code + "]").press("Enter");
@@ -54,15 +89,36 @@ const { chromium } = require("playwright"),
           await page.locator("button[aria-pressed=true]").getAttribute("lang"),
           code,
         );
+        await capture("demo-options-" + code);
         if (code === "de") await capture("demo-open");
         await page.keyboard.press("Escape");
+        if (code === "es") await capture("demo-return");
         assert.equal(
           await page.evaluate(() => document.activeElement.id),
           "choose-button",
         );
       }
       if (!process.argv.includes("--demo")) {
+        let release;
+        const wait = new Promise((resolve) => {
+          release = resolve;
+        });
+        await page.route("**/data", async (route) => {
+          await wait;
+          await route.fulfill({
+            status: 200,
+            body: "invalid fixture",
+            contentType: "application/json",
+          });
+        });
         await page.goto(url);
+        await page.locator("[role=status]").waitFor();
+        await capture("loading");
+        release();
+        await page.locator("[role=alert]").waitFor();
+        await capture("error");
+        await page.unroute("**/data");
+        await page.locator("#refresh").click();
         await page.locator("#main h1").waitFor();
         await capture("overview");
         for (const name of [
@@ -78,11 +134,16 @@ const { chromium } = require("playwright"),
         ]) {
           await page.goto(url + "/#" + name);
           await page.locator("main[data-view=" + name + "]").waitFor();
+          if (name === "meetings" && (await page.locator("article").count()))
+            assert(
+              !/^(# |\*\*)/m.test(await page.locator("article").innerText()),
+            );
           await capture(name);
           if (name === "factory") {
             await page.locator("[data-person]").first().press("Enter");
             await page.locator("dialog[open]").waitFor();
             await page.keyboard.press("Escape");
+            await capture("factory-return");
           }
         }
       }
@@ -90,6 +151,11 @@ const { chromium } = require("playwright"),
       console.log("PASS", width, colorScheme);
     }
     assert.deepEqual(errors, []);
+    if (process.env.STUDIO_CAPTURE)
+      fs.writeFileSync(
+        path.join(process.env.STUDIO_CAPTURE, "manifest.json"),
+        JSON.stringify(manifest, null, 2),
+      );
   } finally {
     await browser.close();
   }

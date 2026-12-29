@@ -125,3 +125,11 @@ Run `python3.11 -m unittest discover -s studio` and the orchestration validator.
 Optional local Chrome and Playwright check with `node studio/browser.cjs` against
 the running service. Set STUDIO_CAPTURE to an approved private directory to save
 captures. Keep them out of Git. The prototype is browser-only and grants no iOS acceptance.
+
+Use stage names matching the gate keys (cto, review, privacy, commerce, language,
+design, qa, owner). A closure event with COMPLETED requires every applicable latest
+verdict to be APPROVED on the closure digest. Assign design evidence with the images
+list, and implementation events with stage implementation or prototype. History
+describes the recorded revision. Always verify the candidate again using policy.py.
+The screenshot script checks installed assets against Git HEAD and writes an evidence
+manifest with revision and PNG digests when STUDIO_CAPTURE is set.

@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import re
 import tomllib
+import subprocess
 
 from memory import (
     BASE,
@@ -49,7 +50,14 @@ def inventory(root):
         (root / "Documentation/Engineering/Decisions").glob("[0-9]*.md"), reverse=True
     ):
         adrs.append(dict(name=f.stem, title=f.read_text().splitlines()[0].lstrip("# ")))
-    return dict(skills=skills, pins=pins, adrs=adrs)
+    return dict(
+        skills=skills,
+        pins=pins,
+        adrs=adrs,
+        revision=subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=root, text=True
+        ).strip(),
+    )
 
 
 def snapshot(db):
@@ -64,12 +72,14 @@ def snapshot(db):
     s = signals(db)
     t = dt.datetime.now(dt.timezone.utc)
     lab = s.get("growth", {}).get("data") or {}
+    observed = s.get("growth", {}).get("at")
+    growth_day = dt.datetime.fromisoformat(observed).date() if observed else t.date()
     meta = BASE / "registry.json"
     registry = json.loads(meta.read_text()) if meta.exists() else inventory(BASE.parent)
     images = [
         f.name
         for f in (HOME / "evidence").glob("*.png")
-        if re.fullmatch("[a-z0-9-]+.png", f.name) and not f.is_symlink()
+        if re.fullmatch(r"[a-z0-9-]+\.png", f.name) and not f.is_symlink()
     ]
     return dict(
         **result,
@@ -81,7 +91,7 @@ def snapshot(db):
         images=sorted(images),
         date=str(t.astimezone(ZONE).date()),
         cohorts=[
-            dict(h=h, **cohort(lab, t.date(), h, 7, i))
+            dict(h=h, **cohort(lab, growth_day, h, 7, i))
             for h in (24, 72)
             for i in (0, 1)
         ],

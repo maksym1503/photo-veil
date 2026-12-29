@@ -38,6 +38,17 @@ GATES = {
     "release": {"owner"},
 }
 ENVELOPE = "studio/review.json"
+CRITICAL = {"critical", "architecture", "privacy", "commerce", "release"}
+
+
+def critical_profile(model, effort):
+    return model == PROFILES[4][0] and effort in {
+        "high",
+        "xhigh",
+        "max",
+        "ultra",
+        "persistent",
+    }
 
 
 def classify(facts, available):
@@ -66,7 +77,7 @@ def classify(facts, available):
         scopes.add("privacy")
     floor = (
         4
-        if scopes & {"architecture", "privacy", "commerce", "release"}
+        if scopes & CRITICAL
         or any(levels[k] for k in ("architecture", "privacy", "irreversibility"))
         else 2 if scopes else 0
     )
@@ -153,6 +164,8 @@ def infer(paths):
             scopes.add("privacy")
         if re.search(r"storekit|commerce|subscription|purchase|paywall|allowance", p):
             scopes.add("commerce")
+    if scopes & CRITICAL:
+        scopes.add("critical")
     return scopes
 
 
@@ -187,6 +200,9 @@ def validate(record, base, digest, mandatory):
     scopes = set(record["scopes"])
     check(
         mandatory <= scopes <= SCOPES, f"missing or unknown scope: {mandatory-scopes}"
+    )
+    check(
+        not scopes & CRITICAL or "critical" in scopes, "missing critical review scope"
     )
     authors = record["implementers"]
     check(
@@ -234,9 +250,13 @@ def validate(record, base, digest, mandatory):
                 in ("low", "medium", "high", "xhigh", "max", "ultra", "persistent"),
                 "independent agent required",
             )
-        if gate == "review" and entry["outcome"] == "APPROVED" and "critical" in scopes:
+        if (
+            gate in {"review", "cto"}
+            and entry["outcome"] == "APPROVED"
+            and "critical" in scopes
+        ):
             check(
-                entry["observed"] == record["criticalReviewerModel"],
+                critical_profile(entry["observed"], entry["effort"]),
                 "critical reviewer model mismatch",
             )
         if gate == "design" and entry["outcome"] == "APPROVED":

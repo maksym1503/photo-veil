@@ -118,6 +118,47 @@ class StudioTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(dict(record, reviews=[]), "base", "d", {"ui"})
 
+    def test_critical_review_floor_cannot_be_chosen_by_envelope(self):
+        mandatory = infer(["studio/collect.py"])
+        self.assertIn("critical", mandatory)
+        good = dict(
+            kind="agent",
+            actor="independent",
+            session="reviewer",
+            outcome="APPROVED",
+            digest="candidate",
+            evidence="synthetic test",
+            requested="gpt-6.3-astra",
+            observed="gpt-6.3-astra",
+            effort="high",
+        )
+        approvals = [
+            dict(good, gate=gate) for gate in ("privacy", "qa", "cto", "review")
+        ]
+        record = dict(
+            base="parent",
+            digest="candidate",
+            implementers=["dev"],
+            implementerSessions=["d"],
+            scopes=list(mandatory),
+            reviews=approvals,
+        )
+        validate(record, "parent", "candidate", mandatory)
+        for scopes in (mandatory, mandatory - {"critical"}):
+            for downgrade in (dict(observed="gpt-6-luna"), dict(effort="low")):
+                with self.assertRaises(ValueError):
+                    validate(
+                        dict(
+                            record,
+                            scopes=list(scopes),
+                            criticalReviewerModel="gpt-6-luna",
+                            reviews=approvals[:-1] + [approvals[-1] | downgrade],
+                        ),
+                        "parent",
+                        "candidate",
+                        mandatory,
+                    )
+
     def test_routing(self):
         self.assertIsNone(classify({}, {})["requested"])
         result = classify(dict(privacy=1), {})
@@ -155,6 +196,26 @@ class StudioTests(unittest.TestCase):
         a = comparisons(self.db)[0]
         self.assertIsNone(a["delta"])
         self.assertEqual(a["after"], 7)
+        append(
+            self.db,
+            "metric",
+            dict(date="2024-01-03", metric="downloads", value=1, source="fixture"),
+        )
+        append(
+            self.db,
+            "release",
+            dict(
+                id="x",
+                date="2024-01-08",
+                metric="downloads",
+                goal=10,
+                hypothesis="Corrected",
+                source="fixture",
+            ),
+        )
+        corrected = comparisons(self.db)
+        self.assertEqual(len(corrected), 3)
+        self.assertEqual(corrected[0]["assessment"], "Investigate shortfall")
 
     def test_origin_and_host(self):
         server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)

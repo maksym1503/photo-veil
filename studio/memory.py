@@ -7,7 +7,7 @@ from pathlib import Path
 import sqlite3
 from zoneinfo import ZoneInfo
 
-from policy import OUTCOMES, classify
+from policy import OUTCOMES, classify, critical_profile
 
 BASE = Path(__file__).resolve().parent
 HOME = Path.home() / "Library/Application Support/StudioOS/Veil"
@@ -118,7 +118,12 @@ def append(db, kind, value, catalog=None):
     if kind == "skill" and value["name"] not in {s for r in ROLES for s in r["skills"]}:
         raise ValueError("unknown skill")
     if kind == "event":
-        if not any(t["id"] == value["task"] for t in records(db, "task")):
+        if not isinstance(value.get("dependencies", []), list) or not all(
+            isinstance(d, str) for d in value.get("dependencies", [])
+        ):
+            raise ValueError("expected dependency labels")
+        task = next((t for t in records(db, "task") if t["id"] == value["task"]), None)
+        if not task:
             raise ValueError("unknown task")
         if value["kind"] not in {"agent", "coordinator", "deterministic", "owner"}:
             raise ValueError("invalid executor")
@@ -132,12 +137,18 @@ def append(db, kind, value, catalog=None):
             raise ValueError("invalid outcome")
         if value["outcome"] == "CHANGES_REQUESTED" and not value.get("finding"):
             raise ValueError("actionable finding needed")
+        history = [r for r in records(db, kind) if r["task"] == value["task"]]
+        if value["stage"] == "closure" and value["outcome"] == "COMPLETED":
+            latest = {r["stage"]: r for r in history}
+            for gate in task["route"]["gates"]:
+                r = latest.get(gate, {})
+                if r.get("outcome") != "APPROVED" or r.get("digest") != value.get(
+                    "digest"
+                ):
+                    raise ValueError(f"{gate} missing or stale")
         if value["outcome"] == "APPROVED":
             prior = [
-                r
-                for r in records(db, kind)
-                if r["task"] == value["task"]
-                and r["stage"] in {"prototype", "implementation"}
+                r for r in history if r["stage"] in {"prototype", "implementation"}
             ]
             if (
                 not value.get("digest")
@@ -149,6 +160,14 @@ def append(db, kind, value, catalog=None):
                 )
             ):
                 raise ValueError("independent evidence required")
+            if (
+                task["route"]["tier"] == "L4"
+                and value["stage"] in {"cto", "review"}
+                and not critical_profile(value["observed"], value["effort"])
+            ):
+                raise ValueError("insufficient L4 review profile")
+            if (value["stage"] == "owner") != (value["kind"] == "owner"):
+                raise ValueError("wrong approval authority")
             if value["stage"] == "design" and not value.get("images"):
                 raise ValueError("render evidence required")
     db.execute(
@@ -211,7 +230,7 @@ def comparisons(db):
         (m["metric"], m["source"], m["date"]): m["value"] for m in records(db, "metric")
     }
     result = []
-    for r in records(db, "release"):
+    for r in {x["id"]: x for x in records(db, "release")}.values():
         day = dt.date.fromisoformat(r["date"])
         for n in (7, 14, 30):
 

@@ -245,7 +245,7 @@ function overview() {
   );
 }
 function evidence(x) {
-  return `<div class="hint"><h3>${e(x.role)} · ${e(x.stage)}</h3><p>${e(x.evidence)}</p><p>${e(x.kind)} · ${e(x.actor)} · ${e(x.observed)} / ${e(x.effort)} · ${num(x.seconds)}s session</p><small>${e(x.rationale)} · Requested ${e(x.requested)} · ${date(x.at)}</small>${x.digest ? `<small>Revision ${e(x.digest)}</small>` : ""}${x.finding ? `<p>${e(x.finding)}</p>` : ""}</div>`;
+  return `<div class="hint"><h3>${e(x.role)} · ${e(x.stage)}</h3><p>${e(x.evidence)}</p>${x.dependencies?.length ? `<small>Depends on ${e(x.dependencies.join(" · "))}</small>` : ""}<p>${e(x.kind)} · ${e(x.actor)} · ${e(x.observed)} / ${e(x.effort)} · ${num(x.seconds)}s session</p><small>${e(x.rationale)} · Requested ${e(x.requested)} · ${date(x.at)}</small>${x.digest ? `<small>Revision ${e(x.digest)}</small>` : ""}${x.finding ? `<p>${e(x.finding)}</p>` : ""}</div>`;
 }
 const current = () => D.task.find((x) => x.id === taskId) || D.task.at(-1);
 function factory() {
@@ -255,7 +255,7 @@ function factory() {
   const workflow = task
     ? box(
         task.title,
-        `<p>${e(task.objective)}</p><small>${e(task.criteria)}</small><div class="flow">${events.map((x, i) => `${i ? icon("arrow", 13) : ""}<button class="${i === idx ? "selected" : ""}" data-step="${i}"><small>${String(i + 1).padStart(2, "0")} · ${e(x.stage)}</small><b>${e(x.role)}</b>${verdict(x.outcome)}</button>`).join("")}</div>${events[idx] ? evidence(events[idx]) : ""}<div class="foot">Required handoffs · ${e(task.route.gates.join(" → ") || "Advisory only")} ${task.id === "VEIL-01" ? ' · <a class="link" href="/demo/">Open prototype ↗</a>' : ""}</div>`,
+        `<p>${e(task.objective)}</p><small>${e(task.criteria)}</small><div class="flow">${events.map((x, i) => `${i ? icon("arrow", 13) : ""}<button class="${i === idx ? "selected" : ""}" data-step="${i}"><small>${String(i + 1).padStart(2, "0")} · ${e(x.stage)}</small><b>${e(x.role)}</b>${verdict(x.outcome)}</button>`).join("")}</div>${events[idx] ? evidence(events[idx]) : ""}<div class="foot">Required gates · ${e(task.route.gates.join(" · ") || "Advisory only")} ${task.id === "VEIL-01" ? ' · <a class="link" href="/demo/">Open prototype ↗</a>' : ""}</div>`,
         pill(
           task.route.tier + " · " + (task.route.requested || "Script"),
           "note",
@@ -346,7 +346,7 @@ function engineering() {
           row(
             a.title,
             "",
-            `<a class="link" href="https://github.com/maksym1503/photo-veil/blob/main/Documentation/Engineering/Decisions/${encodeURIComponent(a.name)}.md">Git ↗</a>`,
+            `<a class="link" href="https://github.com/maksym1503/photo-veil/blob/${encodeURIComponent(D.revision)}/Documentation/Engineering/Decisions/${encodeURIComponent(a.name)}.md">Git ↗</a>`,
           ),
         )
         .join(""),
@@ -361,7 +361,11 @@ function models() {
     daily = history.filter(
       (x) => x.day === new Date().toISOString().slice(0, 10),
     );
-  const reserved = lab.usage ? daily.reduce((a, b) => a + b.reserved, 0) : null;
+  const reserved =
+    lab.usage &&
+    D.signals.growth.at?.slice(0, 10) === new Date().toISOString().slice(0, 10)
+      ? daily.reduce((a, b) => a + b.reserved, 0)
+      : null;
   const dayMap = {};
   usage.forEach((x) => {
     const day = x.start.slice(0, 10);
@@ -511,6 +515,12 @@ function models() {
     )
   );
 }
+// Escape all untrusted text first. Only two inline report conventions are supported.
+function report(text) {
+  return e(text)
+    .replace(/^# (.+)$/gm, "<h3>$1</h3>")
+    .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+}
 function meetings() {
   const active = D.meeting.find((x) => x.id === meetingId) || D.meeting[0];
   return (
@@ -523,7 +533,7 @@ function meetings() {
       box(
         active?.title || "Briefing",
         active
-          ? `<small>${e(active.source)} · ${date(active.at)}${active.delayed ? " · delayed" : ""}</small><article lang="uk">${e(active.report)}</article>`
+          ? `<small>${e(active.source)} · ${date(active.at)}${active.delayed ? " · delayed" : ""}</small><article lang="uk">${report(active.report)}</article>`
           : "",
       ),
       box(
