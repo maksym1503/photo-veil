@@ -1091,12 +1091,12 @@ function dimension(name) {
   );
 }
 function aggregateTable(points) {
-  return `<div class="scroll" tabindex="0" role="region" aria-label="Aggregate report table"><table><thead><tr>${["Period", "Source", "Metric", "Value", "Breakdown"].map((x) => "<th>" + x + "</th>").join("")}</tr></thead><tbody>${points
+  return `<div class="scroll" tabindex="0" role="region" aria-label="Aggregate report table"><table class="aggregates"><thead><tr>${["Period", "Source", "Metric", "Value", "Breakdown"].map((x) => "<th>" + x + "</th>").join("")}</tr></thead><tbody>${points
     .slice(-150)
     .reverse()
     .map(
       (p) =>
-        `<tr><td>${e(p.date)}</td><td>${e(p.source)}</td><td>${e(metricNames[p.metric] || p.metric)}</td><td>${e(currencyValue(p.value, p.unit))}</td><td>${e(p.dimension || "all")}</td></tr>`,
+        `<tr><td data-field="Period">${e(p.date)}</td><td data-field="Source">${e(p.source)}</td><td data-field="Metric">${e(metricNames[p.metric] || p.metric)}</td><td data-field="Value">${e(currencyValue(p.value, p.unit))}</td><td data-field="Breakdown">${e(p.dimension || "all")}</td></tr>`,
     )
     .join("")}</tbody></table></div>`;
 }
@@ -1114,7 +1114,7 @@ function freshness(data) {
         ? "Зведення застаріло або ще не отримане."
         : "";
   return problem
-    ? `<div role="status" class="report-warning" lang="uk">${e(problem)} Показано збережені спостереження. Планувальник перевірить джерело автоматично. ${btn("Оновити з локальної бази", "data-read")}</div>`
+    ? `<div role="status" class="report-warning" lang="uk">${e(problem)} Показано збережені спостереження. Планувальник перевірить джерело автоматично. ${btn("Reload local records", "data-read")}</div>`
     : "";
 }
 function analytics() {
@@ -1538,15 +1538,15 @@ function compose(d) {
     op = d.intent || "run";
   const lossless = ["reject", "postpone"].includes(op);
   const choices = [
-    ["ask", "Запитання"],
-    ["assessment", "Оцінка"],
-    ["opinion", "Друга думка"],
-    ["task", "Завдання"],
-    ["review", "Перевірка"],
-    ["discussion", "Обговорення"],
-    ["meeting", "Позачергова нарада"],
-    ["challenge", "Критична перевірка"],
-    ["reconsider", "Перегляд за новими доказами"],
+    ["ask", "Question"],
+    ["assessment", "Assessment"],
+    ["opinion", "Second opinion"],
+    ["task", "Assignment"],
+    ["review", "Review"],
+    ["discussion", "Discussion"],
+    ["meeting", "Special meeting"],
+    ["challenge", "Challenge"],
+    ["reconsider", "Reconsider with new evidence"],
   ];
   const roles = registry(d.compose)
     ? [d.compose]
@@ -1564,12 +1564,12 @@ function compose(d) {
     action ? titleText(action.action) : "Command center",
     `<div class="compose">
  ${action ? row("Межі рішення", action.action, tag(op)) : ""}
- <label>Запит <textarea id="instructions" maxlength="2200" rows="4" placeholder="Наприклад, оцініть доцільність української локалізації" required></textarea></label>
- ${op === "postpone" ? '<label>Нова дата <input id="deadline" type="date" min="' + daysAgo(-1) + '" max="' + daysAgo(-90) + '"></label>' : ""}
- ${op === "run" ? `<label>Вид роботи <select id="mode">${opts(choices, d.mode || "ask")}</select></label>` : ""}
- ${lossless ? "" : `<details ${roles.length || op === "delegate" ? "open" : ""}><summary>Учасники · ${roles.length ? roles.map(e).join(", ") : "автоматичний добір"}</summary><div class="pickers">${D.roles.map((r) => `<label><input type="checkbox" name="specialist" value="${e(r.name)}" ${roles.includes(r.name) ? "checked" : ""}>${face(r.name)} ${e(r.name)}</label>`).join("")}</div></details>`}
+ <label>Request <textarea id="instructions" maxlength="2200" rows="4" placeholder="Наприклад, оцініть доцільність української локалізації" required></textarea></label>
+ ${op === "postpone" ? '<label>New date <input id="deadline" type="date" min="' + daysAgo(-1) + '" max="' + daysAgo(-90) + '"></label>' : ""}
+ ${op === "run" ? `<label>Work type <select id="mode">${opts(choices, d.mode || "ask")}</select></label>` : ""}
+ ${lossless ? "" : `<details ${roles.length || op === "delegate" ? "open" : ""}><summary>Specialists · ${roles.length ? roles.map(e).join(", ") : "Auto-select"}</summary><div class="pickers">${D.roles.map((r) => `<label><input type="checkbox" name="specialist" value="${e(r.name)}" ${roles.includes(r.name) ? "checked" : ""}>${face(r.name)} ${e(r.name)}</label>`).join("")}</div></details>`}
  <small>Лише приватна робота з перевіреними зведеннями. Не додавайте паролі, ключі чи персональні дані. Запит буде збережено на Mac і передано моделі після підтвердження.</small>
- <p role="status" id="commandStatus"></p>${btn("Переглянути план", 'id="plan"', true)}</div>`,
+ <p role="status" id="commandStatus"></p>${btn("Preview workflow", 'id="plan"', true)}</div>`,
   );
   $("instructions").focus();
   $("plan").onclick = async () => {
@@ -1616,7 +1616,7 @@ function compose(d) {
                     `<div class="byline">${face(s.name)}<div><b>${e(s.name)}</b><small>${e(registry(s.name)?.authority)}</small><small>${e(stageName[s.stage])} · ${e(s.tier)} · ${e(s.model)} · ${e(s.effort)}</small></div>${tag(s.status)}</div>`,
                 )
                 .join("")) +
-          `<div class="tools">${btn("Скасувати", "data-cancel")}${btn("Підтвердити · " + op, 'id="confirm"', true)}</div><p role="status" id="commandStatus"></p>`,
+          `<div class="tools">${btn("Cancel", "data-cancel")}${btn("Confirm · " + op, 'id="confirm"', true)}</div><p role="status" id="commandStatus"></p>`,
       );
       $("confirm").focus();
       $("confirm").onclick = confirmDraft;

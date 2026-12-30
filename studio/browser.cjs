@@ -281,7 +281,7 @@ const { chromium } = require("playwright"),
             await page.click("#compose");
             assert(
               await page
-                .getByRole("textbox", { name: "Запит", exact: true })
+                .getByRole("textbox", { name: "Request", exact: true })
                 .evaluate((n) => n === document.activeElement),
             );
             await page.locator("#instructions").fill("Оцініть пріоритети Veil");
@@ -294,6 +294,12 @@ const { chromium } = require("playwright"),
               .last();
             await table.focus();
             assert(await table.evaluate((el) => el === document.activeElement));
+            if (width <= 390)
+              assert(
+                await table.evaluate(
+                  (el) => el.scrollWidth <= el.clientWidth + 1,
+                ),
+              );
             await capture("report-table");
             if (width === 390) {
               await page.evaluate(() => {

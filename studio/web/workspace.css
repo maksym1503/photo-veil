@@ -1031,3 +1031,41 @@ summary {
   outline: 2px solid var(--plot);
   outline-offset: 3px;
 }
+
+@media (max-width: 760px) {
+  .aggregates,
+  .aggregates tbody,
+  .aggregates tr {
+    display: block;
+    min-width: 0;
+    width: 100%;
+  }
+  .aggregates thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .aggregates tr {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .aggregates td {
+    display: grid;
+    grid-template-columns: minmax(72px, 31%) minmax(0, 1fr);
+    gap: 8px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding: 4px 0;
+    border: 0;
+    line-height: 1.55;
+  }
+  .aggregates td:before {
+    content: attr(data-field);
+    color: var(--dim);
+  }
+  .aggregates td[data-field="Metric"] {
+    font-weight: 600;
+  }
+}

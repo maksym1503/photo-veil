@@ -1143,11 +1143,16 @@ def refresh(db, client):
             )
         )
 
-    # Bound stored state as well as work. Deterministic ordering keeps the most
-    # recent points when fixture or provider history exceeds the supported window.
-    values = sorted(
-        points.items(), key=lambda item: (item[1].get("date", ""), item[0])
-    )[-100_000:]
+    values = _retained(points)
+    if len(values) < len(points) and len(points) > 100_000:
+        sources.append(
+            dict(
+                name="Local history",
+                status="partial",
+                at=now(),
+                detail="Storage window applied after corrections. Only complete dates retained.",
+            )
+        )
     state = {
         "version": 1,
         "points": dict(values),
@@ -1158,6 +1163,38 @@ def refresh(db, client):
     }
     put(db, KEY, state)
     return business(db)
+
+
+def _precedence(point):
+    return (
+        int(point.get("state") == "provisional"),
+        point.get("processingDate", ""),
+        point.get("revision", ""),
+    )
+
+
+def _retained(points, limit=100_000):
+    """Prune only after revision resolution, never in the middle of a day."""
+    if len(points) <= limit:
+        return points
+    latest = {}
+    for storage_key, point in points.items():
+        key = tuple(
+            point.get(k) for k in ("date", "metric", "unit", "label", "source")
+        ) + (
+            point.get("dimension", "all"),
+        )
+        if key not in latest or _precedence(point) > _precedence(latest[key][1]):
+            latest[key] = (storage_key, point)
+    days = {}
+    for key, point in latest.values():
+        days.setdefault(point["date"], {})[key] = point
+    retained = {}
+    for day in sorted(days, reverse=True):
+        if len(retained) + len(days[day]) > limit:
+            break
+        retained.update(days[day])
+    return retained
 
 
 def _replace_source_date(points, source, date, incoming, date_prefix=False):
@@ -1258,11 +1295,7 @@ def business(db):
             )
             # Apple corrections arrive in later processing instances. A revision
             # tag remains private and breaks same-day ties independently of SQL order.
-            rank = (
-                int(clean.get("state") == "provisional"),
-                point.get("processingDate", ""),
-                point.get("revision", ""),
-            )
+            rank = _precedence(point)
             if key not in precedence or rank > precedence[key]:
                 precedence[key] = rank
                 unique[key] = clean

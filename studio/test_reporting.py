@@ -116,6 +116,29 @@ class ReportingTests(unittest.TestCase):
             1,
         )
 
+    def test_retention_keeps_complete_dates_after_corrections(self):
+        from reporting import _retained
+
+        row = dict(
+            date="2026-12-01",
+            metric="downloads",
+            unit="count",
+            dimension="territory=PL",
+            source="Apple Analytics",
+            state="provisional",
+            value=8,
+            processingDate="2026-12-02",
+        )
+        other = dict(row, value=None, dimension="territory=US")
+        for value in (5, None):
+            latest = dict(row, value=value, processingDate="2026-12-03")
+            self.assertEqual(_retained({"a": latest, "z": row}, 1), {"a": latest})
+            self.assertEqual(_retained({"a": latest, "z": row, "other": other}, 1), {})
+            self.assertEqual(
+                _retained({"a": latest, "z": row, "other": other}, 2),
+                {"a": latest, "other": other},
+            )
+
     def test_suppressed_values_remain_missing_and_not_zero(self):
         raw = gzip.compress(
             f"Date\tApp Apple Identifier\tImpressions\n2026-12-01\t{APP}\t\n".encode()
