@@ -980,16 +980,15 @@ function kpi(k, n = range) {
             ),
           )
           .join(" · ");
-    note =
-      last.value == null
-        ? "Suppressed or missing"
-        : complete
-          ? n + " complete days"
-          : (daily
-              ? "Latest day · "
-              : source.endsWith("Weekly")
-                ? "Week ending "
-                : "Month · ") + last.date;
+    note = exact.some(([, rows]) => rows.some((p) => p.value == null))
+      ? "Suppressed or missing"
+      : complete
+        ? n + " complete days"
+        : (daily
+            ? "Latest day · "
+            : source.endsWith("Weekly")
+              ? "Week ending "
+              : "Month · ") + last.date;
     const before = n
       ? sameDay(
           periodRows(n, 1).filter(
@@ -1023,8 +1022,8 @@ function bars(entries) {
   );
 }
 function funnel(keys) {
-  const points = dailyPoints(periodRows()).filter(
-    (x) => keys.includes(x.metric) && x.value != null,
+  const points = dailyPoints(periodRows()).filter((x) =>
+    keys.includes(x.metric),
   );
   return (
     bars(
@@ -1032,17 +1031,17 @@ function funnel(keys) {
         const series = sameDay(points.filter((p) => p.metric === k));
         return [
           metricNames[k] + " · " + series.length + "d",
-          series.length ? sum(series, (p) => p[1]) : null,
+          series.length && series.every((p) => p[1] != null)
+            ? sum(series, (p) => p[1])
+            : null,
         ];
       }),
     ) + "<small>Окремі події за наявні дні. Це не когорта користувачів.</small>"
   );
 }
 function dimension(name) {
-  const values = periodRows().filter(
-    (p) =>
-      p.value != null &&
-      p.dimension?.split(";").some((k) => k.startsWith(name + "=")),
+  const values = periodRows().filter((p) =>
+    p.dimension?.split(";").some((k) => k.startsWith(name + "=")),
   );
   let found = dailyPoints(values);
   if (!found.length) {
@@ -1060,6 +1059,8 @@ function dimension(name) {
       ? "appUnits"
       : found[0].metric;
   const first = found.find((x) => x.metric === metric);
+  if (found.some((x) => x.metric === metric && x.value == null))
+    return "<p>Частину значень приховано або пропущено. Повний розподіл невідомий.</p>";
   const subset = found.filter(
     (p) =>
       p.metric === metric && p.unit === first.unit && p.source === first.source,
@@ -1090,7 +1091,7 @@ function dimension(name) {
   );
 }
 function aggregateTable(points) {
-  return `<div class="scroll"><table><thead><tr>${["Period", "Source", "Metric", "Value", "Breakdown"].map((x) => "<th>" + x + "</th>").join("")}</tr></thead><tbody>${points
+  return `<div class="scroll" tabindex="0" role="region" aria-label="Aggregate report table"><table><thead><tr>${["Period", "Source", "Metric", "Value", "Breakdown"].map((x) => "<th>" + x + "</th>").join("")}</tr></thead><tbody>${points
     .slice(-150)
     .reverse()
     .map(
@@ -1098,6 +1099,23 @@ function aggregateTable(points) {
         `<tr><td>${e(p.date)}</td><td>${e(p.source)}</td><td>${e(metricNames[p.metric] || p.metric)}</td><td>${e(currencyValue(p.value, p.unit))}</td><td>${e(p.dimension || "all")}</td></tr>`,
     )
     .join("")}</tbody></table></div>`;
+}
+function freshness(data) {
+  const attempt = D.signals.reportSync,
+    permission = D.signals.appleAnalytics;
+  const stale =
+    !data.refreshedAt ||
+    Date.now() - Date.parse(data.refreshedAt) > 12 * 3600 * 1000;
+  const problem = permission?.error
+    ? "Не вдалося перевірити доступ до звітів."
+    : attempt?.error
+      ? "Синхронізація не вдалася."
+      : stale
+        ? "Зведення застаріло або ще не отримане."
+        : "";
+  return problem
+    ? `<div role="status" class="report-warning" lang="uk">${e(problem)} Показано збережені спостереження. Планувальник перевірить джерело автоматично. ${btn("Оновити з локальної бази", "data-read")}</div>`
+    : "";
 }
 function analytics() {
   const data = D.business || { sources: [] },
@@ -1114,6 +1132,7 @@ function analytics() {
       "range",
     ) +
     '<p class="hint">Показано останній доступний період або повний вибраний інтервал. Тижневі й місячні звіти не додаються до денних. Крапки показують наявні спостереження.</p>' +
+    freshness(data) +
     kpis(Object.keys(metricNames)) +
     pair(
       box(
@@ -1690,6 +1709,10 @@ function workspaceClick(b) {
   if (d.cancel != null) {
     draft = null;
     $("detail").close();
+    return true;
+  }
+  if (d.read != null) {
+    load();
     return true;
   }
   if (d.export != null) {

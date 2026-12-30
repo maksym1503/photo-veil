@@ -129,9 +129,12 @@ def main():
                     enqueue(db, slot)
                 db.execute("INSERT OR REPLACE INTO config VALUES('last',?)", (now(),))
         if args.command != "sync":
+            before = len(commands.calls(db))
             progress(db, slot)
             if args.command == "tick":
-                commands.progress(db)
+                commands.progress(
+                    db, already_attempted=len(commands.calls(db)) - before
+                )
 
 
 if __name__ == "__main__":

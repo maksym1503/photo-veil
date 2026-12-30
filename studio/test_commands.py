@@ -18,10 +18,25 @@ class CommandTests(unittest.TestCase):
         self.db = connect(Path(tmp.name))
         self.addCleanup(self.db.close)
 
+    def test_council_consumes_budget_and_interrupted_work_never_requeues(self):
+        job = dict(id="j", requestId="r", sequence=[], results=[], status="queued")
+        with patch("commands.limits", return_value={"callsPerTick": 1}), patch(
+            "commands.preflight"
+        ) as preflight:
+            commands._persist_job(self.db, job, "queued")
+            self.assertEqual(
+                commands.progress(self.db, already_attempted=1)["status"], "deferred"
+            )
+            commands._persist_job(self.db, job, "running")
+            self.assertEqual(
+                commands.progress(self.db, already_attempted=1)["status"], "blocked"
+            )
+            preflight.assert_not_called()
+
     def test_refuse_secrets_before_preview_or_audit(self):
         for text in (
             "Bearer private-value",
-            "-----BEGIN PRIVATE KEY-----",
+            "-----BEGIN SYNTHETIC KEY-----",
             "issuer_id=private",
         ):
             with self.assertRaises(ValueError):
@@ -262,6 +277,14 @@ class CommandTests(unittest.TestCase):
             )
         self.assertEqual(result["status"], "queued")
         self.assertEqual(result["job"]["sequence"][0]["name"], "Product Manager")
+        earlier = dict(
+            result["job"],
+            requestId="earlier",
+            followupOnly=True,
+            results=[{"answer": {"finding": "changes only"}}],
+        )
+        commands._persist_job(self.db, earlier, "completed")
+        self.assertEqual(action_get(self.db, "actions", [])[0]["status"], "Assigned")
         self.assertIn("Do not execute code", result["job"]["text"])
         self.assertEqual(action_get(self.db, "actions", [])[0]["status"], "Assigned")
 

@@ -157,8 +157,13 @@ def summary(db, span):
     groups = defaultdict(list)
     summaries = defaultdict(float)
     locations = defaultdict(float)
+    incomplete = {
+        (p["source"], p["date"], p["metric"], p["unit"])
+        for p in data["points"]
+        if p["value"] is None
+    }
     for p in data["points"]:
-        if p.get("value") is None:
+        if (p["source"], p["date"], p["metric"], p["unit"]) in incomplete:
             continue
         source = p["source"]
         dim = p.get("dimension", "all")
@@ -204,6 +209,7 @@ def summary(db, span):
     return dict(
         asOf=data.get("refreshedAt"),
         days=span,
+        excludedIncompleteMetricDays=len(incomplete),
         availability=[[*k, v] for k, v in status.items()][:24],
         seriesColumns="source, metric, unit, interval, covered days, observed sum. Partial intervals cannot be compared.",
         series=rows[:40],

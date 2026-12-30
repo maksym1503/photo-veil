@@ -120,7 +120,18 @@ class ReportingTests(unittest.TestCase):
         raw = gzip.compress(
             f"Date\tApp Apple Identifier\tImpressions\n2026-12-01\t{APP}\t\n".encode()
         )
-        self.assertEqual(_parse(raw, "Apple Analytics", "test"), [])
+        from reporting import _merge_points
+
+        missing = _parse(raw, "Apple Analytics", "test")[0]
+        self.assertIsNone(missing["value"])
+        self.assertIsNone(_merge_points([dict(missing, value=2), missing])[0]["value"])
+        from actions import put
+
+        old = dict(missing, value=8, state="provisional", processingDate="2026-12-03")
+        corrected = dict(old, value=5, processingDate="2026-12-04")
+        for a, b in [(old, corrected), (corrected, old)]:
+            put(self.db, KEY, {"points": {"first": a, "last": b}})
+            self.assertEqual([x["value"] for x in business(self.db)["points"]], [5])
 
     def test_rejects_row_level_identifiers_and_other_apps(self):
         row_level = gzip.compress(

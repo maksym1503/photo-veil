@@ -12,6 +12,7 @@ const { chromium } = require("playwright"),
     head: git("rev-parse", "HEAD").toString().trim(),
     assets: {},
     captures: {},
+    interactions: [],
   };
   const browser = await chromium.launch({ channel: "chrome", headless: true });
   const url = "http://127.0.0.1:8743",
@@ -46,12 +47,17 @@ const { chromium } = require("playwright"),
     }
     for (const [width, colorScheme] of [
       [1440, "light"],
+      [390, "light"],
+      [390, "dark"],
       [320, "dark"],
       [320, "light"],
       [1440, "dark"],
     ]) {
       const page = await browser.newPage({
-        viewport: { width, height: width === 320 ? 740 : 960 },
+        viewport: {
+          width,
+          height: width === 390 ? 844 : width === 320 ? 740 : 960,
+        },
         colorScheme,
         reducedMotion: "reduce",
       });
@@ -130,7 +136,7 @@ const { chromium } = require("playwright"),
         await page.locator("#main h1").waitFor();
         await capture("overview");
         await capture("full-overview", true);
-        if (width === 320) {
+        if (width <= 390) {
           await page.locator("#menu").click();
           await page.locator("nav").waitFor();
           await capture("navigation");
@@ -214,8 +220,28 @@ const { chromium } = require("playwright"),
             await page.keyboard.press("Escape");
             assert(await first.evaluate((el) => el === document.activeElement));
             await capture("factory-return");
+            assert(
+              await page.evaluate(
+                () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+              ),
+            );
+            if (width === 390)
+              assert(
+                await page
+                  .locator(".orgpad")
+                  .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+              );
             await page.selectOption("#dept", "Engineering");
-            await page.click('[data-zoom="10"]');
+            await page
+              .getByRole("button", { name: "Zoom in", exact: true })
+              .press("Enter");
+            assert.equal(
+              await page.locator('[data-zoom="0"]').textContent(),
+              "110%",
+            );
+            await page
+              .getByRole("button", { name: "Reset zoom", exact: true })
+              .press("Enter");
             await page.click('[data-dept="Engineering"]');
             assert.equal(await page.locator(".branch .member").count(), 0);
             await page.click('[data-factory="Gallery"]');
@@ -229,6 +255,12 @@ const { chromium } = require("playwright"),
             await capture("gallery", true);
             await page.click('[data-factory="Live operations"]');
             await capture("live");
+            assert.equal(
+              await page
+                .locator('[data-factory="Live operations"]')
+                .getAttribute("aria-pressed"),
+              "true",
+            );
             await page.click('[data-factory="Historical workflow"]');
             if (await page.locator("#history").count()) {
               const option = await page
@@ -247,11 +279,34 @@ const { chromium } = require("playwright"),
               await capture("full-history", true);
             }
             await page.click("#compose");
+            assert(
+              await page
+                .getByRole("textbox", { name: "Запит", exact: true })
+                .evaluate((n) => n === document.activeElement),
+            );
             await page.locator("#instructions").fill("Оцініть пріоритети Veil");
             await capture("command");
             await page.keyboard.press("Escape");
           }
           if (name === "analytics") {
+            const table = page
+              .getByRole("region", { name: "Aggregate report table" })
+              .last();
+            await table.focus();
+            assert(await table.evaluate((el) => el === document.activeElement));
+            await capture("report-table");
+            if (width === 390) {
+              await page.evaluate(() => {
+                D.business.refreshedAt = null;
+                render();
+              });
+              await page.locator("[data-read]").waitFor();
+              await capture("isolated-stale");
+              await page.locator("[data-read]").press("Enter");
+              await page.waitForFunction(
+                () => D.business.refreshedAt !== null || !D.signals.reportSync,
+              );
+            }
             for (const period of ["7 days", "90 days", "Lifetime"]) {
               await page.click('[data-range="' + period + '"]');
               assert.equal(
@@ -273,6 +328,18 @@ const { chromium } = require("playwright"),
           }
         }
       }
+      if (!process.argv.includes("--demo"))
+        manifest.interactions.push({
+          width,
+          colorScheme,
+          checks:
+            "Loading, invalid JSON, retry, keyboard activation and focus return, department filter, 110% zoom and reset, collapse, 21 unique images decoded, selected Live tab, timeline End, command label and focus, focusable table, interval switch and CSV download",
+          narrow:
+            width === 390
+              ? "No org overflow, isolated stale state and local reload"
+              : "Not applicable",
+          reducedMotion: true,
+        });
       await page.close();
       console.log("PASS", width, colorScheme);
     }

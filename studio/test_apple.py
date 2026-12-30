@@ -65,6 +65,12 @@ class AppleTests(unittest.TestCase):
             link.symlink_to(f)
             with self.assertRaises(PermissionError):
                 secure(link)
+            (Path(folder) / "reports").symlink_to(Path(folder) / "missing")
+            with patch("apple_client.ROOT", Path(folder)), patch.object(
+                Client, "_refresh"
+            ) as sign, self.assertRaises(PermissionError):
+                Client()
+            sign.assert_not_called()
         client = Client.__new__(Client)
         for link in (
             "http://reports.apple.com/test",

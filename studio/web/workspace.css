@@ -1013,3 +1013,21 @@ summary {
     display: none;
   }
 }
+
+.report-warning {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  line-height: 1.55;
+  border-left: 3px solid var(--plot);
+  background: var(--surface);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.scroll:focus-visible {
+  outline: 2px solid var(--plot);
+  outline-offset: 3px;
+}

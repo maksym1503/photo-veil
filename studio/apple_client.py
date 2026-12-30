@@ -110,9 +110,16 @@ def token(key, issuer, path):
 class Client:
     def __init__(self, setup=False):
         self.setup = setup
-        self.folder = (
-            ROOT if setup or not (ROOT / "reports").exists() else ROOT / "reports"
-        )
+        self.folder = ROOT
+        if not setup:
+            reporting = ROOT / "reports"
+            try:
+                reporting.lstat()
+            except FileNotFoundError:
+                pass
+            else:
+                secure(reporting, True)
+                self.folder = reporting
         self._refresh()
         self.http = http.build_opener(http.ProxyHandler({}), NoRedirect())
         app = self._json("/v1/apps/" + APP, {"fields[apps]": "bundleId"})["data"]

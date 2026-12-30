@@ -473,31 +473,6 @@ def _parse(payload, source, origin, known_currency=None, default_date=None):
                     default_metric, default_unit = METRIC_HEADERS[header]
                     unit = default_unit
                 row_metric = metric or default_metric
-                value_text = (row.get(header) or "").strip()
-                if not value_text:
-                    continue  # Apple suppression/missing data is not zero.
-                try:
-                    value = float(value_text.replace(",", ""))
-                except ValueError as exc:
-                    raise ValueError("Invalid Apple report value") from exc
-                if header == "Customer Price" and origin == "FINANCE":
-                    quantity = (row.get("Quantity") or "").strip()
-                    try:
-                        value *= float(quantity.replace(",", ""))
-                    except ValueError as exc:
-                        raise ValueError("Invalid Apple finance quantity") from exc
-                if (
-                    origin.startswith("SALES") or origin == "SUBSCRIPTION_EVENT"
-                ) and header in {"Developer Proceeds", "Developer Proceeds (per unit)"}:
-                    units_text = (row.get("Units") or "").strip()
-                    if not units_text:
-                        raise ValueError("Per-unit proceeds need Units")
-                    try:
-                        value *= float(units_text.replace(",", ""))
-                    except ValueError as exc:
-                        raise ValueError("Invalid Apple report units") from exc
-                if not math.isfinite(value) or abs(value) >= 1e15:
-                    raise ValueError("Invalid Apple report value")
                 currency = (
                     row.get("Currency")
                     or row.get("Customer Currency")
@@ -521,7 +496,34 @@ def _parse(payload, source, origin, known_currency=None, default_date=None):
                     ";".join(f"{key}={value}" for key, value in dimensions) or "all"
                 )
                 key = (day, row_metric, unit, dimension, label)
-                totals[key] = totals.get(key, 0.0) + value
+                value_text = (row.get(header) or "").strip()
+                if value_text in ("", "-", "—", "<5", "< 5"):
+                    totals[key] = None
+                    continue
+                try:
+                    value = float(value_text.replace(",", ""))
+                except ValueError as exc:
+                    raise ValueError("Invalid Apple report value") from exc
+                if header == "Customer Price" and origin == "FINANCE":
+                    quantity = (row.get("Quantity") or "").strip()
+                    try:
+                        value *= float(quantity.replace(",", ""))
+                    except ValueError as exc:
+                        raise ValueError("Invalid Apple finance quantity") from exc
+                if (
+                    origin.startswith("SALES") or origin == "SUBSCRIPTION_EVENT"
+                ) and header in {"Developer Proceeds", "Developer Proceeds (per unit)"}:
+                    units_text = (row.get("Units") or "").strip()
+                    if not units_text:
+                        raise ValueError("Per-unit proceeds need Units")
+                    try:
+                        value *= float(units_text.replace(",", ""))
+                    except ValueError as exc:
+                        raise ValueError("Invalid Apple report units") from exc
+                if not math.isfinite(value) or abs(value) >= 1e15:
+                    raise ValueError("Invalid Apple report value")
+                if totals.get(key, 0) is not None:
+                    totals[key] = totals.get(key, 0.0) + value
 
             # Sales and Trends reports express price and proceeds per unit.
             # Signed Units preserve refund direction; product classes are kept
@@ -572,7 +574,7 @@ def _parse(payload, source, origin, known_currency=None, default_date=None):
                         )
         points = []
         for (day, metric, unit, dimension, label), value in totals.items():
-            if not math.isfinite(value) or abs(value) >= 1e15:
+            if value is not None and (not math.isfinite(value) or abs(value) >= 1e15):
                 raise ValueError("Invalid Apple aggregate total")
             point = dict(
                 date=day,
@@ -675,7 +677,12 @@ def _merge_points(points):
         if key not in merged:
             merged[key] = dict(point)
         else:
-            merged[key]["value"] += point["value"]
+            previous = merged[key]["value"]
+            merged[key]["value"] = (
+                None
+                if previous is None or point["value"] is None
+                else previous + point["value"]
+            )
     return list(merged.values())
 
 
@@ -848,6 +855,8 @@ def refresh(db, client):
                         point["state"] = (
                             "final" if access == "ONE_TIME_SNAPSHOT" else "provisional"
                         )
+                        point["processingDate"] = instances[instance_id][0]
+                        point["revision"] = instance_key
                         points[prefix + str(index)] = point
                     done.add(instance_key)
                     analytics_success = True
@@ -1183,6 +1192,7 @@ def business(db):
         state = {}
     raw_points = state.get("points", {})
     unique = {}
+    precedence = {}
     if isinstance(raw_points, dict):
         for point in raw_points.values():
             if not isinstance(point, dict):
@@ -1246,11 +1256,15 @@ def business(db):
                 clean.get("label"),
                 clean["source"],
             )
-            prior = unique.get(key)
-            # Ongoing requests supersede overlapping one-time snapshot points.
-            rank = 1 if clean.get("state") == "provisional" else 0
-            prior_rank = 1 if prior and prior.get("state") == "provisional" else 0
-            if prior is None or rank > prior_rank:
+            # Apple corrections arrive in later processing instances. A revision
+            # tag remains private and breaks same-day ties independently of SQL order.
+            rank = (
+                int(clean.get("state") == "provisional"),
+                point.get("processingDate", ""),
+                point.get("revision", ""),
+            )
+            if key not in precedence or rank > precedence[key]:
+                precedence[key] = rank
                 unique[key] = clean
     points = list(unique.values())
     points.sort(

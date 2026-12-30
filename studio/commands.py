@@ -805,6 +805,7 @@ def submit(db, payload):
                     "Assigned",
                     request["roles"][0] if request["roles"] else item["owner"],
                 )
+                item["assignmentRequest"] = request["requestId"]
                 action_put(db, "actions", actions)
                 job = _queue_owner_brief(db, request, item, prior["plan"]["roles"][0])
                 result = dict(
@@ -877,6 +878,7 @@ def submit(db, payload):
                 "Assigned",
                 request["roles"][0] if request["roles"] else item["owner"],
             )
+            item["assignmentRequest"] = request["requestId"]
             action_put(db, "actions", actions)
             append(
                 db,
@@ -1239,9 +1241,19 @@ def _progress_once(db):
     return _set_status(db, active, "blocked", "Invalid queue state")
 
 
-def progress(db):
+def progress(db, already_attempted=0):
     """Finish one bounded job during this worker tick, preserving every receipt."""
-    budget = limits()["callsPerTick"]
+    # A recovered process cannot know if a persisted running intent reached
+    # the provider. Neither a zero cap nor another queued job may hide it.
+    for job in _all_jobs(db):
+        if job["status"] == "running" or (
+            job["status"] in ("queued", "deferred")
+            and any(r.get("status") == "running" for r in job["results"])
+        ):
+            return _set_status(
+                db, job, "blocked", "Interrupted invocation requires reconciliation"
+            )
+    budget = max(0, limits()["callsPerTick"] - already_attempted)
     start = len(calls(db))
     last = None
     while True:
@@ -1344,7 +1356,20 @@ def _persist_atomic(db, job, status):
     if status == "completed" and job.get("ownerActionId"):
         actions = action_get(db, "actions", [])
         item = next((a for a in actions if a.get("id") == job["ownerActionId"]), None)
-        if item and item.get("status") == "Assigned":
+        if item and job.get("followupOnly"):
+            item.setdefault("observations", []).append(
+                dict(
+                    at=now(),
+                    note="Private change response: "
+                    + job["results"][-1]["answer"]["finding"][:400],
+                )
+            )
+            action_put(db, "actions", actions)
+        elif (
+            item
+            and item.get("status") == "Assigned"
+            and item.get("assignmentRequest") == job["requestId"]
+        ):
             action_change(
                 item,
                 "In progress",
@@ -1354,15 +1379,6 @@ def _persist_atomic(db, job, status):
                 dict(
                     at=now(),
                     note="Private specialist brief completed: "
-                    + job["results"][-1]["answer"]["finding"][:400],
-                )
-            )
-            action_put(db, "actions", actions)
-        elif item and job.get("followupOnly"):
-            item.setdefault("observations", []).append(
-                dict(
-                    at=now(),
-                    note="Private change response: "
                     + job["results"][-1]["answer"]["finding"][:400],
                 )
             )
