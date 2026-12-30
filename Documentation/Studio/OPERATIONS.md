@@ -125,7 +125,12 @@ Action history lives in Decision journal. Given an explicit owner decision or ev
 of execution, use `python3.11 studio/studio.py action ACTION_ID` with JSON on stdin,
 for example `{"status":"Approved","note":"Owner decision reference"}`. Use the real
 reference. An action status never grants permission to merge, release or spend.
-Internal synthesis records the private brief. A chosen hook passes to the local Lab
+Owner questions keep their own references across meetings. Repeated questions
+append evidence to the same decision. Reconsider a settled decision only with
+fresh evidence. Internal synthesis records the private brief. A specialist's
+next independent assessment can return up to three assigned written briefs.
+Only the written document is then recorded as implemented. A checklist cannot
+complete an actual test, deployment, release or change of permissions. A chosen hook passes to the local Lab
 planner and its version-1 exchange validator. Candidate times are illustrative.
 The package is unreviewed and has no destination. No calls to the Worker preview,
 replenishment, import or publication endpoints are made. Private selection and public

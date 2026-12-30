@@ -171,3 +171,133 @@ class CouncilTests(unittest.TestCase):
         with self.db:
             resolve(self.db, self.m)
         self.assertEqual(records(self.db, "decision")[-1]["decision"], report)
+
+    def test_owner_followup_retains_one_question_even_after_resolution(self):
+        from actions import resolve
+        from memory import records
+
+        decision = dict(
+            action="Allow Apple reports?",
+            ownerRequest="apple-analytics-access",
+            owner="CTO",
+            dueDays=1,
+            followupDays=7,
+            reason="Missing reports",
+            alternative="Import",
+            measure="Coverage",
+            disposition="propose to CEO",
+        )
+
+        def meeting(n, question):
+            answer = dict(
+                report="Report",
+                priorOutcomes="No change",
+                decisions=[question],
+                plan30="Plan",
+                dissent="None",
+                experimentReason="Hold",
+                focus="hold",
+            )
+            m = dict(
+                id=f"2026-12-{n}/daily",
+                kind="daily",
+                calls=[dict(session="fixture", answer=answer)],
+                evidence=dict(previous=dict(actions=[])),
+            )
+            with self.db:
+                resolve(self.db, m)
+            return m
+
+        meeting(26, decision)
+        key = records(self.db, "inbox")[0]["id"]
+        self.assertEqual(
+            meeting(27, dict(decision, action=key + " — repeat", ownerRequest="new"))[
+                "relatedActions"
+            ],
+            [key],
+        )
+        with self.db:
+            update(self.db, key, "Rejected", "Use export")
+        self.assertEqual(
+            meeting(28, dict(decision, action="Give access to Apple analytics?"))[
+                "relatedActions"
+            ],
+            [key],
+        )
+        self.assertEqual(
+            meeting(29, dict(decision, action="Rephrased", ownerRequest=key))[
+                "relatedActions"
+            ],
+            [key],
+        )
+        self.assertEqual(
+            [x["status"] for x in records(self.db, "inbox")], ["open", "resolved"]
+        )
+        meeting(
+            30, dict(decision, ownerRequest="new", action="Approve a separate release?")
+        )
+        self.assertEqual(len(records(self.db, "inbox")), 3)
+
+    def test_only_assigned_private_briefs_can_be_delivered_by_analysis(self):
+        from actions import resolve
+        from intelligence import packet
+
+        items = [
+            dict(
+                id=k,
+                action="Prepare review",
+                owner=PM,
+                kind="recommendation",
+                slot="old",
+                status="Assigned",
+                outcome="Assigned",
+                history=[],
+                due="2026-12-30",
+                disposition=d,
+            )
+            for k, d in [("memo", "private brief"), ("work", "private action")]
+        ]
+        with self.db:
+            put(self.db, "actions", items)
+        # Daily traffic must not evict an older assignment from the weekly packet.
+        self.m["evidence"] = packet(
+            self.db, "weekly", items + [dict(items[1], id=str(n)) for n in range(32)]
+        )
+        spec = assignment(self.m["agenda"][0], self.m)[1]
+        self.assertEqual(spec["properties"]["briefs"]["required"], ["memo"])
+        self.assertNotIn(
+            "briefs", assignment(self.m["agenda"][1], self.m)[1]["properties"]
+        )
+        self.m.update(
+            kind="daily",
+            calls=[
+                dict(
+                    role=PM,
+                    stage="analysis",
+                    session="fixture",
+                    answer=dict(
+                        briefs={"memo": "Private checklist", "work": "Not authority"}
+                    ),
+                ),
+                dict(
+                    session="fixture2",
+                    role="Studio Director",
+                    stage="resolution",
+                    answer=dict(
+                        report="Result",
+                        priorOutcomes="None",
+                        decisions=[],
+                        plan30="Plan",
+                        dissent="None",
+                        experimentReason="Hold",
+                        focus="hold",
+                    ),
+                ),
+            ],
+        )
+        with self.db:
+            resolve(self.db, self.m)
+        self.assertEqual(
+            [x["status"] for x in get(self.db, "actions", [])[:2]],
+            ["Implemented", "Assigned"],
+        )

@@ -3,6 +3,7 @@
 import datetime as dt
 import json
 import hashlib
+import re
 from memory import append, now, ZONE
 from intelligence import plan
 from agenda import GROWTH
@@ -59,6 +60,30 @@ def update(db, id, status, note):
     put(db, "actions", actions)
 
 
+def owner_request(actions, decision):
+    """Match only CEO questions. Repeated proposals can add evidence, never authority."""
+    if decision["disposition"] != "propose to CEO":
+        return None
+    prior = [
+        a
+        for a in actions
+        if a["disposition"] == "propose to CEO" and not a.get("duplicateOf")
+    ]
+    reference = decision.get("ownerRequest")
+    text = decision["action"].strip().casefold()
+    # Legacy resolutions prefixed an action ID instead of a structured reference.
+    legacy = re.match(r"^(a-[0-9a-f]{12})(?:\s|[,:—-]|$)", text)
+    for a in prior:
+        if a["id"] == reference or (legacy and legacy[1] == a["id"]):
+            return a
+    for a in prior:
+        if a["action"].strip().casefold() == text or (
+            reference == "apple-analytics-access" and a.get("ownerRequest") == reference
+        ):
+            return a
+    return None
+
+
 def resolve(db, m):
     final = m["calls"][-1]["answer"]
     actions = get(db, "actions", [])
@@ -100,6 +125,16 @@ def resolve(db, m):
                 ),
                 None,
             )
+            if execution and a["disposition"] == "private brief":
+                body = execution["answer"].get("briefs", {}).get(a["id"])
+                if body and body.strip() and body.strip().upper() != "BLOCKED":
+                    if a["status"] == "Assigned":
+                        change(a, "In progress", "Drafted by " + a["owner"])
+                    a.setdefault("observations", []).append(
+                        dict(slot=m["id"], session=execution["session"], note=body)
+                    )
+                    change(a, "Implemented", "Private written brief only · " + body)
+                    continue
             if execution and a["id"] in execution["answer"].get("finding", ""):
                 if a["status"] == "Assigned":
                     change(a, "In progress", "Follow-up by " + a["owner"])
@@ -112,13 +147,38 @@ def resolve(db, m):
                 )
 
     def add(d, kind="recommendation"):
+        prior = owner_request(actions, d)
+        # A follow-up prefixed with its open assignment is a progress note.
+        # Never change an authority, transfer an assignment or reopen a closed task.
+        if d["disposition"] in ("private action", "private brief", "hold"):
+            prefix = d["action"].split(maxsplit=1)[0]
+            prior = next(
+                (
+                    a
+                    for a in actions
+                    if a["id"] == prefix
+                    and a["owner"] == d["owner"]
+                    and a["disposition"] == d["disposition"]
+                    and a["status"] in ("Assigned", "In progress", "Evaluated")
+                ),
+                None,
+            )
+        if prior:
+            prior.setdefault("observations", []).append(
+                dict(slot=m["id"], note=d["action"], reason=d["reason"])
+            )
+            m.setdefault("relatedActions", []).append(prior["id"])
+            return
         key = (
             "a-"
             + hashlib.sha256((m["id"] + kind + d["action"]).encode()).hexdigest()[:12]
         )
         if any(
             x["id"] == key
-            or x["action"].strip().casefold() == d["action"].strip().casefold()
+            or (
+                x["disposition"] == d["disposition"]
+                and x["action"].strip().casefold() == d["action"].strip().casefold()
+            )
             for x in actions
         ):
             return
@@ -148,7 +208,7 @@ def resolve(db, m):
             )
         elif d["disposition"] == "reject":
             change(item, "Rejected", d["reason"])
-        elif d["disposition"] == "private action":
+        elif d["disposition"] in ("private action", "private brief"):
             change(item, "Approved", "Internal planning only")
             change(item, "Assigned", d["owner"])
         actions.append(item)
@@ -226,7 +286,8 @@ def resolve(db, m):
                 a["id"]
                 for a in actions
                 if a["slot"] == m["id"] and a["kind"] != "brief"
-            ],
+            ]
+            + m.get("relatedActions", []),
         )
         change(dossier, "Implemented", "Private brief saved with meeting record")
         change(

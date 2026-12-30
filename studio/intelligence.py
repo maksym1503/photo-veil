@@ -179,6 +179,21 @@ def packet(db, kind, actions):
                 for k, v in summary.items()
             }
         )
+    # Do not let a busy daily queue hide an older specialist's document.
+    pending = {}
+    recent = []
+    for item in actions:
+        if item.get("duplicateOf") or item["status"] in ("Reviewed", "Rejected"):
+            continue
+        if item["disposition"] == "private brief" and item["status"] in (
+            "Assigned",
+            "In progress",
+        ):
+            group = pending.setdefault(item["owner"], [])
+            if len(group) < 3:
+                group.append(item)
+        else:
+            recent.append(item)
     usage = period(get("usage") or [], "start", 0)
     return dict(
         period=dict(
@@ -205,15 +220,35 @@ def packet(db, kind, actions):
             sources=[s["id"] for s in evidence.get("sources", [])],
         ),
         previous=dict(
+            # Keep the owner ledger independent of the rolling action window.
+            ownerRequests=[
+                dict(
+                    id=a["id"],
+                    action=a["action"][:250],
+                    status=a["status"],
+                    outcome=a["outcome"][:180],
+                )
+                for a in actions
+                if a["disposition"] == "propose to CEO" and not a.get("duplicateOf")
+            ][-100:],
             decisions=[
                 {k: d[k][:220] for k in ("id", "decision", "outcome")}
                 for d in list(history.values())[-8:]
             ],
             actions=[
-                {k: a[k] for k in ("id", "owner", "action", "status", "due", "outcome")}
-                for a in [
-                    x for x in actions if x["status"] not in ("Reviewed", "Rejected")
-                ][-30:]
+                {
+                    k: a[k]
+                    for k in (
+                        "id",
+                        "disposition",
+                        "owner",
+                        "action",
+                        "status",
+                        "due",
+                        "outcome",
+                    )
+                }
+                for a in recent[-30:] + [a for group in pending.values() for a in group]
             ],
         ),
         apple=dict(
