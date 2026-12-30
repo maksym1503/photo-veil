@@ -21,6 +21,13 @@ const { chromium } = require("playwright"),
       "web/index.html",
       "web/app.css",
       "web/app.js",
+      "web/workspace.js",
+      "web/workspace.css",
+      "web/founder.svg",
+      ...Array.from(
+        { length: 21 },
+        (_, i) => "web/avatars/" + (i + 1) + ".webp",
+      ),
       "demo/index.html",
       "demo/demo.js",
       "demo/demo.css",
@@ -165,36 +172,104 @@ const { chromium } = require("playwright"),
           }
           await capture(name);
           await capture("full-" + name, true);
-          if (
-            name === "meetings" &&
-            (await page.locator("main [data-log]").count())
-          ) {
-            const receipt = page.locator("main [data-log]").last();
-            await receipt.press("Enter");
-            await page.locator("dialog[open]").waitFor();
-            await capture("last-contribution");
-            await page.keyboard.press("Escape");
-            assert(
-              await receipt.evaluate((node) => document.activeElement === node),
-            );
-          }
-          if (name === "meetings") {
-            const weekly = page.locator("button[data-council]").filter({
-              hasText: "Executive meeting",
-            }).first();
-            if (await weekly.count()) {
-              await weekly.click();
-              await page.locator("button[data-council].active").filter({
-                hasText: "Executive meeting",
-              }).waitFor();
+          if (name === "meetings" && (await page.locator("#session").count())) {
+            const receipt = page.locator("main [data-source]").last();
+            if (await receipt.count()) {
+              await receipt.press("Enter");
+              await page.locator("dialog[open]").waitFor();
+              await capture("last-contribution");
+              await page.keyboard.press("Escape");
+              assert(
+                await receipt.evaluate(
+                  (node) => document.activeElement === node,
+                ),
+              );
+            }
+            await page.click('[data-room="Full discussion"]');
+            await capture("discussion");
+            await capture("full-discussion", true);
+            await page.click('[data-room="Decisions and follow-up"]');
+            await capture("follow-up");
+            const week = await page
+              .locator("#session option")
+              .evaluateAll(
+                (nodes) => nodes.find((x) => x.value.includes("weekly"))?.value,
+              );
+            if (week) {
+              await page.selectOption("#session", week);
+              await page.click('[data-room="Executive summary"]');
               await capture("weekly-selected");
+              await page.click('[data-room="Full discussion"]');
+              if (await page.locator("#topic").count()) {
+                await page.selectOption("#topic", { index: 1 });
+                await capture("topic");
+              }
             }
           }
           if (name === "factory") {
-            await page.locator("[data-person]").first().press("Enter");
-            await page.locator("dialog[open]").waitFor();
+            const first = page.locator(".orgtree [data-person]").first();
+            await first.press("Enter");
+            await page.locator("dialog[open] .profile").waitFor();
+            await capture("profile");
             await page.keyboard.press("Escape");
+            assert(await first.evaluate((el) => el === document.activeElement));
             await capture("factory-return");
+            await page.selectOption("#dept", "Engineering");
+            await page.click('[data-zoom="10"]');
+            await page.click('[data-dept="Engineering"]');
+            assert.equal(await page.locator(".branch .member").count(), 0);
+            await page.click('[data-factory="Gallery"]');
+            const faces = await page
+              .locator(".gallery img")
+              .evaluateAll(async (els) => {
+                await Promise.all(els.map((e) => e.decode()));
+                return els.map((e) => e.src);
+              });
+            assert.equal(new Set(faces).size, 21);
+            await capture("gallery", true);
+            await page.click('[data-factory="Live operations"]');
+            await capture("live");
+            await page.click('[data-factory="Historical workflow"]');
+            if (await page.locator("#history").count()) {
+              const option = await page
+                .locator("#history option")
+                .evaluateAll(
+                  (nodes) =>
+                    nodes.filter((x) => x.value.startsWith("cmd-")).at(-1)
+                      ?.value,
+                );
+              if (option) await page.selectOption("#history", option);
+              await page.locator("#scrub").press("End");
+              await page
+                .locator(".checkpoint[aria-pressed=true]:last-child")
+                .waitFor();
+              await capture("history");
+              await capture("full-history", true);
+            }
+            await page.click("#compose");
+            await page.locator("#instructions").fill("Оцініть пріоритети Veil");
+            await capture("command");
+            await page.keyboard.press("Escape");
+          }
+          if (name === "analytics") {
+            for (const period of ["7 days", "90 days", "Lifetime"]) {
+              await page.click('[data-range="' + period + '"]');
+              assert.equal(
+                await page
+                  .locator("[data-range][aria-pressed=true]")
+                  .innerText(),
+                period,
+              );
+            }
+            const [file] = await Promise.all([
+              page.waitForEvent("download"),
+              page.click("[data-export]"),
+            ]);
+            assert(file.suggestedFilename().endsWith(".csv"));
+          }
+          if (name === "decisions") {
+            await page.fill("#findDecision", "Apple");
+            await capture("journal-search");
           }
         }
       }

@@ -141,7 +141,25 @@ the local projection. Use `show meeting`, `show signals` or `show due` for diagn
 Adapters read existing credentials through installed clients, retain last successful results
 on failure and never modify remote services. The CLI has wider access than the adapter.
 Local HTTP is for a trusted single-user Mac. Any process on this Mac can read loopback.
-No public binding, tunnels, CORS or web mutations. Treat data as untrusted text.
+Do not expose the port through a tunnel, network binding or CORS. Treat data as untrusted text.
+One endpoint, POST `/command`, accepts same-origin JSON with a per-process
+token, a unique request ID and a validated operation. The UI previews a bounded
+plan before confirmation. Confirmation checks the digest and the current owner
+record under a SQLite write transaction. Duplicate confirmations return stored
+status. Only a fixed worker can start. Analysis runs in the isolated subscription
+environment under the shared meeting limits. A discussion uses separate calls.
+Queued, blocked, delayed or failed work cannot count as completed. After a
+restart, reconcile interrupted calls before assigning them again. A new plan
+requires a new request. Local program access as the Mac user remains trusted.
+Images in the Founder profile are cropped and kept in this browser only.
+
+Inbox approval authorizes a private specialist brief about the exact proposal.
+Delegation creates an assignment. A change request keeps the proposal open.
+Rejection records the stated reason. Postponement records a new date up to
+90 days ahead. A private brief cannot execute a release, payment, account
+change or publication. Review evidence in the journal and use the existing
+separate owner gates before external execution. See [Apple reporting](APPLE.md)
+for credentials, report timing, definitions and the aggregate import fallback.
 Use **only** approved aggregate values, references and synthetic PNGs in the private evidence
 folder. Do not copy prompts, raw logs, review text, audience data, images from users or secrets.
 
@@ -158,7 +176,7 @@ comparison window. Use `record metric` with date, source, metric and numeric dai
 Use consistent units and additive measures. Only use unsuppressed data. Launch day is
 excluded. Match 7/14/30 complete days for the same metric and source. Inspect differences
 alongside campaign and availability changes. These comparisons cannot establish causation.
-No sales vendor input or Analytics access is assumed. Never use Apple creation dates as launches.
+Keep report access distinct from dataset readiness. Never use Apple creation dates as launches.
 
 Run `python3.11 studio/studio.py backup` to replace the single local recovery copy.
 `python3.11 studio/install.py stop` unloads both services and keeps private data.

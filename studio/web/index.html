@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Studio OS · Veil</title>
     <link rel="stylesheet" href="/app.css" />
+    <link rel="stylesheet" href="/workspace.css" />
+    <script defer src="/workspace.js"></script>
     <script defer src="/app.js"></script>
   </head>
   <body>
@@ -23,10 +25,10 @@
         <div>Veil<small>iOS · Workspace</small></div>
       </div>
       <nav id="nav" aria-label="Workspace"></nav>
-      <div class="identity">
-        <b>М</b>
+      <button class="identity" data-founder="">
+        <img width="34" height="34" alt="" src="/founder.svg" />
         <div>Maksym<small>CEO &amp; Product Owner</small></div>
-      </div>
+      </button>
     </aside>
     <div class="shell">
       <header>
@@ -34,6 +36,8 @@
           ☰</button
         ><span class="crumb">Veil</span><span class="slash">/</span
         ><span id="where"></span><span class="spacer"></span
+        ><button id="compose" data-compose="" aria-label="Ask the team">
+          <span>＋</span><strong>Command</strong></button
         ><button id="search" aria-label="Find a section or specialist">
           Search <kbd>⌘ K</kbd></button
         ><button id="refresh" aria-label="Reload local evidence"></button

@@ -11,7 +11,7 @@ import collect
 from meetings import run_due
 from memory import append, connect, due, signals, store_signal, comparisons, ZONE
 from policy import classify, infer, validate
-from server import Handler, ThreadingHTTPServer
+from server import Handler, ThreadingHTTPServer, TOKEN
 
 
 class StudioTests(unittest.TestCase):
@@ -234,4 +234,27 @@ class StudioTests(unittest.TestCase):
             res = c.getresponse()
             res.read()
             self.assertEqual(res.status, code)
+            c.close()
+        origin = "http://127.0.0.1:" + str(server.server_port)
+        for override, body, status in [
+            ({"Origin": "https://external.invalid"}, "{}", 403),
+            ({"X-Studio-Token": "wrong"}, "{}", 403),
+            ({"Sec-Fetch-Site": "cross-site"}, "{}", 403),
+            ({}, '{"op":"run","op":"preview"}', 400),
+        ]:
+            c = http.client.HTTPConnection(*server.server_address, timeout=3)
+            c.request(
+                "POST",
+                "/command",
+                body,
+                headers={
+                    "Origin": origin,
+                    "Content-Type": "application/json",
+                    "X-Studio-Token": TOKEN,
+                    **override,
+                },
+            )
+            res = c.getresponse()
+            res.read()
+            self.assertEqual(res.status, status)
             c.close()
