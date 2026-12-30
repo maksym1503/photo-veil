@@ -198,7 +198,7 @@ function profileTile(r, large = false) {
 function org() {
   const departments = group((r) => r.department, D.roles),
     teams = departments.filter(([d]) => !department || department === d);
-  return `<div class="toolbar"><label>Department <select id="dept">${opts([["", "All departments"], ...departments.map(([k]) => [k, k])], department)}</select></label><div class="tools">${btn("−", 'data-zoom="-10" aria-label="Zoom out"')}${btn(zoom + "%", 'data-zoom="0" aria-label="Reset zoom"')}${btn("+", 'data-zoom="10" aria-label="Zoom in"')}</div></div>
+  return `<div class="toolbar"><label>Department <select id="dept">${opts([["", "All departments"], ...departments.map(([k]) => [k, k])], department)}</select></label><div class="tools">${btn("Zoom out", 'data-zoom="-10" aria-label="Zoom out"')}${btn(zoom + "%", 'data-zoom="0" aria-label="Reset zoom"')}${btn("Zoom in", 'data-zoom="10" aria-label="Zoom in"')}</div></div>
  <div class="orgpad" tabindex="0" aria-label="Organization. Drag or use arrow keys to pan"><div class="orgtree">
  <div class="orgtop"><button data-founder class="chief">${face("Maksym")}<span><b>Maksym</b><small>CEO & Founder</small></span></button><span class="stem"></span>
  ${profileTile(D.roles[0])}</div>
@@ -521,7 +521,7 @@ function contribution(c, actions = true) {
  ${a.marketing ? expand("Гіпотези", tree(a.marketing)) : ""}${a.briefs ? expand("Підготовлені матеріали", tree(a.briefs)) : ""}
  ${a.followups?.length ? expand("Пропозиції для CEO", tree(a.followups)) : ""}
  ${expand("Докази й виконання", row("Джерела", a.evidence || (c.source?.startsWith("cmd-") ? "Див. знімок даних" : c.fields?.join(" · ")) || "Не вказано") + row("Завдання", c.task) + row("Роль", registry(c.role)?.authority) + row("Routing", c.tier || "Not recorded") + row("Observed model", c.observed || "CLI did not attest a serving model") + row("Skills", c.skills?.join(", ") || "No invocation recorded") + row("Receipt", c.session || "Pending") + tree(c.usage || {}))}
- <div class="tools">${tag(c.status)} ${elapsed(c)} · ${num(totalTokens(c))} tokens ${actions ? ownerButton("Уточнити", c.role, "ask", c.source) + ownerButton("Заперечити", c.role, "challenge", c.source) : ""}</div></div></section>`;
+ <div class="tools">${tag(c.status)} ${elapsed(c)} · ${num(totalTokens(c))} tokens ${actions ? ownerButton("Ask follow-up", c.role, "ask", c.source) + ownerButton("Challenge", c.role, "challenge", c.source) : ""}</div></div></section>`;
 }
 const roomItems = () =>
   [
@@ -633,7 +633,7 @@ function meetings() {
       roomView,
       "room",
     ) +
-    `<div class="reader"><div>${panel}</div><div>${box("Участь", `<div class="tools">${ownerButton("Запросити фахівця", "", "assessment", m.id)}${ownerButton("Обговорити", "", "discussion", m.id, "discuss")}${ownerButton("Додатковий аналіз", "", "opinion", m.id)}${ownerButton("Переглянути рішення", "", "reconsider", m.id)}</div>`)}
+    `<div class="reader"><div>${panel}</div><div>${box("Participation", `<div class="tools">${ownerButton("Invite specialist", "", "assessment", m.id)}${ownerButton("Discuss", "", "discussion", m.id, "discuss")}${ownerButton("Request analysis", "", "opinion", m.id)}${ownerButton("Reconsider", "", "reconsider", m.id)}</div>`)}
  ${box("Timeline", calls.map((c) => `<div class="byline">${portrait(c.role)}<button class="linebutton" data-source="${e(m.id)}" data-idx="${c.index}"><strong>${e(c.role)}</strong><small>${e(stageName[c.stage])} · ${date(c.at)}</small></button></div>`).join(""))}
  ${box("Sources", expand("Знімок доказів", tree(m.evidence || {})) + expand("Історія збору даних", D.meeting.map((x) => row(x.title, x.date + " · " + x.source)).join("")))}</div></div>` +
     (m.backlog.length ? box("Продуктові можливості", backlog(m)) : "") +
