@@ -21,6 +21,7 @@ from apple import APP
 from memory import now
 
 KEY = "appleReportingV1"
+MAX_STORED_POINTS = 100_000
 MAX_SEGMENT_BYTES = 20 * 1024 * 1024
 MAX_TOTAL_BYTES = 48 * 1024 * 1024
 MAX_SEGMENTS_PER_REFRESH = 12
@@ -1143,18 +1144,35 @@ def refresh(db, client):
             )
         )
 
-    values = _retained(points)
-    if len(values) < len(points) and len(points) > 100_000:
+    # A checkpoint only proves a file was read. After eviction a subsequent
+    # incremental pass cannot reconstruct the other territories or corrections
+    # for the same date. Only a fresh complete rebuild can remove this floor.
+    floor = state.get("evictedThrough", "")
+    eligible = {k: p for k, p in points.items() if p["date"] > floor}
+    values = _retained(eligible, MAX_STORED_POINTS)
+    if len(values) < len(eligible):
+        dates = {p["date"] for p in eligible.values()}
+        dates.difference_update(p["date"] for p in values.values())
+        if dates:
+            floor = max(floor, max(dates))
+    if floor:
+        for source in sources:
+            if source["name"] == "Apple Analytics" and source["status"] == "ok":
+                source.update(
+                    status="partial",
+                    detail="Older history excluded by the local storage window",
+                )
         sources.append(
             dict(
                 name="Local history",
                 status="partial",
                 at=now(),
-                detail="Storage window applied after corrections. Only complete dates retained.",
+                detail=f"Dates through {floor} excluded. A complete rebuild is required for older coverage.",
             )
         )
     state = {
         "version": 1,
+        "evictedThrough": floor,
         "points": dict(values),
         "checkpoints": checkpoints,
         "reportCursor": state.get("reportCursor", 0),

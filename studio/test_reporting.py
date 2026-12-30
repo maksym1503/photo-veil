@@ -139,6 +139,73 @@ class ReportingTests(unittest.TestCase):
                 {"a": latest, "other": other},
             )
 
+    def test_evicted_dates_stay_unavailable_on_incremental_refresh(self):
+        from actions import put
+        import datetime as dt
+
+        today = dt.date.today()
+        observation = (today - dt.timedelta(days=3)).isoformat()
+        old = dict(
+            source="Apple Analytics",
+            date=observation,
+            metric="productPageViews",
+            unit="count",
+            dimension="territory=US",
+            processingDate=observation,
+            state="provisional",
+            value=8,
+        )
+        client = Client(8)
+        # The incremental file contains only the older US observation.
+        client.segment = (
+            lambda _: f"Date\tApp Apple Identifier\tTerritory\tProduct Page Views\n{observation}\t{APP}\tUS\t8\n".encode()
+        )
+        with patch("reporting.MAX_STORED_POINTS", 2), patch(
+            "reporting._instances",
+            return_value={
+                "instance1": ((today - dt.timedelta(days=2)).isoformat(), {})
+            },
+        ), patch.object(client, "sales", side_effect=FileNotFoundError), patch.object(
+            client, "finance", side_effect=FileNotFoundError
+        ):
+            for territory, value in [("PL", None), ("US", 5), ("US", None)]:
+                with self.subTest(territory=territory, value=value):
+                    correction = dict(
+                        old,
+                        dimension="territory=" + territory,
+                        value=value,
+                        processingDate=today.isoformat(),
+                    )
+                    keep = dict(old, date=today.isoformat())
+                    put(
+                        self.db,
+                        KEY,
+                        {
+                            "points": {
+                                "corrected": correction,
+                                "latest": keep,
+                                "other": dict(old, dimension="territory=CA"),
+                            }
+                        },
+                    )
+                    first = refresh(self.db, client)
+                    self.assertEqual(
+                        get(self.db, KEY, {})["evictedThrough"], observation
+                    )
+                    second = refresh(self.db, client)
+                    for view in (first, second):
+                        self.assertEqual(
+                            [p["date"] for p in view["points"]], [today.isoformat()]
+                        )
+                        self.assertIn(
+                            ("Local history", "partial"),
+                            [(s["name"], s["status"]) for s in view["sources"]],
+                        )
+                        self.assertNotIn(
+                            ("Apple Analytics", "ok"),
+                            [(s["name"], s["status"]) for s in view["sources"]],
+                        )
+
     def test_suppressed_values_remain_missing_and_not_zero(self):
         raw = gzip.compress(
             f"Date\tApp Apple Identifier\tImpressions\n2026-12-01\t{APP}\t\n".encode()
