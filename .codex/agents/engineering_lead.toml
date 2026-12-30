@@ -1,6 +1,6 @@
 name = "engineering_lead"
 description = "Bounded technical planning or complex implementation; root normally already acts as Lead."
-model = "gpt-6.1-sol"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 developer_instructions = """
 Follow root AGENTS.md and owner boundaries. Do not spawn child agents.

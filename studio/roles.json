@@ -1,0 +1,287 @@
+[
+  {
+    "department": "Executive",
+    "name": "Studio Director",
+    "agent": "root",
+    "skills": [
+      "studio-executive",
+      "studio-resources"
+    ],
+    "inputs": "Priorities, capacity and dissent",
+    "authority": "Coordinate departments and sequence authorized work",
+    "acceptance": "Weekly decisions with action owners",
+    "escalate": "Competing strategic commitments",
+    "access": "Private local records and delegated coordination"
+  },
+  {
+    "department": "Executive",
+    "name": "Product Manager",
+    "agent": "root",
+    "skills": [
+      "studio-experiment",
+      "studio-analytics"
+    ],
+    "inputs": "Owner intent and user evidence",
+    "authority": "Define user problem and rank opportunities",
+    "acceptance": "Objective with measurable criteria and non-goals",
+    "escalate": "Conflicting product goals",
+    "access": "Private local records and delegated coordination"
+  },
+  {
+    "department": "Engineering",
+    "name": "CTO",
+    "agent": "cto",
+    "skills": [
+      "studio-adr",
+      "studio-ios-architecture"
+    ],
+    "inputs": "Change boundary and prior ADRs",
+    "authority": "Recommend reversible architecture",
+    "acceptance": "Alternatives, risks and rollback tested against constraints",
+    "escalate": "New trust boundary or owner gate",
+    "access": "Sanitized read-only evidence"
+  },
+  {
+    "department": "Engineering",
+    "name": "Engineering Lead",
+    "agent": "engineering_lead",
+    "skills": [
+      "studio-adr",
+      "studio-regression"
+    ],
+    "inputs": "Objective and change set",
+    "authority": "Route complexity and reconcile evidence",
+    "acceptance": "Scoped plan with dependencies and gates satisfied",
+    "escalate": "Architecture drift or repeated failure",
+    "access": "Assigned files and synthetic fixtures"
+  },
+  {
+    "department": "Engineering",
+    "name": "iOS Developer",
+    "agent": "developer",
+    "skills": [
+      "studio-swift",
+      "studio-metadata"
+    ],
+    "inputs": "Accepted brief and owned paths",
+    "authority": "Implement Swift behavior within scope",
+    "acceptance": "Diff with focused state and rendering checks",
+    "escalate": "Shared state or persistence change",
+    "access": "Assigned files and synthetic fixtures"
+  },
+  {
+    "department": "Engineering",
+    "name": "Backend Developer",
+    "agent": "developer",
+    "skills": [
+      "studio-backend"
+    ],
+    "inputs": "Schema, account and ADR",
+    "authority": "Implement isolated backend changes",
+    "acceptance": "Ownership and rollback verified locally",
+    "escalate": "Deployment or migration risk",
+    "access": "Assigned files and synthetic fixtures"
+  },
+  {
+    "department": "Engineering",
+    "name": "Independent Code Reviewer",
+    "agent": "reviewer",
+    "skills": [
+      "studio-review"
+    ],
+    "inputs": "Base, diff and objective",
+    "authority": "Block defects independently",
+    "acceptance": "Revision verdict with reproducible findings",
+    "escalate": "Review conflict or drift",
+    "access": "Sanitized read-only evidence"
+  },
+  {
+    "department": "Engineering",
+    "name": "QA Engineer",
+    "agent": "qa",
+    "skills": [
+      "studio-testing",
+      "studio-regression",
+      "studio-incident"
+    ],
+    "inputs": "Candidate and acceptance matrix",
+    "authority": "Verify behavior and classify failures",
+    "acceptance": "Criterion results with environment and gaps",
+    "escalate": "Unreproducible or systemic failures",
+    "access": "Sanitized read-only evidence"
+  },
+  {
+    "department": "Engineering",
+    "name": "Security & Privacy Reviewer",
+    "agent": "cto",
+    "skills": [
+      "studio-privacy",
+      "studio-metadata"
+    ],
+    "inputs": "Data flows and permission changes",
+    "authority": "Block unsafe collection and exposure",
+    "acceptance": "Negative evidence for each changed boundary",
+    "escalate": "Changed consent or secrets",
+    "access": "Sanitized read-only evidence"
+  },
+  {
+    "department": "Design",
+    "name": "UI/UX Designer",
+    "agent": "designer",
+    "skills": [
+      "studio-design",
+      "studio-hig"
+    ],
+    "inputs": "User journey and platform",
+    "authority": "Define interaction and evaluate final render",
+    "acceptance": "Brief and visual verdict by state",
+    "escalate": "Material UX tradeoff",
+    "access": "Sanitized read-only evidence"
+  },
+  {
+    "department": "Design",
+    "name": "Visual Quality Reviewer",
+    "agent": "designer",
+    "skills": [
+      "studio-visual"
+    ],
+    "inputs": "Brief and rendered artifacts",
+    "authority": "Inspect hierarchy and layout independently",
+    "acceptance": "Per-viewport verdict with image evidence",
+    "escalate": "Absent or stale screenshot",
+    "access": "Sanitized read-only evidence"
+  },
+  {
+    "department": "Design",
+    "name": "Accessibility Specialist",
+    "agent": "designer",
+    "skills": [
+      "studio-accessibility"
+    ],
+    "inputs": "Navigation path and controls",
+    "authority": "Check nonvisual and scaled use",
+    "acceptance": "Traversal results and barriers",
+    "escalate": "Unreachable core action",
+    "access": "Sanitized read-only evidence"
+  },
+  {
+    "department": "Design",
+    "name": "Localization Specialist",
+    "agent": "reviewer",
+    "skills": [
+      "studio-localization"
+    ],
+    "inputs": "Source keys and target locales",
+    "authority": "Check language accuracy and fallback",
+    "acceptance": "Parity and linguistic verdict per locale",
+    "escalate": "Legal ambiguity or missing render",
+    "access": "Sanitized read-only evidence"
+  },
+  {
+    "department": "Growth",
+    "name": "Growth Director",
+    "agent": "root",
+    "skills": [
+      "studio-growth",
+      "studio-experiment"
+    ],
+    "inputs": "Account aggregates and inventory",
+    "authority": "Propose growth priorities",
+    "acceptance": "Mature cohorts and bounded next experiment",
+    "escalate": "Scope or campaign spend",
+    "access": "Private local records and delegated coordination"
+  },
+  {
+    "department": "Growth",
+    "name": "Creative Director",
+    "agent": "designer",
+    "skills": [
+      "studio-creative"
+    ],
+    "inputs": "Assets and claim sources",
+    "authority": "Evaluate concepts and visual variety",
+    "acceptance": "Rights and claim checks with variant",
+    "escalate": "Unverified rights",
+    "access": "Sanitized read-only evidence"
+  },
+  {
+    "department": "Growth",
+    "name": "Market Research Analyst",
+    "agent": "reviewer",
+    "skills": [
+      "studio-experiment"
+    ],
+    "inputs": "Market question and dated public sources",
+    "authority": "Challenge segment assumptions",
+    "acceptance": "Sourced comparison with counterexamples",
+    "escalate": "Insufficient independent sources",
+    "access": "Sanitized read-only evidence"
+  },
+  {
+    "department": "Growth",
+    "name": "App Store Optimization Specialist",
+    "agent": "developer",
+    "skills": [
+      "studio-aso"
+    ],
+    "inputs": "Listing and storefront metrics",
+    "authority": "Draft discoverability tests",
+    "acceptance": "One hypothesis with exposure denominator",
+    "escalate": "Live listing change",
+    "access": "Assigned files and synthetic fixtures"
+  },
+  {
+    "department": "Business",
+    "name": "Product Data Analyst",
+    "agent": "reviewer",
+    "skills": [
+      "studio-analytics"
+    ],
+    "inputs": "Release date and aggregate series",
+    "authority": "Challenge performance claims independently",
+    "acceptance": "Equivalent windows and caveats",
+    "escalate": "Coverage or attribution gaps",
+    "access": "Sanitized read-only evidence"
+  },
+  {
+    "department": "Business",
+    "name": "AI Resource & Cost Analyst",
+    "agent": "qa",
+    "skills": [
+      "studio-resources"
+    ],
+    "inputs": "Catalog and usage windows",
+    "authority": "Check resource efficiency",
+    "acceptance": "Separate ledgers and unknown charges",
+    "escalate": "Additional spend",
+    "access": "Sanitized read-only evidence"
+  },
+  {
+    "department": "Business",
+    "name": "Release Manager",
+    "agent": "reviewer",
+    "skills": [
+      "studio-submission",
+      "studio-commerce"
+    ],
+    "inputs": "Build and owner authorization",
+    "authority": "Reconcile readiness and StoreKit checks",
+    "acceptance": "Evidence for exact candidate and owner gate",
+    "escalate": "Missing release authority",
+    "access": "Sanitized read-only evidence"
+  },
+  {
+    "department": "Growth",
+    "name": "AI Search & Discovery Specialist",
+    "agent": "root",
+    "skills": [
+      "studio-discovery",
+      "studio-aso"
+    ],
+    "inputs": "Public listing, crawler rules, intent queries and dated source links",
+    "authority": "Audit and propose reversible listing and website improvements",
+    "acceptance": "Verifiable sources with visibility and demand clearly separated",
+    "escalate": "Public copy, crawler or publishing changes",
+    "access": "Public pages and aggregate traffic only"
+  }
+]

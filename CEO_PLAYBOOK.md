@@ -31,3 +31,24 @@ The routing is instruction-driven, not an infallible approval system. Explicitly
 models can override the project default; new sessions normally use the configured Lead.
 [Engineering details](Documentation/Engineering/WORKFLOW.md) and
 [validation evidence](Documentation/Engineering/VALIDATION.md) are available when needed.
+
+## Щодня зі Studio OS
+
+Відкрийте [огляд](http://127.0.0.1:8743/) на цьому Mac. Почніть із **CEO inbox**.
+Якщо там порожньо, погодження не потрібне. У **Meeting room** перегляньте
+висновок, ризики й наступні дії. Понеділковий звіт заплановано на 09:00 за Варшавою.
+Коли Mac спить, локальний огляд чекає на пробудження. Перевіряйте дату даних.
+Якщо бачите **Deferred**, система збереже виконані кроки й продовжить роботу,
+коли знову буде доступний ліміт. **Blocked** потребує технічної перевірки.
+Збір даних без висновку директора не є завершеною нарадою.
+Відсутність даних про продажі не означає нульових продажів.
+
+У **Product analytics** перевірте пропозиції команди. Їхні оцінки попередні.
+У **Decision journal** видно відповідальних, строки й докази виконання.
+Щоденний огляд заплановано на 08:00, місячний — на 10:00 першого числа.
+Відповідайте в Codex, назвавши рішення та його номер із **CEO inbox**.
+
+Опишіть бажаний результат у Codex звичайною мовою. У **AI factory** виберіть
+завдання, потім етап чи спеціаліста. Перевірте докази перед рішенням про реліз.
+Для керування публікаціями відкрийте окрему захищену **Growth Lab**.
+[Інструкції для команди](Documentation/Studio/OPERATIONS.md).

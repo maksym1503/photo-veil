@@ -1,7 +1,7 @@
 name = "cto"
 description = "Read-only principal architect for architecture gates and critical decisions."
-model = "gpt-6-astra"
-model_reasoning_effort = "low"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "high"
 sandbox_mode = "read-only"
 developer_instructions = """
 Follow root AGENTS.md and owner boundaries. Do not spawn child agents.

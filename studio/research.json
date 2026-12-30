@@ -1,0 +1,309 @@
+{
+  "as_of": "2026-12-29",
+  "public_checks": [
+    {
+      "url": "https://veil-legal.pages.dev/",
+      "result": "HTTP 200; HTML title, canonical URL, English language and one H1 present; nav links privacy, terms, support; no App Store link found on home page."
+    },
+    {
+      "url": "https://veil-legal.pages.dev/robots.txt",
+      "result": "HTTP 200; User-agent * Allow /; crawler-specific policy not stated."
+    },
+    {
+      "url": "https://veil-legal.pages.dev/sitemap.xml",
+      "result": "HTTP 404; not found."
+    },
+    {
+      "url": "https://itunes.apple.com/lookup?id=6822230720&country=us",
+      "result": "HTTP 200; Apple lookup returned one US product record for the supplied ID. Public listing: Blur, Watermark & Metadata, Photo & Video, iPhone, EN + one more language. Snapshot only."
+    }
+  ],
+  "gaps": [
+    "The public site is a legal/support destination, not a feature landing page; its home navigation has no direct App Store link.",
+    "The public sitemap.xml request returned 404. Google says a sitemap can aid discovery but does not guarantee crawling or indexing.",
+    "The public robots.txt allows all paths but has no explicit bot-specific controls; no crawler-log evidence was available to confirm visits.",
+    "No Search Console, App Store Connect performance, funnel, cohort, customer interview, or keyword-volume data was provided. Demand and discoverability are unknown.",
+    "The Apple US lookup confirms public product metadata, not rank, impressions, downloads, conversion, or current review state."
+  ],
+  "opportunities": [
+    {
+      "id": "D1",
+      "seed": "Test a small public feature page with a direct US App Store link, then check whether it improves qualified store visits.",
+      "basis": "Home page currently links legal/support pages but no App Store product page; Google describes discoverable links and clear page titles as useful, without ranking guarantees.",
+      "evidence": [
+        "site_home",
+        "google_seo",
+        "veil_listing"
+      ],
+      "measure": "Search Console impressions/clicks plus tagged or otherwise privacy-safe store visits if owner-approved; no tracking by default."
+    },
+    {
+      "id": "D2",
+      "seed": "Evaluate a sitemap.xml for the existing public pages and verify every listed URL returns a real page.",
+      "basis": "The public sitemap endpoint currently returns 404; Google's docs say sitemaps can help URL discovery but do not guarantee indexing.",
+      "evidence": [
+        "site_sitemap",
+        "google_sitemap"
+      ],
+      "measure": "Valid sitemap and public HTTP status checks; Search Console indexing status only if authorized access is supplied."
+    },
+    {
+      "id": "D3",
+      "seed": "Compare an App Store message that leads with the combined workflow (redact, choose metadata, watermark, review) against one single-feature message.",
+      "basis": "Veil listing combines these tools; sampled competitors emphasize face hiding, broad text redaction, or metadata cleanup individually. Apple documents testing product-page elements, subject to availability and owner access. This remains a positioning hypothesis, not proof users value the bundle.",
+      "evidence": [
+        "veil_listing",
+        "privshot",
+        "faceveil",
+        "dama",
+        "metadata_remover",
+        "apple_ppo"
+      ],
+      "measure": "One owner-approved listing experiment with equivalent storefront exposure and conversion denominator."
+    },
+    {
+      "id": "D4",
+      "seed": "Draft a concise educational page about checking visible details and metadata before sharing, with explicit limitations and links to the product.",
+      "basis": "Veil's listing warns that automatic suggestions can miss details and blur/pixelation do not guarantee anonymity; competitors also emphasize user review. Google's search guidance favors useful, people-first content.",
+      "evidence": [
+        "veil_listing",
+        "google_seo",
+        "privshot",
+        "dama"
+      ],
+      "measure": "Page usefulness review and qualified search impressions; no unsupported safety or demand claim."
+    },
+    {
+      "id": "D5",
+      "seed": "Test whether a dedicated supported-metadata explainer makes Veil's Keep/Remove choice easier to understand than generic EXIF-removal messaging.",
+      "basis": "Veil offers a per-copy Keep/Remove choice; sampled metadata competitor presents inspect/remove and batch/share workflows. Listing evidence does not establish preference.",
+      "evidence": [
+        "veil_listing",
+        "metadata_remover",
+        "c2pa_cleaner"
+      ],
+      "measure": "Short moderated comprehension task or owner-approved listing test; report sample and uncertainty."
+    },
+    {
+      "id": "D6",
+      "seed": "Review an explicit, current search-crawler policy for the legal site, separating search visibility from model-training preferences.",
+      "basis": "OpenAI, Anthropic, Google and Perplexity document distinct crawler purposes or controls; Veil's current robots.txt is generic allow-all. Policy choice is an owner/product decision; this seed proposes no change.",
+      "evidence": [
+        "openai_bots",
+        "anthropic_bots",
+        "google_extended",
+        "perplexity_crawlers",
+        "site_robots"
+      ],
+      "measure": "Document chosen policy and verify only public robots responses after any separately approved update."
+    }
+  ],
+  "prior_rejections": [
+    {
+      "decision": "No product-level feature rejection found in inspected public README/ADR sources.",
+      "reason": "Absence of a published decision is not evidence that an idea was rejected.",
+      "source": "README.md; Documentation/Engineering/Decisions/001–018 as available 2026-12-29."
+    }
+  ],
+  "search_queries": [
+    {
+      "query": "How to blur a face on an iPhone before posting",
+      "purpose": "Test user intent. No rank or demand measurement."
+    },
+    {
+      "query": "Hide a number plate in a photo without uploading it",
+      "purpose": "Test user intent. No rank or demand measurement."
+    },
+    {
+      "query": "Remove location data from an iPhone photo before sharing",
+      "purpose": "Test user intent. No rank or demand measurement."
+    },
+    {
+      "query": "How to cover my address on a screenshot",
+      "purpose": "Test user intent. No rank or demand measurement."
+    },
+    {
+      "query": "Add a copyright watermark to a photo on iPhone",
+      "purpose": "Test user intent. No rank or demand measurement."
+    },
+    {
+      "query": "Check what information stays in an exported photo",
+      "purpose": "Test user intent. No rank or demand measurement."
+    },
+    {
+      "query": "site:apps.apple.com/us/app photo privacy blur watermark metadata iPhone",
+      "purpose": "Map current US App Store wording and adjacent products."
+    },
+    {
+      "query": "site:apps.apple.com/us/app blur faces redact documents metadata privacy iPhone",
+      "purpose": "Compare face and document redaction positions."
+    },
+    {
+      "query": "site:apps.apple.com/us/app photo metadata EXIF remover iPhone",
+      "purpose": "Compare metadata-only tools and claim boundaries."
+    },
+    {
+      "query": "site:developers.google.com/search/docs crawling indexing sitemap title links",
+      "purpose": "Check official Google crawling and search fundamentals."
+    },
+    {
+      "query": "OpenAI crawler OAI-SearchBot documentation publishers robots.txt",
+      "purpose": "Check official ChatGPT search crawler controls."
+    },
+    {
+      "query": "Anthropic Claude-SearchBot Claude-User robots.txt official",
+      "purpose": "Check official Claude search/user crawler controls."
+    },
+    {
+      "query": "Google-Extended Gemini official crawling documentation",
+      "purpose": "Separate Google Search access from Google AI controls."
+    },
+    {
+      "query": "PerplexityBot Perplexity-User official crawler documentation",
+      "purpose": "Check Perplexity search and user-triggered fetch controls."
+    }
+  ],
+  "competitors": [
+    {
+      "name": "PrivShot",
+      "observation": "Listing claims on-device face and sensitive-text detection, manual brush, metadata removal, and a one-time Pro option with watermark/batch limits.",
+      "basis": "US App Store listing text only; listing claims not independently tested.",
+      "url": "https://apps.apple.com/us/app/privshot-photo-privacy-blur/id6790605345"
+    },
+    {
+      "name": "FaceVeil",
+      "observation": "Listing positions one-tap face hiding, on-device processing, Photos share-sheet entry, metadata controls, and batch Pro.",
+      "basis": "US App Store listing text only; listing claims not independently tested.",
+      "url": "https://apps.apple.com/us/app/faceveil-blur-hide-faces/id6827145739"
+    },
+    {
+      "name": "DAMA",
+      "observation": "Listing emphasizes broad screenshot/document text detection, QR/barcode and face categories, multiple masks, and repeating watermarks.",
+      "basis": "US App Store listing text only; listing claims not independently tested.",
+      "url": "https://apps.apple.com/us/app/dama-auto-redact-privacy/id1534690075"
+    },
+    {
+      "name": "Photo Metadata EXIF Remover",
+      "observation": "Listing emphasizes metadata inspection/removal and Shortcuts or Photos sharing workflows, rather than visible redaction and watermark composition.",
+      "basis": "US App Store listing text only; listing claims not independently tested.",
+      "url": "https://apps.apple.com/us/app/photo-metadata-exif-remover/id1079710135"
+    },
+    {
+      "name": "C2PA Cleaner",
+      "observation": "Listing expands metadata cleanup into multiple file types and batch processing; its breadth is adjacent to Veil's narrower photo workflow.",
+      "basis": "US App Store listing text only; listing claims not independently tested.",
+      "url": "https://apps.apple.com/us/app/c2pa-cleaner-ai-meta-remover/id6784928085"
+    }
+  ],
+  "automatic_checks": [
+    "On each inventory run, inspect only the fixed local source/doc paths and boolean markers in studio/discovery.py; return evidence paths, never matching text.",
+    "Weekly, make anonymous GET requests only to the fixed public home, robots.txt, sitemap.xml, and Apple lookup URLs; record status, content type, canonical/title/H1/link presence, robots directives, and sitemap presence only. Do not retain response bodies or send them to a model.",
+    "Do not impersonate search crawlers, crawl arbitrary links, probe private routes, bypass access controls, or change robots/deployments. Use official crawler docs to review policy manually.",
+    "If a request fails, report unavailable and retain the prior dated snapshot; do not retry in a loop. Recheck snapshots when product, site, listing, or official crawler rules change.",
+    "Keep app-store rankings, search impressions, installs, revenue, reviews, demand, and crawler visits unknown unless authorized aggregate evidence is supplied."
+  ],
+  "sources": [
+    {
+      "id": "veil_listing",
+      "title": "Veil US App Store listing",
+      "url": "https://apps.apple.com/us/app/blur-watermark-metadata/id6822230720",
+      "kind": "primary product listing"
+    },
+    {
+      "id": "site_home",
+      "title": "Veil public legal/support home",
+      "url": "https://veil-legal.pages.dev/",
+      "kind": "live page check"
+    },
+    {
+      "id": "site_robots",
+      "title": "Veil public robots.txt",
+      "url": "https://veil-legal.pages.dev/robots.txt",
+      "kind": "live page check"
+    },
+    {
+      "id": "site_sitemap",
+      "title": "Veil public sitemap endpoint",
+      "url": "https://veil-legal.pages.dev/sitemap.xml",
+      "kind": "live page check"
+    },
+    {
+      "id": "google_seo",
+      "title": "Google Search SEO Starter Guide",
+      "url": "https://developers.google.com/search/docs/fundamentals/seo-starter-guide",
+      "kind": "official search documentation"
+    },
+    {
+      "id": "google_sitemap",
+      "title": "Google Search sitemap overview",
+      "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview",
+      "kind": "official search documentation"
+    },
+    {
+      "id": "openai_bots",
+      "title": "OpenAI crawlers overview",
+      "url": "https://developers.openai.com/api/docs/bots",
+      "kind": "official crawler documentation"
+    },
+    {
+      "id": "anthropic_bots",
+      "title": "Anthropic web crawlers and site controls",
+      "url": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+      "kind": "official crawler documentation"
+    },
+    {
+      "id": "google_extended",
+      "title": "Google-Extended product token",
+      "url": "https://developers.google.com/crawling/docs/google-extended",
+      "kind": "official crawler documentation"
+    },
+    {
+      "id": "google_ai_search_control",
+      "title": "Search generative AI controls",
+      "url": "https://support.google.com/webmasters/answer/16908024?hl=en",
+      "kind": "official Search Console documentation"
+    },
+    {
+      "id": "perplexity_crawlers",
+      "title": "Perplexity crawlers",
+      "url": "https://docs.perplexity.ai/docs/resources/perplexity-crawlers",
+      "kind": "official crawler documentation"
+    },
+    {
+      "id": "apple_ppo",
+      "title": "Apple product page optimization",
+      "url": "https://developer.apple.com/app-store/product-page-optimization/",
+      "kind": "official ASO documentation"
+    },
+    {
+      "id": "privshot",
+      "title": "PrivShot US App Store listing",
+      "url": "https://apps.apple.com/us/app/privshot-photo-privacy-blur/id6790605345",
+      "kind": "competitor listing"
+    },
+    {
+      "id": "faceveil",
+      "title": "FaceVeil US App Store listing",
+      "url": "https://apps.apple.com/us/app/faceveil-blur-hide-faces/id6827145739",
+      "kind": "competitor listing"
+    },
+    {
+      "id": "dama",
+      "title": "DAMA US App Store listing",
+      "url": "https://apps.apple.com/us/app/dama-auto-redact-privacy/id1534690075",
+      "kind": "competitor listing"
+    },
+    {
+      "id": "metadata_remover",
+      "title": "Photo Metadata EXIF Remover US App Store listing",
+      "url": "https://apps.apple.com/us/app/photo-metadata-exif-remover/id1079710135",
+      "kind": "competitor listing"
+    },
+    {
+      "id": "c2pa_cleaner",
+      "title": "C2PA Cleaner US App Store listing",
+      "url": "https://apps.apple.com/us/app/c2pa-cleaner-ai-meta-remover/id6784928085",
+      "kind": "competitor listing"
+    }
+  ]
+}
