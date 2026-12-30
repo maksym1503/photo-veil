@@ -181,14 +181,15 @@ def sales(db):
         return import_report(db, path), None
 
 
-def sync_apple(db):
+def sync_apple(db, reporting=False):
     """Refresh public listing data and report-request availability using read-only ASC calls."""
     batch = []
     try:
         db.execute("SAVEPOINT daily_summary")
-        result, error = sales(db)
+        result, error = (None, None) if reporting else sales(db)
         db.execute("RELEASE daily_summary")
-        batch.append(("appleSales", result, error))
+        if not reporting:
+            batch.append(("appleSales", result, error))
     except (
         ValueError,
         OSError,
@@ -205,6 +206,8 @@ def sync_apple(db):
         ("applePublic", ("asc", "apps", "public", "view", "--app", APP)),
         ("appleAnalytics", ("asc", "analytics", "requests", "--app", APP)),
     ):
+        if reporting and name == "appleAnalytics":
+            continue
         try:
             data = _call(*args)
             if name == "applePublic":
@@ -549,22 +552,43 @@ def apple_snapshot(db):
     for point in records(db, "metric"):
         if point["source"] == SOURCE or point["source"].startswith(SOURCE + "/"):
             imported[(point["metric"], point["source"], point["date"])] = point
+    # Only one daily dataset may cover a release window. Do not mix a manual
+    # export with an incomplete provider series or count overlapping requests.
+    from reporting import business
+
+    daily = {}
+    for p in business(db)["points"]:
+        if p["source"] != "Apple Analytics" or p["unit"] != "count":
+            continue
+        key = (p["metric"], p["date"])
+        if p["value"] is None or daily.get(key, 0) is None:
+            daily[key] = None
+        else:
+            daily[key] = daily.get(key, 0) + p["value"]
+    for (metric, day), value in list(daily.items()):
+        if metric == "firstTimeDownloads" and ("downloads", day) not in daily:
+            repeat = daily.get(("redownloads", day))
+            if value is not None and repeat is not None:
+                daily[("downloads", day)] = value + repeat
     releases = []
     today = dt.date.today()
     for release in {r["id"]: r for r in records(db, "release")}.values():
         launch = dt.date.fromisoformat(release["date"])
         windows = []
+        use_reports = release["source"] == "Apple" and any(
+            k == release["metric"] for k, _ in daily
+        )
+
+        def observation(day):
+            if use_reports:
+                return daily.get((release["metric"], day.isoformat()))
+            return series.get((release["metric"], release["source"], day.isoformat()))
+
         for n in (7, 14, 30):
             before_days = [launch - dt.timedelta(days=i) for i in range(n, 0, -1)]
             after_days = [launch + dt.timedelta(days=i) for i in range(1, n + 1)]
-            before_vals = [
-                series.get((release["metric"], release["source"], d.isoformat()))
-                for d in before_days
-            ]
-            after_vals = [
-                series.get((release["metric"], release["source"], d.isoformat()))
-                for d in after_days
-            ]
+            before_vals = [observation(d) for d in before_days]
+            after_vals = [observation(d) for d in after_days]
             before_complete = all(v is not None for v in before_vals)
             after_complete = all(v is not None for v in after_vals)
             combine = (
@@ -610,6 +634,9 @@ def apple_snapshot(db):
             {
                 **release,
                 "windows": windows,
+                "coverageSource": (
+                    "Apple Analytics" if use_reports else release["source"]
+                ),
                 "limitations": "Observational comparison; traffic mix, seasonality, concurrent changes, Apple opt-in/thresholding, and report corrections can explain differences.",
             }
         )

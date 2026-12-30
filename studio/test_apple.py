@@ -16,11 +16,68 @@ class AppleTests(unittest.TestCase):
         self.db = sqlite3.connect(":memory:")
         self.db.row_factory = sqlite3.Row
         self.db.executescript(
-            "CREATE TABLE records(seq INTEGER PRIMARY KEY, at TEXT, type TEXT, body TEXT); CREATE TABLE signals(name TEXT PRIMARY KEY, at TEXT, value TEXT, error TEXT, attempted TEXT);"
+            "CREATE TABLE config(key TEXT PRIMARY KEY, value TEXT); CREATE TABLE records(seq INTEGER PRIMARY KEY, at TEXT, type TEXT, body TEXT); CREATE TABLE signals(name TEXT PRIMARY KEY, at TEXT, value TEXT, error TEXT, attempted TEXT);"
         )
 
     def tearDown(self):
         self.db.close()
+
+    def test_setup_reconciles_pending_requests_without_repeating_creation(self):
+        from apple_client import configure, TYPES
+
+        class Provider:
+            listed = []
+            sent = []
+
+            def requests(self):
+                return self.listed
+
+            def create(self, kind):
+                self.sent.append(kind)
+                row = {"id": kind, "attributes": {"accessType": kind}}
+                self.listed.append(row)
+                if kind == TYPES[0]:
+                    raise OSError("Uncertain response")
+                return row
+
+        provider = Provider()
+        with self.assertRaises(OSError):
+            configure(self.db, provider)
+        with patch.object(provider, "requests", return_value=[]), self.assertRaises(
+            ValueError
+        ):
+            configure(self.db, provider)
+        self.assertEqual(configure(self.db, provider), list(TYPES))
+        self.assertEqual(configure(self.db, provider), list(TYPES))
+        self.assertEqual(provider.sent, list(TYPES))
+
+    def test_reporting_rejects_unsafe_paths_and_untrusted_segment_hosts(self):
+        from apple_client import secure, Client
+
+        with tempfile.TemporaryDirectory() as folder:
+            f = Path(folder) / "input"
+            f.write_bytes(b"synthetic")
+            f.chmod(0o644)
+            with self.assertRaises(PermissionError):
+                secure(f)
+            f.chmod(0o600)
+            link = Path(folder) / "reference"
+            link.symlink_to(f)
+            with self.assertRaises(PermissionError):
+                secure(link)
+        client = Client.__new__(Client)
+        for link in (
+            "http://reports.apple.com/test",
+            "https://reports.apple.com.example.org/test",
+            "https://user@reports.apple.com/test",
+        ):
+            with self.assertRaises(ValueError):
+                client.segment(link)
+        with patch.object(client, "_fetch") as read:
+            client.segment("https://reports.apple.com/test")
+            read.assert_called_once_with(
+                "https://reports.apple.com/test", external=True
+            )
 
     def test_import_aggregate_tsv_and_keep_suppressed_unknown(self):
         content = (
