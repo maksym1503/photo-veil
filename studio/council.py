@@ -3,7 +3,7 @@
 import datetime as dt
 import subprocess
 import json
-from actions import get, put, resolve
+from actions import get, put, resolve, reference_conflict
 from agenda import agenda, assignment, check, proposals
 from inference import capacity, execute, preflight, route, limits
 from intelligence import packet
@@ -134,7 +134,10 @@ def progress(db, slot=None):
         if not error and (
             not check(answer, spec)
             or step["stage"] == "resolution"
-            and not answer["decisions"]
+            and (
+                not answer["decisions"]
+                or any(reference_conflict(d) for d in answer["decisions"])
+            )
         ):
             error = "Invalid contribution"
         if error:

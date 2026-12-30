@@ -190,10 +190,13 @@ def packet(db, kind, actions):
             "In progress",
         ):
             group = pending.setdefault(item["owner"], [])
-            if len(group) < 3:
-                group.append(item)
+            group.append(item)
         else:
             recent.append(item)
+    # Stable ties preserve assignment order. A blocked round lets others go first.
+    for group in pending.values():
+        group.sort(key=lambda item: item.get("briefDeferrals", 0))
+        del group[3:]
     usage = period(get("usage") or [], "start", 0)
     return dict(
         period=dict(

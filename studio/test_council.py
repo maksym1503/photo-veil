@@ -192,7 +192,11 @@ class CouncilTests(unittest.TestCase):
             answer = dict(
                 report="Report",
                 priorOutcomes="No change",
-                decisions=[question],
+                decisions=(
+                    [dict(question, disposition="private brief"), question]
+                    if n == 26
+                    else [question]
+                ),
                 plan30="Plan",
                 dissent="None",
                 experimentReason="Hold",
@@ -201,7 +205,14 @@ class CouncilTests(unittest.TestCase):
             m = dict(
                 id=f"2026-12-{n}/daily",
                 kind="daily",
-                calls=[dict(session="fixture", answer=answer)],
+                calls=[
+                    dict(
+                        session="fixture",
+                        role="Studio Director",
+                        stage="resolution",
+                        answer=answer,
+                    )
+                ],
                 evidence=dict(previous=dict(actions=[])),
             )
             with self.db:
@@ -236,7 +247,13 @@ class CouncilTests(unittest.TestCase):
         meeting(
             30, dict(decision, ownerRequest="new", action="Approve a separate release?")
         )
-        self.assertEqual(len(records(self.db, "inbox")), 3)
+        inbox = records(self.db, "inbox")
+        self.assertEqual(len(inbox), 3)
+        conflict = dict(
+            decision, action=key + " — repeat", ownerRequest=inbox[-1]["id"]
+        )
+        with self.assertRaisesRegex(ValueError, "Conflicting owner"):
+            meeting(31, conflict)
 
     def test_only_assigned_private_briefs_can_be_delivered_by_analysis(self):
         from actions import resolve
@@ -301,3 +318,65 @@ class CouncilTests(unittest.TestCase):
             [x["status"] for x in get(self.db, "actions", [])[:2]],
             ["Implemented", "Assigned"],
         )
+
+    def test_blocked_briefs_yield_to_other_assignments(self):
+        from actions import resolve
+        from intelligence import packet
+
+        items = [
+            dict(
+                id=str(n),
+                owner=PM,
+                action="Brief " + str(n),
+                kind="recommendation",
+                slot="old",
+                status="Assigned",
+                outcome="Assigned",
+                history=[],
+                due="2026-12-30",
+                disposition="private brief",
+            )
+            for n in range(4)
+        ]
+        with self.db:
+            put(self.db, "actions", items)
+        self.m["evidence"] = packet(self.db, "weekly", items)
+
+        def assigned():
+            return assignment(self.m["agenda"][0], self.m)[1]["properties"]["briefs"][
+                "required"
+            ]
+
+        self.assertEqual(assigned(), ["0", "1", "2"])
+        self.m.update(
+            kind="daily",
+            calls=[
+                dict(
+                    role=PM,
+                    stage="analysis",
+                    session="fixture",
+                    answer=dict(briefs={k: "BLOCKED" for k in assigned()}),
+                ),
+                dict(
+                    role="Studio Director",
+                    stage="resolution",
+                    session="fixture2",
+                    answer=dict(
+                        report="Result",
+                        priorOutcomes="None",
+                        decisions=[],
+                        plan30="Plan",
+                        dissent="None",
+                        experimentReason="Hold",
+                        focus="hold",
+                    ),
+                ),
+            ],
+        )
+        with self.db:
+            resolve(self.db, self.m)
+        self.assertEqual(assigned(), ["0", "1", "2"])
+        items = get(self.db, "actions", [])[:4]
+        self.assertTrue(all(a["status"] == "Assigned" for a in items))
+        self.m["evidence"] = packet(self.db, "weekly", items)
+        self.assertEqual(assigned(), ["3", "0", "1"])

@@ -178,6 +178,18 @@ const { chromium } = require("playwright"),
               await receipt.evaluate((node) => document.activeElement === node),
             );
           }
+          if (name === "meetings") {
+            const weekly = page.locator("button[data-council]").filter({
+              hasText: "Executive meeting",
+            }).first();
+            if (await weekly.count()) {
+              await weekly.click();
+              await page.locator("button[data-council].active").filter({
+                hasText: "Executive meeting",
+              }).waitFor();
+              await capture("weekly-selected");
+            }
+          }
           if (name === "factory") {
             await page.locator("[data-person]").first().press("Enter");
             await page.locator("dialog[open]").waitFor();

@@ -60,10 +60,24 @@ def update(db, id, status, note):
     put(db, "actions", actions)
 
 
+def reference_conflict(decision):
+    if decision["disposition"] != "propose to CEO":
+        return False
+    reference = decision.get("ownerRequest")
+    legacy = re.match(
+        r"^(a-[0-9a-f]{12})(?:\s|[,:—-]|$)", decision["action"].strip().casefold()
+    )
+    return reference == "not-owner" or bool(
+        legacy and reference not in (None, "new", legacy[1])
+    )
+
+
 def owner_request(actions, decision):
     """Match only CEO questions. Repeated proposals can add evidence, never authority."""
     if decision["disposition"] != "propose to CEO":
         return None
+    if reference_conflict(decision):
+        raise ValueError("Conflicting owner references")
     prior = [
         a
         for a in actions
@@ -127,7 +141,17 @@ def resolve(db, m):
             )
             if execution and a["disposition"] == "private brief":
                 body = execution["answer"].get("briefs", {}).get(a["id"])
-                if body and body.strip() and body.strip().upper() != "BLOCKED":
+                if body and body.strip().upper() == "BLOCKED":
+                    a["briefDeferrals"] = a.get("briefDeferrals", 0) + 1
+                    a.setdefault("observations", []).append(
+                        dict(
+                            slot=m["id"],
+                            session=execution["session"],
+                            note="Written brief blocked",
+                        )
+                    )
+                    continue
+                if body and body.strip():
                     if a["status"] == "Assigned":
                         change(a, "In progress", "Drafted by " + a["owner"])
                     a.setdefault("observations", []).append(
@@ -171,7 +195,9 @@ def resolve(db, m):
             return
         key = (
             "a-"
-            + hashlib.sha256((m["id"] + kind + d["action"]).encode()).hexdigest()[:12]
+            + hashlib.sha256(
+                json.dumps([m["id"], kind, d["disposition"], d["action"]]).encode()
+            ).hexdigest()[:12]
         )
         if any(
             x["id"] == key
