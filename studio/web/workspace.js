@@ -666,13 +666,19 @@ function currentLinks(a) {
   );
 }
 function actionDetail(a) {
+  const fullTitle = titleText(a.action);
+  const title =
+    fullTitle.length > 160
+      ? fullTitle.slice(0, 158).replace(/ [^ ]*$/, "") + "…"
+      : fullTitle;
   return (
-    `<div class="ledger"><div class="byline">${portrait(a.owner)}<div><b>${e(titleText(a.action))}</b><small>${e(a.owner)} · ${e(groupOf(a.owner))} · ${e(a.created)} → ${e(a.due)}</small></div>${tag(a.status)}</div>` +
+    `<div class="ledger"><div class="byline">${portrait(a.owner)}<div><b>${e(title)}</b><small>${e(a.owner)} · ${e(groupOf(a.owner))} · ${e(a.created)} → ${e(a.due)}</small></div>${tag(a.status)}</div>` +
     (a.reason ? "<p>" + e(titleText(a.reason)) + "</p>" : "") +
     currentLinks(a) +
     expand(
       "Перебіг та докази",
-      row("Пріоритет", priority(a)) +
+      (fullTitle !== title ? row("Повний текст", fullTitle) : "") +
+        row("Пріоритет", priority(a)) +
         row("Очікуваний результат", a.measure) +
         row("Результат", a.outcome) +
         row("Повторна перевірка", a.review) +
@@ -723,7 +729,7 @@ function decisions() {
       "Decision journal",
       "Історія рішень, нові докази та перевірені результати",
     ) +
-    `<div class="toolbar"><input id="findDecision" aria-label="Search decisions" placeholder="Знайти рішення або фахівця" value="${e(filterText)}"><select id="statusFilter" aria-label="Status">${opts([["", "All states"], ...uniq(D.actions.map((a) => a.status)).map((s) => [s, s])], journalStatus)}</select><select id="sort" aria-label="Sort decisions">${opts(
+    `<div class="toolbar"><input id="findDecision" aria-label="Search decisions" placeholder="Find decision or specialist" value="${e(filterText)}"><select id="statusFilter" aria-label="Status">${opts([["", "All states"], ...uniq(D.actions.map((a) => a.status)).map((s) => [s, s])], journalStatus)}</select><select id="sort" aria-label="Sort decisions">${opts(
       ["Newest", "Oldest", "Deadline"].map((k) => [k, k]),
       journalSort,
     )}</select></div>` +
@@ -1564,7 +1570,7 @@ function compose(d) {
     action ? titleText(action.action) : "Command center",
     `<div class="compose">
  ${action ? row("Межі рішення", action.action, tag(op)) : ""}
- <label>Request <textarea id="instructions" maxlength="2200" rows="4" placeholder="Наприклад, оцініть доцільність української локалізації" required></textarea></label>
+ <label>Request <textarea id="instructions" maxlength="2200" rows="4" placeholder="Ask the team a question…" required></textarea></label>
  ${op === "postpone" ? '<label>New date <input id="deadline" type="date" min="' + daysAgo(-1) + '" max="' + daysAgo(-90) + '"></label>' : ""}
  ${op === "run" ? `<label>Work type <select id="mode">${opts(choices, d.mode || "ask")}</select></label>` : ""}
  ${lossless ? "" : `<details ${roles.length || op === "delegate" ? "open" : ""}><summary>Specialists · ${roles.length ? roles.map(e).join(", ") : "Auto-select"}</summary><div class="pickers">${D.roles.map((r) => `<label><input type="checkbox" name="specialist" value="${e(r.name)}" ${roles.includes(r.name) ? "checked" : ""}>${face(r.name)} ${e(r.name)}</label>`).join("")}</div></details>`}

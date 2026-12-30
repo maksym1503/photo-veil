@@ -1069,3 +1069,40 @@ summary {
     font-weight: 600;
   }
 }
+
+@media (max-width: 580px) {
+  .ledger > .byline {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+  }
+  .ledger > .byline > .portrait {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .ledger > .byline > .pill {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: start;
+  }
+  .ledger > .byline > div {
+    grid-column: 1/-1;
+    min-width: 0;
+    line-height: 1.55;
+  }
+  .ledger > .byline > div > small {
+    margin-top: 7px;
+  }
+  .row:has(> a.link) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .row > a.link {
+    white-space: nowrap;
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
