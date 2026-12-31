@@ -114,7 +114,7 @@ function portrait(name, kind = "") {
 }
 function face(name) {
   let r = registry(name);
-  return `<img class="face" alt="" src="${r ? "/avatars/" + r.portrait + ".webp" : "/founder.svg"}">`;
+  return `<img class="face" decoding="sync" alt="" src="${r ? "/avatars/" + r.portrait + ".webp" : "/founder.svg"}">`;
 }
 function people(names) {
   return `<div class="people">${uniq(names)
@@ -224,6 +224,8 @@ function person(i) {
   show(
     r.name,
     `<div class="profile">${face(r.name)}<div><small>${e(r.department)} · AI</small><h2>${e(r.displayName)}</h2><b>${e(r.name)}</b> ${tag(badge(r.name))} ${pill(profileType(r))}</div></div><p>${e(r.focus)}</p>
+ ${last ? row("Останній результат", plainSummary(last.answer.recommendation || last.answer.finding || last.answer.report, 135)) : ""}
+ <button class="linebutton moreProfile" data-more-profile>Модель, внески й рішення ↓</button>
  <div class="tools">${[
    ["Ask", "ask"],
    ["Assessment", "assessment"],
@@ -240,17 +242,7 @@ function person(i) {
       ]
         .map(([k, v]) => `<span><b>${v}</b>${k}</span>`)
         .join("")}</div>` +
-      (last
-        ? row(
-            "Останній результат",
-            excerpt(
-              last.answer.recommendation ||
-                last.answer.finding ||
-                last.answer.report,
-              200,
-            ),
-          )
-        : "") +
+      '<div id="profile-work" tabindex="-1"></div>' +
       expand(
         "Модель і ресурси",
         row("Assigned profile", pins(r)) +
@@ -677,6 +669,7 @@ function meetings() {
       ]),
       m.id,
     )}</select>${btn("Show replay", `data-replay="${e(m.id)}"`)}</div>
+ ${extra ? '<p class="meetingSubject">' + e(subject(m.title)) + "</p>" : ""}
  <div class="meetinghead">${people(done.map((x) => x.role))}<div><b>${e(name(m))}</b><small>${uniq(done.map((x) => x.role)).length} participants · ${done.length} contributions · ${m.ended ? duration((Date.parse(m.ended) - Date.parse(m.started || m.queued)) / 1000) + " elapsed · " + duration(sum(calls, (c) => c.seconds)) + " active" : e(m.status)} · ${num(sum(calls, totalTokens))} tokens</small></div></div>
  ${extra ? expand("Початковий запит", "<article>" + e(m.title) + "</article>") + retryButton(commandsList().find((j) => j.id === m.id)) : ""}` +
     tabs(
@@ -1596,6 +1589,13 @@ function businessTrend() {
   });
   return `<section class="reach"><div class="overline">Threads · 72h</div><div class="reachValue"><b>${num(cur.views)}</b>${diff == null ? "" : pill((diff > 0 ? "+" : "") + diff + "% за тиждень", diff > 0 ? "ok" : "")}</div><p>Перегляди за перші 72 години · ${num(cur.valid)} з ${num(cur.posts)} дописів</p>${trend(series)}<div class="axis"><span>${shortDay(series[0][0])}</span><span>${shortDay(cur.start)}</span><span>${shortDay(cur.end)}</span></div><small>${shortDay(cur.start)} – ${shortDay(cur.end)}${diff == null ? " · недостатнє покриття для порівняння" : " · попередній тиждень " + num(prev.views)} · ${num(cur.actions)} взаємодій</small></section>`;
 }
+function plainSummary(text, n) {
+  const sentence = excerpt(text, n);
+  return sentence.replace(
+    /^Схвалити (?:на рівні стратегії )?/i,
+    "Команда пропонує затвердити ",
+  );
+}
 function overview() {
   const latest = roomItems().find(
       (m) =>
@@ -1647,7 +1647,7 @@ function overview() {
       ? "Незавершені завдання (" +
         failed.length +
         "). Перегляньте причину та доступні дії."
-      : excerpt(message, 240) ||
+      : plainSummary(message, 240) ||
         "Після першої наради тут з’явиться короткий висновок команди.";
   const missingMetrics = [
     "downloads",
@@ -1760,6 +1760,8 @@ function resourceDashboard() {
     .map(([role, items]) => [role, sum(items, totalTokens), items.length])
     .sort((a, b) => b[1] - a[1]);
   const total = sum(recent, totalTokens);
+  const maxDay = Math.max(1, ...days.map(([, v]) => v ?? 0));
+  const compactDays = `<div class="compactDays">${days.map(([day, n]) => `<div><span>${e(shortDay(day))}</span><svg width="100%" height="6" aria-hidden="true"><rect width="100%" height="6" rx="3"/><rect width="${(100 * (n ?? 0)) / maxDay}%" height="6" rx="3"/></svg><b>${num(n)}</b></div>`).join("")}</div>`;
   const meter = (key, label) => {
     const w = spans[key],
       valid = Number.isFinite(w?.usedPercent) && w.resetsAt * 1000 > Date.now(),
@@ -1769,11 +1771,11 @@ function resourceDashboard() {
     return `<div class="capacity"><svg role="img" aria-label="${e(desc)}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle class="actual" stroke-dasharray="${left} 100" transform="rotate(-90 50 50)" pathLength="100" cx="50" cy="50" r="44"/><text x="50" y="56" text-anchor="middle">${left}%</text></svg><div><b>${label}</b><small>Ліміт оновиться · ${date(w.resetsAt * 1000)}</small><small>${w.usedPercent >= D.limits[key] ? "Фонові запуски на паузі" : "Фонова пауза після " + D.limits[key] + "%"}</small></div></div>`;
   };
   return (
-    `<div class="resourceLead"><section><div class="overline">Наради й доручення · 7 днів</div><div class="reachValue"><b>${recent.length ? num(total) : "—"}</b> токенів</div>${plot(days, "токенів")}<small>Тільки виміряні виклики · Варшава. Прогалини означають відсутність вимірів.</small></section>
+    `<div class="resourceLead"><section><div class="overline">Наради й доручення · 7 днів</div><div class="reachValue"><b>${recent.length ? num(total) : "—"}</b> токенів</div>${plot(days, "токенів")}${compactDays}<small>Час Варшави. Пропуски означають відсутність даних.</small></section>
  <section><div class="overline">Залишок підписки Codex</div>${meter("primary", "Коротке вікно")}${meter("secondary", "Тижневе вікно")}<small>Пауза — внутрішній резерв для вашої роботи. Частки ліміту спільні для всіх сеансів. ${date(D.signals.windows?.at)}</small></section></div>` +
     box(
       "Витрати токенів за фахівцями",
-      `<div class="roleBars">${specialist.map(([role, t, n]) => `<button data-person="${D.roles.indexOf(registry(role))}" class="roleUsage">${face(role)}<span><b>${e(alias(role))}</b><small>${e(role)} · ${n} викл.</small><svg aria-hidden="true" width="100%" height="6"><rect width="100%" height="6" rx="3"/><rect width="${(100 * t) / Math.max(1, specialist[0][1])}%" height="6" rx="3"/></svg></span><b>${num(t)}<small>${total ? ((100 * t) / total).toFixed(1) + "%" : "—"}</small></b></button>`).join("")}</div>`,
+      `<div class="roleBars">${specialist.map(([role, t, n]) => `<button data-person="${D.roles.indexOf(registry(role))}" class="roleUsage">${face(role)}<span><b>${e(alias(role))}</b><small>${e(role)} · ${n} викл.</small><svg aria-hidden="true" width="100%" height="6"><rect width="100%" height="6" rx="3"/><rect width="${(100 * t) / Math.max(1, specialist[0][1])}%" height="6" rx="3"/></svg></span><b>${num(t)}<small>${total ? ((100 * t) / total).toLocaleString("uk-UA", { maximumFractionDigits: 1 }) + "%" : "—"}</small></b></button>`).join("")}</div>`,
       pill("7 днів"),
     ) +
     expand(
@@ -1990,6 +1992,15 @@ function replayFrame() {
 }
 function workspaceClick(b) {
   const d = b.dataset;
+  if (d.moreProfile !== undefined) {
+    const target =
+      $("profile-work")?.nextElementSibling?.querySelector("summary");
+    if (target) {
+      target.focus();
+      target.scrollIntoView({ block: "start" });
+    }
+    return true;
+  }
   if (d.retry) {
     retryStep(d.retry);
     return true;

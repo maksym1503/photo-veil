@@ -41,10 +41,10 @@ const e = (v) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
-const num = (n) => (n == null ? "—" : Number(n).toLocaleString("en-US"));
+const num = (n) => (n == null ? "—" : Number(n).toLocaleString("uk-UA"));
 const date = (v) =>
   v
-    ? new Date(v).toLocaleString("en-GB", {
+    ? new Date(v).toLocaleString("uk-UA", {
         timeZone: "Europe/Warsaw",
         month: "short",
         day: "numeric",
@@ -112,7 +112,7 @@ function plot(values, label) {
     y = (n) => 154 - (136 * n) / top;
   let art = "";
   for (const n of [0, top / 2, top])
-    art += `<line x1="36" x2="506" y1="${y(n)}" y2="${y(n)}"/><text x="0" y="${y(n) + 4}">${Intl.NumberFormat("en", { notation: "compact" }).format(n)}</text>`;
+    art += `<line x1="36" x2="506" y1="${y(n)}" y2="${y(n)}"/><text x="0" y="${y(n) + 4}">${Intl.NumberFormat("uk-UA", { notation: "compact" }).format(n)}</text>`;
   let points = "";
   values.forEach(([day, n], i) => {
     if (n != null)
@@ -121,7 +121,7 @@ function plot(values, label) {
       (i % Math.ceil(values.length / 5) === 0 && i < values.length - 2) ||
       i === values.length - 1
     )
-      art += `<text x="${x(i)}" y="181" text-anchor="middle">${e(day.slice(5).replace("-", "/"))}</text>`;
+      art += `<text x="${x(i)}" y="181" text-anchor="middle">${e(day.slice(5).split("-").reverse().join("."))}</text>`;
   });
   if (values.every((r) => r[1] != null))
     art += `<path class="fill" d="${points}L506 154H36Z"/>`;
@@ -1048,6 +1048,7 @@ function render() {
 function show(title, body) {
   $("detailtitle").textContent = title;
   $("body").innerHTML = body;
+  $("detail").scrollTop = 0;
   applyFounder();
   if (!$("detail").open) $("detail").showModal();
 }

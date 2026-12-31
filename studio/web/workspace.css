@@ -1702,3 +1702,51 @@ article h3:first-child {
     gap: 14px;
   }
 }
+
+.moreProfile {
+  color: var(--green);
+  margin: 0 0 12px;
+  font-weight: 600;
+}
+#profile-work + details > summary {
+  scroll-margin-block-start: 18px;
+}
+.compactDays {
+  display: none;
+}
+.meetingSubject {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .resourceLead .chart {
+    display: none;
+  }
+  .compactDays {
+    display: grid;
+    gap: 9px;
+    margin: 18px 0;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .compactDays div {
+    display: grid;
+    grid-template-columns: 4.5em minmax(0, 1fr) 5.5em;
+    gap: 8px;
+    align-items: center;
+  }
+  .compactDays b {
+    text-align: right;
+  }
+  .compactDays rect {
+    fill: var(--line);
+  }
+  .compactDays rect + rect {
+    fill: var(--green);
+  }
+  dialog:has(.profile) {
+    padding: 16px;
+    max-height: 93dvh;
+    overflow-y: auto;
+  }
+}
