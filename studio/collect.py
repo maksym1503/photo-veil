@@ -162,7 +162,8 @@ def github():
     return dict(
         pr=gh("pr", "number,title,updatedAt,url,isDraft"),
         runs=gh(
-            "run", "databaseId,workflowName,status,conclusion,headSha,createdAt,url"
+            "run",
+            "databaseId,headBranch,workflowName,status,conclusion,headSha,createdAt,url",
         ),
         releases=gh("release", "tagName,publishedAt"),
         merged=call(

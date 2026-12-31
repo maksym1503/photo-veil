@@ -14,6 +14,7 @@ from actions import (
     owner_request,
     put as action_put,
 )
+from inference import answer_error as _answer_error
 from inference import capacity, execute, preflight, route, limits
 from intelligence import packet
 from memory import ROLES, ZONE, append, now, records
@@ -1260,43 +1261,6 @@ def _schema(stage="analysis", strategic=False):
     )
 
 
-def _answer_error(value, schema, path=""):
-    # Validate exactly the same bounded subset sent to the structured-output provider.
-    kind = schema["type"]
-    if kind == "object":
-        if type(value) is not dict:
-            return f"{path or 'result'} — очікувався об’єкт"
-        for key in schema["required"]:
-            if key not in value:
-                return f"{path}{key} — немає обов’язкового поля"
-        if value.keys() - schema["properties"].keys():
-            return f"{path or 'result'} — зайві поля"
-        for key, prop in schema["properties"].items():
-            if key in value:
-                err = _answer_error(value[key], prop, path + key)
-                if err:
-                    return err
-    elif kind == "array":
-        if type(value) is not list or len(value) > schema["maxItems"]:
-            return f"{path} — очікується список до {schema['maxItems']} пунктів"
-        for i, v in enumerate(value):
-            err = _answer_error(v, schema["items"], f"{path}[{i}].")
-            if err:
-                return err
-    elif (
-        type(value) is not str
-        or not value.strip()
-        or "\\x00" in value
-        or any(0xD800 <= ord(c) <= 0xDFFF for c in value)
-    ):
-        return f"{path} — потрібен непорожній коректний текст"
-    elif "enum" in schema and value not in schema["enum"]:
-        return f"{path} — невідома роль"
-    elif "maxLength" in schema and len(value) > schema["maxLength"]:
-        return f"{path} — {len(value)} символів, дозволено {schema['maxLength']}"
-    return None
-
-
 def _prompt(job, role, evidence, peers=()):
     strategic = _strategic(job)
     if strategic:
@@ -1331,9 +1295,9 @@ def _prompt(job, role, evidence, peers=()):
         "mode"
     ] + ". Запит: " + job[
         "text"
-    ] + "\\nДані: " + _json(
+    ] + "\nДані: " + _json(
         evidence
-    ) + "\\nПопередні незалежні відповіді: " + _json(
+    ) + "\nПопередні незалежні відповіді: " + _json(
         list(peers)
     )
 
@@ -1344,7 +1308,7 @@ def _resolution(job, peers):
         "У recommendation спочатку назви головне рішення, потім план. У opportunities — пріоритетні пропозиції з метрикою, відповідальним та датою оцінки. До 3200 слів у звіті. "
         if _strategic(job)
         else ""
-    ) + "\\n" + _json(
+    ) + "\n" + _json(
         dict(
             request=job["text"],
             contributions=peers,
@@ -1506,7 +1470,7 @@ def _progress_once(db):
                 prompt = _prompt(active, spec["name"], active["evidence"], peers)
             if correcting:
                 prompt += (
-                    "\\nПопередня відповідь не пройшла перевірку: "
+                    "\nПопередня відповідь не пройшла перевірку: "
                     + last["reason"]
                     + ". Виправ формат і дотримуйся меж кожного поля. Поверни повний JSON."
                 )
