@@ -81,7 +81,9 @@ def progress(db, slot=None):
     if any(c["status"] == "Running" for c in m["calls"]):
         return stop("Blocked", "Interrupted intent requires reconciliation")
     budget = limits()
-    calls = [c for r in all_runs for c in r["calls"]]
+    import commands
+
+    calls = commands.calls(db)
     done = [c for c in m["calls"] if c.get("answer")]
     count = 0
     while len(done) < len(m["agenda"]):

@@ -1,23 +1,55 @@
 # Apple business observations
 
-Studio uses App Store Connect as a read-only source. `sync_apple(db)` refreshes the
-public App Store listing aggregate and checks whether Analytics report requests are
-visible. Existing Studio collection remains responsible for versions, review totals,
-and TestFlight feedback/crash submission counts. Neither those counts nor the public
-star average measure sales, paid conversion, or release crash rate.
+The scheduled adapter reads aggregate reports for Veil (6822230720,
+com.maksym1503.veil). The existing ASC CLI profile still reads versions, public
+listing, written review totals and counts of TestFlight feedback and crash
+submissions. Those counts cannot establish a release crash rate or sales.
 
-## Analytics access
+## Access and startup
 
-On the already configured Mac, run Studio sync. If the analytics status is unavailable
-with “API key does not allow analytics report requests,” the current API key lacks the
-endpoint permission. Apple says an Admin role is needed to request a report type the
-first time; after that, Sales and Reports or Finance roles can download requested
-reports. This implementation does not create report requests or change credentials.
-The owner can use an already-authorized App Store Connect/ASC session to request the
-needed report type, or download an Apple report manually and import it below. Apple
-Analytics exports are tab-delimited `.txt.gz`; Sales and Trends exports are compressed
-tabular files. Download and decompress reports through the existing App Store Connect
-workflow. Do not copy raw reports into the repository.
+The founder authorized initial report setup and scheduled retrieval. The old
+profile's denial is historical. The dedicated client checks app ID and bundle,
+then discovers ongoing and snapshot requests. Only an explicitly authorized
+operator may run `python3.11 studio/apple_client.py setup`. This has already
+been done on the founder's Mac. It records attempt intent before each creation
+and re-lists existing requests. If an outcome is uncertain, reconcile against
+Apple before any new setup. The scheduler cannot create requests or change
+Apple settings. A stopped request requires separate investigation.
+
+Keep `~/.config/veil-apple` owner-only (0700). It contains a single matching
+Team key file plus `key_id`, `issuer_id` and `vendor_number` (regular 0600
+files). Never send these through chat, the dashboard, Git, environment
+variables or command arguments. No CLI profiles are replaced. When available,
+install a separate reporting key with the same four-file layout in its
+`reports/` subdirectory. A present reporting directory fails closed if invalid.
+Otherwise the dedicated local key signs only fixed GET operations during sync.
+The reporting credential must be able to verify the Veil app and read the
+requested sources. Check [Users and Access](https://appstoreconnect.apple.com/access/integrations/api)
+and [Apple’s authorization guidance](https://developer.apple.com/help/app-store-connect-analytics/overview/analytics-reports-api/).
+Sales and Reports or Finance can read generated reports as permitted by Apple.
+Finance may require separate rights. Do not grant new permissions to clear
+a pending file.
+
+## Synchronization and interpretation
+
+`python3.11 studio/studio.py reports` refreshes reports under the calendar
+lock. After wake, launchd checks every quarter hour for the six-hour interval
+or a due meeting. Read reports in **Product analytics**. Apple prepares files
+asynchronously. A registered request proves access even when no instance exists.
+All downloads are size-bounded, decompressed locally and normalized before storage.
+Only report checkpoints, dates, source statuses, whitelisted dimensions and
+aggregates persist. The download host never gets an API bearer token. No
+subscription subscriber reports, raw responses or signed links enter evidence.
+
+Check each dataset separately. App units, updates, redownloads and Analytics
+downloads have different definitions. Gross customer sales, estimated proceeds
+and fiscal Finance totals use separate units, currencies and source periods.
+Do not add monthly, weekly and daily totals. Renewals alone cannot establish
+MRR or retention. Missing sales files and suppressed observations stay unknown.
+If a subscription endpoint rejects the vendor, compare the account in
+[Payments and Financial Reports](https://appstoreconnect.apple.com/itc/payments_and_financial_reports)
+with the active agreements and the Sales and Trends subscription view before
+requesting changes. Other feeds continue independently.
 
 ## Local aggregate import
 
@@ -60,37 +92,12 @@ Apple analytics usage reports reflect only users who opted in, may suppress smal
 cells, and can be corrected in later report batches. Download counts can include
 redownloads and vary by selected report; updates are excluded. These comparisons are
 observational: traffic mix, seasonality, concurrent changes, and report revisions
-prevent a causal release claim. A missing day is never converted to zero. Revenue and
-proceeds are unknown unless the export explicitly identifies their respective USD
-columns.
+prevent a causal release claim. Missing days stay unknown. Manual monetary imports require explicit USD columns.
 
-Apple references:
+## Apple references
 
 - [Analytics Reports API access and formats](https://developer.apple.com/help/app-store-connect-analytics/overview/analytics-reports-api/)
 - [App Store Downloads report fields](https://developer.apple.com/documentation/analytics-reports/app-download)
 - [Summary Sales Report fields](https://developer.apple.com/help/app-store-connect/reference/reporting/summary-sales-report)
 - [Sales and Trends report availability](https://developer.apple.com/help/app-store-connect/reference/reporting/sales-and-trends-reports-availability)
 - [Download and view Sales and Trends reports](https://developer.apple.com/help/app-store-connect/measure-app-performance/download-and-view-reports)
-
-
-### Minimal owner route
-
-The configured key returned a permission denial for `asc analytics requests`. The
-local CLI does not reveal the key's role. This error cannot establish whether a
-report request already exists. The web session was unauthenticated. No account
-change was made. Open [Users and Access → Integrations](https://appstoreconnect.apple.com/access/integrations/api)
-and check the active key's role. For automation an Admin must first request ongoing
-reports if missing. Use an existing authorized Sales and Reports or Finance key to
-download generated reports. Keep keys outside Studio. See [Apple's report access rules](https://developer.apple.com/help/app-store-connect-analytics/overview/analytics-reports-api/).
-
-No extra permission is needed by Studio to import an authorized aggregate export.
-The app ID is 6822230720. For a normalized import use the header
-`Date,App Apple Identifier,Downloads,Impressions,Product Page Views` with ISO dates
-and complete daily totals. Use percentages for conversion rates. The release view
-shows a simple mean of daily rates, not a weighted period rate. Avoid suppressed
-or mixed segments. The importer accepts only the listed column subset.
-The existing CLI also needs the vendor number from [Payments and Financial Reports](https://appstoreconnect.apple.com/itc/payments_and_financial_reports)
-for sales. The scheduled job requests only the latest daily aggregate summary through
-the authenticated CLI when configured. It never requests subscriber detail. The report
-listing probe does not download all available Analytics reports. Import the authorized
-daily exports for historical and unsupported sources. Do not send keys in chat.

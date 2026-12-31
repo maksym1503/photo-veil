@@ -53,6 +53,10 @@ def install():
         dest.mkdir()
         for filename in [
             "studio",
+            "apple_client",
+            "commands",
+            "reporting",
+            "business",
             "agenda",
             "council",
             "intelligence",
@@ -74,6 +78,10 @@ def install():
             "web/index.html",
             "web/app.css",
             "web/app.js",
+            "web/workspace.js",
+            "web/workspace.css",
+            "web/founder.svg",
+            *(f"web/avatars/{n}.webp" for n in range(1, 22)),
             "demo/index.html",
             "demo/demo.js",
             "demo/demo.css",

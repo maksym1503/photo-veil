@@ -86,14 +86,7 @@ const stats = (items) =>
   `<div class="stats">${items.map(([label, value, sub, key]) => `<div class="stat"><div class="muted">${icon(key || "analytics", 16)}${e(label)}</div><strong>${e(value ?? "—")}</strong><small>${e(sub)}</small></div>`).join("")}</div>`;
 const expand = (title, text) =>
   `<details><summary>${e(title)}</summary>${text}</details>`;
-const avatar = (r) =>
-  `<span class="avatar a${["Executive", "Engineering", "Design", "Growth", "Business"].indexOf(D.roles.find((x) => x.name === r)?.department)}">${e(
-    r
-      .split(" ")
-      .map((w) => w[0])
-      .join("")
-      .slice(0, 2),
-  )}</span>`;
+const avatar = (name) => portrait(name);
 const activity = (x) =>
   `<div class="row"><div class="pair">${avatar(x.role)}<div><strong>${e(x.role)}</strong><small>${e(x.task)} · ${e(x.stage)}</small></div></div>${verdict(x.outcome)}</div>`;
 let D,
@@ -158,160 +151,10 @@ function chart() {
 }
 const rating = () => signal("reviews")?.mean?.toFixed(1);
 const ci = () => runs[0]?.conclusion || runs[0]?.status;
-function overview() {
-  const latest = signal("versions")?.[0];
-  return (
-    head(
-      "Studio overview",
-      today(D.date) + "   ·   Europe/Warsaw",
-      action("meetings", "Read briefing"),
-    ) +
-    stats([
-      [
-        "Latest version",
-        latest?.version,
-        latest?.state?.replaceAll("_", " ") || "Store unavailable",
-        "box",
-      ],
-      [
-        "Review average",
-        rating(),
-        num(signal("reviews")?.count) + " written reviews",
-        "analytics",
-      ],
-      [
-        "Published posts",
-        num(health.published),
-        num(health.upcoming) + " scheduled ahead",
-        "growth",
-      ],
-      [
-        "Open pull requests",
-        num(gh.pr?.length),
-        "Latest CI · " + (ci() || "unknown"),
-        "engineering",
-      ],
-    ]) +
-    (D.councils.length
-      ? box(
-          "Executive desk",
-          row(
-            meetingName(D.councils[0]),
-            D.councils[0].reason || D.councils[0].id,
-            stateTag(D.councils[0].status),
-          ) +
-            D.actions
-              .filter((a) => a.status === "Assigned")
-              .slice(-3)
-              .map((a) => row(a.action, a.owner + " · " + a.due))
-              .join(""),
-          link("meetings", "Review"),
-        )
-      : "") +
-    pair(
-      chart(),
-      box(
-        "Current priorities",
-        open("priority")
-          .map(
-            (p, i) =>
-              `<div class="row"><div class="pair"><span class="avatar a${i % 4}">0${i + 1}</span><div><strong>${e(p.title)}</strong><small>${e(p.role)}</small></div></div></div>`,
-          )
-          .join(""),
-        link("factory", "Team"),
-      ),
-    ) +
-    pair(
-      box(
-        "Recent activity",
-        D.event.slice(-4).reverse().map(activity).join(""),
-        link("factory", "Workflow"),
-      ),
-      box(
-        "Attention",
-        row(
-          "CEO inbox",
-          open("inbox").length ? "Owner decision needed" : "No open decisions",
-          link("inbox", "Open"),
-        ) +
-          open("issue")
-            .map((r) => row(r.problem, r.action, pill("Gap", "warn")))
-            .join("") +
-          row(
-            "Downloads & revenue",
-            D.apple.importedMetrics.length
-              ? "Local aggregate imports available"
-              : "No verified commercial feed",
-            link("analytics", "Analytics"),
-          ),
-      ),
-    ) +
-    box(
-      "Latest decisions",
-      D.decision
-        .slice(-3)
-        .reverse()
-        .map((x) =>
-          row(
-            x.decision.slice(0, 200),
-            x.role + " · " + x.date,
-            link("decisions", "Inspect"),
-          ),
-        )
-        .join(""),
-    )
-  );
-}
 function evidence(x) {
   return `<div class="hint"><h3>${e(x.role)} · ${e(x.stage)}</h3><p>${e(x.evidence)}</p>${x.dependencies?.length ? `<small>Depends on ${e(x.dependencies.join(" · "))}</small>` : ""}<p>${e(x.kind)} · ${e(x.actor)} · ${e(x.observed)} / ${e(x.effort)} · ${num(x.seconds)}s session</p><small>${e(x.rationale)} · Requested ${e(x.requested)} · ${date(x.at)}</small>${x.digest ? `<small>Revision ${e(x.digest)}</small>` : ""}${x.finding ? `<p>${e(x.finding)}</p>` : ""}</div>`;
 }
 const current = () => D.task.find((x) => x.id === taskId) || D.task.at(-1);
-function factory() {
-  const task = current(),
-    events = D.event.filter((x) => x.task === task?.id),
-    idx = eventIndex ?? events.length - 1;
-  const workflow = task
-    ? box(
-        task.title,
-        `<p>${e(task.objective)}</p><small>${e(task.criteria)}</small><div class="flow">${events.map((x, i) => `${i ? icon("arrow", 13) : ""}<button class="${i === idx ? "selected" : ""}" data-step="${i}"><small>${String(i + 1).padStart(2, "0")} · ${e(x.stage)}</small><b>${e(x.role)}</b>${verdict(x.outcome)}</button>`).join("")}</div>${events[idx] ? evidence(events[idx]) : ""}<div class="foot">Required gates · ${e(task.route.gates.join(" · ") || "Advisory only")} ${task.id === "VEIL-01" ? ' · <a class="link" href="/demo/">Open prototype ↗</a>' : ""}</div>`,
-        pill(
-          task.route.tier + " · " + (task.route.requested || "Script"),
-          "note",
-        ),
-      )
-    : "";
-  return (
-    head(
-      "AI factory",
-      "Recorded handoffs · " +
-        D.roles.length +
-        " roles · local records, no persistent agents",
-      `<select aria-label="Task" id="task">${D.task.map((x) => `<option value="${e(x.id)}" ${x === task ? "selected" : ""}>${e(x.id + " · " + x.title)}</option>`).join("")}</select>`,
-    ) +
-    graph(selectedCouncil()) +
-    workflow +
-    [...new Set(D.roles.map((x) => x.department))]
-      .map(
-        (d) =>
-          `<h2 class="dept">${e(d)}</h2><div class="team">${D.roles
-            .map((r, i) => {
-              const recent = D.councils
-                  .flatMap((m) => m.calls.filter((c) => c.role === r.name))
-                  .sort((a, b) => b.at.localeCompare(a.at))[0],
-                old = D.event.filter((x) => x.role === r.name).at(-1);
-              const last =
-                recent && (!old || recent.at > old.at)
-                  ? { task: stageName[recent.stage], outcome: recent.status }
-                  : old;
-              return r.department === d
-                ? `<button class="person" data-person="${i}">${avatar(r.name)}<div>${e(r.name)}<small>${last ? e(last.task + " · " + last.outcome.toLowerCase()) : "Offline · no assignment"}</small></div></button>`
-                : "";
-            })
-            .join("")}</div>`,
-      )
-      .join("")
-  );
-}
 function engineering() {
   return (
     head(
@@ -357,7 +200,10 @@ function engineering() {
             ),
           )
           .map((x) =>
-            expand(x.role + " · " + x.task + " · " + x.outcome, evidence(x)),
+            expand(
+              x.role + " · " + x.task + " · " + x.outcome,
+              portrait(x.role) + evidence(x),
+            ),
           )
           .join(""),
     ) +
@@ -431,6 +277,7 @@ function models() {
       ],
       ["Lab reservations", num(reserved), "of 950 Neurons · UTC", "growth"],
     ]) +
+    consumption() +
     resources() +
     pair(
       box(
@@ -716,7 +563,7 @@ function callButton(m, c, i) {
     '" data-log="' +
     i +
     '">' +
-    avatar(c.role) +
+    face(c.role) +
     "<span><b>" +
     e(c.role) +
     "</b><small>" +
@@ -807,127 +654,6 @@ function briefReport(text) {
     })
     .join("");
 }
-function conference(m) {
-  if (!m) return "";
-  const done = m.calls.filter((x) => x.answer),
-    final = done.find((x) => x.stage === "resolution")?.answer;
-  const elapsed = m.ended
-    ? Math.round((Date.parse(m.ended) - Date.parse(m.started)) / 60000) +
-      " min elapsed"
-    : "No closing record";
-  const consumption = m.calls
-    .filter((x) => x.usage)
-    .reduce((n, c) => n + totalTokens(c), 0);
-  return (
-    pair(
-      box(
-        meetingName(m),
-        "<small>" +
-          date(m.started || m.queued) +
-          " · " +
-          elapsed +
-          "</small>" +
-          '<div class="meetingstat">' +
-          [
-            [new Set(done.map((c) => c.role)).size, "Participants"],
-            [done.length + " / " + m.agenda.length, "Contributions"],
-            [consumption ? num(consumption) : "—", "Reported tokens"],
-          ]
-            .map(
-              ([n, k]) =>
-                "<div><b>" + e(n) + "</b><small>" + k + "</small></div>",
-            )
-            .join("") +
-          "</div>" +
-          (m.status === "Completed" && final
-            ? '<article lang="uk">' +
-              briefReport(final.report) +
-              "</article>" +
-              expand(
-                "Звіт із посиланнями на докази",
-                '<article lang="uk">' + report(final.report) + "</article>",
-              ) +
-              expand(
-                "30 днів · план дій",
-                '<article lang="uk">' + report(final.plan30) + "</article>",
-              ) +
-              expand(
-                "Розбіжності та попередні рішення",
-                row("Розбіжності", final.dissent) +
-                  row("Результати", final.priorOutcomes),
-              )
-            : '<p class="hint">' +
-              e(m.reason || "No final report. Refresh to see saved progress.") +
-              "</p>"),
-        stateTag(m.status),
-      ),
-      box(
-        "Meeting history",
-        D.councils
-          .map(
-            (x, i) =>
-              '<button class="navbutton ' +
-              (x === m ? "active" : "") +
-              '" data-council="' +
-              i +
-              '"><div>' +
-              meetingName(x) +
-              "<small>" +
-              e(x.id) +
-              "</small></div>" +
-              stateTag(x.status) +
-              "</button>",
-          )
-          .join("") +
-          row(
-            "Automation",
-            "Warsaw time · Mac login required. Missed slots resume after wake.",
-          ) +
-          link("factory", "Inspect handoffs") +
-          (done.length
-            ? expand(
-                "Requested models",
-                [...new Set(done.map((c) => c.requested))]
-                  .map((k) =>
-                    row(
-                      k,
-                      "Ephemeral CLI · effective model unreported",
-                      pill(
-                        done.filter((c) => c.requested === k).length + " calls",
-                      ),
-                    ),
-                  )
-                  .join(""),
-              )
-            : "") +
-          (final
-            ? expand(
-                "CEO decisions",
-                D.actions
-                  .filter(
-                    (a) =>
-                      a.slot === m.id && a.disposition === "propose to CEO",
-                  )
-                  .map((a) => row(a.action, a.reason, stateTag(a.status)))
-                  .join("") || "<p>No owner requests</p>",
-              )
-            : ""),
-      ),
-    ) +
-    box(
-      "Participants & discussion",
-      expand(
-        "Agenda",
-        m.agenda.map((x) => row(stageName[x.stage], x.role)).join(""),
-      ) +
-        m.calls.map((c, i) => callButton(m, c, i)).join("") +
-        (m.evidence ? expand("Frozen evidence", tree(m.evidence)) : ""),
-      pill(m.calls.length + " attempts"),
-    ) +
-    (m.backlog.length ? box("Product opportunities", backlog(m)) : "") +
-    tasks(m)
-  );
-}
 function discover() {
   const d = signal("inventory");
   if (!d) return "";
@@ -1010,225 +736,34 @@ function strategy() {
   );
 }
 function resources() {
-  const calls = D.councils.flatMap((m) =>
-    m.calls.map((c) => ({ ...c, meeting: m.id, day: c.at.slice(0, 10) })),
-  );
-  const by = (key) =>
-    [...new Set(calls.map((x) => x[key]))]
-      .map((k) => {
-        const list = calls.filter((c) => c[key] === k),
-          reported = list.filter((c) => c.usage);
-        return row(
-          k,
-          list.length +
-            " attempts · " +
-            reported.length +
-            " receipts · " +
-            list.filter((c) => c.status === "Failed").length +
-            " failed",
-          pill(
-            reported.length
-              ? num(reported.reduce((n, c) => n + totalTokens(c), 0)) +
-                  " tokens"
-              : "Unknown",
-          ),
-        );
-      })
-      .join("");
   return box(
-    "Veil · meeting budget",
+    "Dispatch policy",
     row(
       "Reserved for interactive work",
-      "At least " +
-        (100 - D.limits.primary) +
+      100 -
+        D.limits.primary +
         "% of the short window and " +
         (100 - D.limits.secondary) +
         "% of the long window at dispatch. In-flight usage may overlap.",
     ) +
-      row(
-        "Daily thresholds",
-        D.limits.callsPerDay +
-          " attempts · " +
-          num(D.limits.tokensPerDay) +
-          " observed tokens",
-        pill(
-          D.councils.filter((m) => m.status === "Deferred").length +
-            " deferred",
-          "warn",
-        ),
-      ) +
-      expand("Meeting usage", by("meeting")) +
-      expand("UTC daily trend", by("day")) +
+      row("Per run", D.limits.callsPerTick + " calls at most per worker") +
       row(
         "Escalated calls",
-        calls.filter((c) => c.escalation).length +
+        allCalls().filter((c) => c.escalation).length +
           " of " +
-          calls.length +
+          allCalls().length +
           " attempts in displayed history",
       ) +
-      expand("By participant", by("role")) +
-      expand("By requested model", by("requested")) +
-      "<p>Ephemeral CLI usage is separate from local session logs. Effective models are shown only when reported.</p>",
+      row(
+        "Deferred work",
+        commandsList().filter((j) => j.status === "deferred").length +
+          " assignments · " +
+          D.councils.filter((m) => m.status === "Deferred").length +
+          " scheduled meetings",
+      ),
   );
 }
 
-function meetings() {
-  const active = D.meeting.find((x) => x.id === meetingId) || D.meeting[0];
-  return (
-    head(
-      "Meeting room",
-      "Warsaw · Daily 08:00 · Monday 09:00 · First of month 10:00",
-    ) +
-    conference(selectedCouncil()) +
-    `<h2 class="dept">Evidence archive · collection and prior reports</h2><p class="hint">Local calendar · ${D.due.length} pending · Late runs use the actual observation date. ${e(D.due.join(", "))}</p><div class="section"></div>` +
-    pair(
-      box(
-        active?.title || "Briefing",
-        active
-          ? `<small>${e(active.source)} · ${date(active.at)}${active.delayed ? " · delayed" : ""}</small><article lang="uk">${report(active.report)}</article>`
-          : "",
-      ),
-      box(
-        "History",
-        D.meeting
-          .map(
-            (m, i) =>
-              `<button class="navbutton ${m === active ? "active" : ""}" data-meeting="${i}"><div>${e(m.title)}<small>${e(m.date)}</small></div>${icon("arrow")}</button>`,
-          )
-          .join(""),
-      ),
-    )
-  );
-}
-function analytics() {
-  return (
-    head(
-      "Product analytics",
-      "App Store Connect · observed values only. TestFlight submissions do not measure production reliability.",
-    ) +
-    stats([
-      ["Review average", rating(), "From written reviews"],
-      ["Reviews", num(signal("reviews")?.count), "App Store"],
-      ["Beta feedback", num(signal("feedback")?.count), "TestFlight"],
-      [
-        "Crash submissions",
-        num(signal("betaCrashes")?.count),
-        "TestFlight only",
-      ],
-    ]) +
-    pair(
-      box(
-        "Commercial signals",
-        Object.entries({
-          downloads: "Downloads",
-          impressions: "Impressions",
-          productPageViews: "Product page views",
-          conversionRate: "Conversion rate",
-          trialStarts: "Trial starts",
-          trialConversions: "Trial conversions",
-          renewals: "Renewals",
-          cancellations: "Cancellations",
-          proceedsUSD: "Proceeds · USD",
-          conversions: "Conversions",
-          subscriptions: "Subscriptions",
-          subscriptionStarts: "Subscription starts",
-          purchases: "Purchases",
-          installations: "Installations",
-          appUnits: "App units",
-          refundsUSD: "Refunds · USD",
-          revenueUSD: "Revenue · USD",
-          crashes: "Production crashes",
-        })
-          .map(([k, label]) => {
-            const v = D.metric
-              .filter((x) => x.metric === k)
-              .sort((a, b) => a.date.localeCompare(b.date))
-              .at(-1);
-            return row(
-              label,
-              v ? v.date + " · " + v.source : "",
-              pill(v ? num(v.value) : "Unavailable"),
-            );
-          })
-          .join("") + stamp("analyticsRequests"),
-      ),
-      box(
-        "Store versions",
-        (signal("versions") || [])
-          .map((v) =>
-            row("Version " + v.version, "", pill(v.state.replaceAll("_", " "))),
-          )
-          .join("") + stamp("versions"),
-      ),
-      true,
-    ) +
-    box(
-      "Apple reports",
-      row(
-        "Sales & Trends",
-        D.signals.appleSales?.error ||
-          (signal("appleSales")
-            ? "Aggregate summary delivered"
-            : "Unavailable"),
-      ) +
-        row(
-          "Performance metrics",
-          signal("applePerformance")?.series
-            ? signal("applePerformance").series + " series"
-            : "No product series available",
-        ) +
-        row(
-          "Analytics Reports API",
-          D.apple.analyticsReports.error || "Status of the latest request",
-          stateTag(D.apple.analyticsReports.status),
-        ) +
-        expand(
-          "Release coverage and limitations",
-          tree(D.apple.releaseComparisons) + tree(D.apple.limitations),
-        ),
-    ) +
-    box(
-      "Release impact",
-      D.impact
-        .map((r) =>
-          row(
-            r.id + " · " + r.days + " days · " + r.metric,
-            r.hypothesis +
-              " · " +
-              num(r.before) +
-              " → " +
-              num(r.after) +
-              " · review " +
-              r.followup,
-            pill(r.assessment),
-          ),
-        )
-        .join("") ||
-        "<p>Awaiting a confirmed release date, hypothesis and comparable 7, 14 and 30-day windows.</p>",
-    ) +
-    discover() +
-    box(
-      "Country & territory",
-      D.apple.importedMetrics
-        .filter((m) => m.source.includes("/"))
-        .slice(-40)
-        .map((m) =>
-          row(m.source, m.date + " · " + m.metric, pill(num(m.value))),
-        )
-        .join("") || "<p>Awaiting an aggregate territory export.</p>",
-    ) +
-    box(
-      "Imported daily totals",
-      D.metric
-        .slice(-20)
-        .reverse()
-        .map((m) =>
-          row(m.metric, m.date + " · " + m.source, pill(num(m.value))),
-        )
-        .join(""),
-    )
-  );
-}
 function growth() {
   return (
     head(
@@ -1293,47 +828,6 @@ function growth() {
     )
   );
 }
-function decisions() {
-  return (
-    head(
-      "Decision journal",
-      "Reopen a settled decision when new evidence changes the tradeoff.",
-    ) +
-    tasks() +
-    box(
-      "Decision history",
-      D.decision
-        .slice()
-        .reverse()
-        .map((d) =>
-          expand(
-            d.decision.slice(0, 145),
-            row("Decision", d.decision) +
-              `<small>${e(d.role)} · ${e(d.date)} · ${e(d.id)}</small>` +
-              [
-                "evidence",
-                "alternatives",
-                "recommendation",
-                "impact",
-                "review",
-                "outcome",
-              ]
-                .map((k) => row(k.toUpperCase(), d[k]))
-                .join(""),
-          ),
-        )
-        .join(""),
-    ) +
-    box(
-      "Lessons & follow-up",
-      D.issue
-        .map((i) =>
-          row(i.problem, i.lesson + " " + i.action, verdict(i.status)),
-        )
-        .join(""),
-    )
-  );
-}
 function skills() {
   return (
     head(
@@ -1347,12 +841,15 @@ function skills() {
           const usage = D.skill.filter((s) => s.name === name).at(-1);
           return expand(
             name,
-            `<p>${e(desc)}</p><small>${e(
-              D.roles
-                .filter((r) => r.skills.includes(name))
-                .map((r) => r.name)
-                .join(" · "),
-            )}</small>` +
+            people(
+              D.roles.filter((r) => r.skills.includes(name)).map((r) => r.name),
+            ) +
+              `<p>${e(desc)}</p><small>${e(
+                D.roles
+                  .filter((r) => r.skills.includes(name))
+                  .map((r) => r.name)
+                  .join(" · "),
+              )}</small>` +
               row(
                 "Last verified use",
                 usage
@@ -1364,17 +861,6 @@ function skills() {
         })
         .join(""),
       pill(Object.keys(D.skills).length + " installed"),
-    )
-  );
-}
-function inbox() {
-  return (
-    head("CEO inbox", "Only decisions that require the owner") +
-    box(
-      "Open decisions",
-      open("inbox")
-        .map((i) => row(i.decision, i.role + " · " + i.reason + " · " + i.id))
-        .join("") || "<p>No decisions awaiting your approval.</p>",
     )
   );
 }
@@ -1423,7 +909,7 @@ function render() {
       skills,
       inbox,
     }[view]() +
-    `<div class="foot">Local workspace · Growth snapshot ${date(observed)} · Read-only<br>${issues.length ? "Unavailable or older than 24h · " + e(issues.join(", ")) : ""}</div>`;
+    `<div class="foot">Private workspace · Growth snapshot ${date(observed)} · Local controls<br>${issues.length ? "Unavailable or older than 24h · " + e(issues.join(", ")) : ""}</div>`;
   if (
     issues.some(
       (k) => !["analyticsRequests", "appleAnalytics", "appleSales"].includes(k),
@@ -1433,6 +919,7 @@ function render() {
       "afterbegin",
       `<p class="hint">Last saved observations · check freshness for ${e(issues.join(", "))}</p>`,
     );
+  bindWorkspace();
   if ($("task"))
     $("task").onchange = (ev) => {
       taskId = ev.target.value;
@@ -1444,39 +931,8 @@ function render() {
 function show(title, body) {
   $("detailtitle").textContent = title;
   $("body").innerHTML = body;
+  applyFounder();
   if (!$("detail").open) $("detail").showModal();
-}
-function person(i) {
-  const r = D.roles[i],
-    events = D.event.filter((x) => x.role === r.name);
-  show(
-    r.name,
-    `<p>${e(r.authority)}</p><div class="tags">${r.skills.map((s) => pill(s, "note")).join("")}</div>` +
-      row("Configured role", r.agent + " · " + D.pins[r.agent]) +
-      row("Inputs", r.inputs) +
-      row("Acceptance", r.acceptance) +
-      row("Access", r.access) +
-      row("Escalate", r.escalate) +
-      D.decision
-        .filter((x) => x.role === r.name)
-        .map((d) => row("Decision", d.decision))
-        .join("") +
-      D.councils
-        .map((m) =>
-          m.calls
-            .map((c, i) => (c.role === r.name ? callButton(m, c, i) : ""))
-            .join(""),
-        )
-        .join("") +
-      `<h2>Execution history</h2>${
-        events
-          .reverse()
-          .map((x) =>
-            expand(x.task + " · " + x.stage + " · " + x.outcome, evidence(x)),
-          )
-          .join("") || "<p>Idle · no recorded assignments.</p>"
-      }`,
-  );
 }
 function search() {
   if (!D) return;
@@ -1516,6 +972,7 @@ document.addEventListener("click", (ev) => {
     $("detail").close();
   }
   const d = b.dataset;
+  if (workspaceClick(b)) return;
   if (d.council != null) {
     councilId = D.councils[Number(d.council)].id;
     render();
@@ -1569,12 +1026,15 @@ async function load() {
     const res = await fetch("/data", { cache: "no-store" });
     if (!res.ok) throw Error();
     D = await res.json();
+    syncedAt = Date.now();
     gh = signal("github") || {};
     runs = gh.runs || [];
     lab = signal("growth") || {};
     health = lab.health || {};
+    liveConnected = true;
     render();
-  } catch {
+  } catch (error) {
+    liveConnected = false;
     $("main").innerHTML =
       '<section class="panel"><h2 role="alert">Local records unavailable</h2><p>Check that Studio OS is running on this Mac.</p><button class="btn" id="retry">Reload records</button></section>';
     $("retry").onclick = load;
@@ -1589,20 +1049,5 @@ window.addEventListener("hashchange", () => {
 });
 load();
 
-// Refresh active records without interrupting keyboard navigation or an open receipt.
-setInterval(() => {
-  if (
-    !D ||
-    document.hidden ||
-    $("detail").open ||
-    document.querySelector("main details[open]") ||
-    $("main").contains(document.activeElement)
-  )
-    return;
-  if (
-    D.councils.some((m) =>
-      ["Waiting", "Running", "Reviewing", "Deferred"].includes(m.status),
-    )
-  )
-    load();
-}, 30000);
+// Scheduled and interactive work can start while this page is idle.
+setInterval(refreshWorkspace, 5000);

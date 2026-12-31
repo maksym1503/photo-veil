@@ -244,6 +244,13 @@ def assignment(step, meeting):
     ]
     if stage == "resolution":
         task += " For ownerRequest use the exact prior ID for an existing owner decision (including settled ones), apple-analytics-access for permission to read Apple analytics reports, new only for a distinct new decision, and not-owner for internal actions. Use private brief only for a written memo, research note or proposed verification checklist, never for a test result, external operation or implementation. Assign document requests only to an analysis participant. A routine update on the same permission belongs in priorOutcomes. Do not copy IDs into action titles."
+    if observations.get("business") and (
+        "apple" in fields
+        or stage != "analysis"
+        or role in (LEAD, DESIGN, CREATIVE, MARKET)
+    ):
+        fields.append("business")
+        task += " Reassess commitments blocked on Apple evidence when available. Evaluate subscriptions, acquisition, localization and product impact for comparable periods only. Cite currency, source, denominator or sample, gaps and uncertainty. Never treat missing sales, permission errors, app units, inferred demand or pending reports as verified downloads or revenue."
     data = dict(evidence={k: observations[k] for k in fields})
     if peers:
         data.update(peers=peers, priorities=meeting["backlog"])

@@ -198,7 +198,10 @@ def packet(db, kind, actions):
         group.sort(key=lambda item: item.get("briefDeferrals", 0))
         del group[3:]
     usage = period(get("usage") or [], "start", 0)
+    from business import summary
+
     return dict(
+        business=summary(db, span),
         period=dict(
             captured=now(),
             days=span,
