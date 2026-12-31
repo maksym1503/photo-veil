@@ -49,12 +49,16 @@ class CouncilTests(unittest.TestCase):
             period=dict(captured="2026-12-31"),
             growth=dict(health=dict(checked="new", published=3)),
             operations=dict(unresolvedChecks=[], last50Failed=[1]),
-            business=dict(lateReports=[["Apple", "2026-12-25", "sales", "PLN", 0]]),
+            business=dict(datedDaily=[["Apple", "2026-12-25", "sales", "PLN", 0]]),
         )
+        old["business"] = {"datedDaily": []}
         changes = daily_changes(current, old)
+        aged = ["Apple", "2026-12-28", "sales", "PLN", 2]
+        same = dict(business=dict(datedDaily=[aged]))
+        self.assertNotIn("business", daily_changes(current | same, old | same))
         self.assertNotIn("growth", changes)
         self.assertEqual(
-            changes["business"]["lateReports"], current["business"]["lateReports"]
+            changes["business"]["lateReports"], current["business"]["datedDaily"]
         )
         self.assertEqual(changes["operations"], dict(unresolvedChecks=[]))
         steps = agenda("daily", changes)

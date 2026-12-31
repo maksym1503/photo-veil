@@ -157,7 +157,7 @@ def summary(db, span):
     groups = defaultdict(list)
     summaries = defaultdict(float)
     locations = defaultdict(float)
-    delayed = defaultdict(float)
+    dated = defaultdict(float)
     incomplete = {
         (p["source"], p["date"], p["metric"], p["unit"])
         for p in data["points"]
@@ -178,7 +178,7 @@ def summary(db, span):
         age = (today - dt.date.fromisoformat(p["date"])).days
         if (
             span == 1
-            and 2 < age <= 31
+            and 0 < age <= 31
             and p["metric"]
             in (
                 "appUnits",
@@ -193,7 +193,7 @@ def summary(db, span):
                 "renewals",
             )
         ):
-            delayed[(source, p["date"], p["metric"], p["unit"])] += p["value"]
+            dated[(source, p["date"], p["metric"], p["unit"])] += p["value"]
         if not 0 < age <= span * 2:
             continue
         key = (source, p["metric"], p["unit"], "current" if age <= span else "prior")
@@ -232,9 +232,9 @@ def summary(db, span):
         availability=[[*k, v] for k, v in status.items()][:24],
         seriesColumns="source, metric, unit, interval, covered days, observed sum. Partial intervals cannot be compared.",
         series=rows[:40],
-        lateReports=[
-            [*k, round(delayed[k], 4)]
-            for k in sorted(delayed, key=lambda k: k[1], reverse=True)[:40]
+        datedDaily=[
+            [*k, round(dated[k], 4)]
+            for k in sorted(dated, key=lambda k: k[1], reverse=True)
         ],
         separatePeriods=[[*k, round(v, 4)] for k, v in summaries.items()][-42:],
         periodColumns="source, period (week ending or month starting), metric, currency/unit, value. Never combine with daily data.",

@@ -157,9 +157,7 @@ function evidence(x) {
 const current = () => D.task.find((x) => x.id === taskId) || D.task.at(-1);
 function engineeringState() {
   const known = runs.find(
-    (x) =>
-      x.workflowName === "Veil PR Gate" &&
-      (!x.headBranch || x.headBranch === "main"),
+    (x) => x.workflowName === "Veil PR Gate" && x.headBranch === "main",
   );
   if (!known || D.signals.github?.error)
     return {

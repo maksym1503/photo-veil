@@ -845,10 +845,12 @@ def _retry(db, request, prior, digest):
         request["roles"]
         or request["text"]
         or request["actionId"]
-        or not request["context"].startswith("cmd-")
+        or not request["context"].startswith(("cmd-", "owner-"))
     ):
         raise ValueError("Retry accepts only a failed command reference")
-    job = _read(db, "command:" + request["context"][4:], {}).get("job", {})
+    job = _read(db, "command:" + request["context"].partition("-")[2], {}).get(
+        "job", {}
+    )
     if job.get("id") != request["context"] or not _retryable(job):
         return _stale(
             db, request, digest, "Attempt already handled or not safe to repeat"
@@ -942,7 +944,7 @@ def submit(db, payload):
             reason="requestId reused with different content",
         )
     if prior and prior.get("target"):
-        job = _read(db, "command:" + prior["target"][4:], {}).get("job")
+        job = _read(db, "command:" + prior["target"].partition("-")[2], {}).get("job")
         return dict(
             requestId=request["requestId"],
             status=job["status"] if job else "stale",

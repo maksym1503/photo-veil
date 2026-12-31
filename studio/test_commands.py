@@ -286,6 +286,29 @@ class CommandTests(unittest.TestCase):
         commands._persist_job(self.db, earlier, "completed")
         self.assertEqual(action_get(self.db, "actions", [])[0]["status"], "Assigned")
         self.assertIn("Do not execute code", result["job"]["text"])
+        import uuid
+
+        job = result["job"]
+        job["results"] = [
+            dict(
+                status="failed",
+                stage="analysis",
+                role="Product Manager",
+                invalid=True,
+                session="fixture",
+                usage=dict(input_tokens=2, output_tokens=1),
+            )
+        ]
+        commands._persist_job(self.db, job, "failed")
+        actions = action_get(self.db, "actions", [])
+        req = dict(
+            op="preview", intent="retry", requestId=str(uuid.uuid4()), context=job["id"]
+        )
+        preview = commands.submit(self.db, req)
+        confirm = dict(req, op="retry", confirm=True, revision=preview["revision"])
+        self.assertEqual(commands.submit(self.db, confirm)["status"], "queued")
+        self.assertEqual(commands.submit(self.db, confirm)["job"]["id"], job["id"])
+        self.assertEqual(action_get(self.db, "actions", []), actions)
         self.assertEqual(action_get(self.db, "actions", [])[0]["status"], "Assigned")
 
     @patch("commands.preflight", return_value={})

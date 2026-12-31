@@ -1597,8 +1597,10 @@ function businessTrend() {
   return `<section class="reach"><div class="overline">Threads · 72h</div><div class="reachValue"><b>${num(cur.views)}</b>${diff == null ? "" : pill((diff > 0 ? "+" : "") + diff + "% за тиждень", diff > 0 ? "ok" : "")}</div><p>Перегляди за перші 72 години · ${num(cur.valid)} з ${num(cur.posts)} дописів</p>${trend(series)}<div class="axis"><span>${shortDay(series[0][0])}</span><span>${shortDay(cur.start)}</span><span>${shortDay(cur.end)}</span></div><small>${shortDay(cur.start)} – ${shortDay(cur.end)}${diff == null ? " · недостатнє покриття для порівняння" : " · попередній тиждень " + num(prev.views)} · ${num(cur.actions)} взаємодій</small></section>`;
 }
 function overview() {
-  const latest = roomItems().find((m) =>
-      m.calls.some((c) => c.stage === "resolution" && c.answer),
+  const latest = roomItems().find(
+      (m) =>
+        m.status.toLowerCase() === "completed" &&
+        m.calls.some((c) => c.stage === "resolution" && c.answer),
     ),
     res = latest?.calls.find(
       (c) => c.stage === "resolution" && c.answer,

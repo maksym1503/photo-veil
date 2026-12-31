@@ -1,6 +1,7 @@
 """A blind assessment, a visible peer challenge, then accountable resolution."""
 
 import json
+from datetime import date
 from memory import ROLES
 from inference import answer_error
 
@@ -175,7 +176,7 @@ def daily_changes(current, prior):
             "separatePeriods",
             "territories",
             "excludedIncompleteMetricDays",
-            "lateReports",
+            "datedDaily",
         ),
         "growth": ("cohorts", "trials", "audience", "community", "health"),
         "operations": ("unresolvedChecks", "issues", "deployment", "openPRs"),
@@ -193,13 +194,22 @@ def daily_changes(current, prior):
                 return value
 
             value = stable(new.get(key))
-            if key == "lateReports":
-                value = [r for r in value or [] if r not in (before.get(key) or [])]
-                if value:
-                    delta.setdefault(section, {})["lateReports"] = value
-                    delta[section][
-                        "lateColumns"
-                    ] = "source, actual report day, metric, currency/unit, aggregate. Late or revised data, not yesterday's result."
+            if key == "datedDaily":
+                # Keep the recent two days in the frozen baseline too. Merely
+                # moving from day two to day three is not a new business event.
+                base = before.get(key)
+                if base is not None:
+                    today = date.fromisoformat(period["captured"][:10])
+                    late = [
+                        r
+                        for r in value or []
+                        if (today - date.fromisoformat(r[1])).days > 2 and r not in base
+                    ]
+                    if late:
+                        delta.setdefault(section, {})["lateReports"] = late[:40]
+                        delta[section][
+                            "lateColumns"
+                        ] = "source, actual report day, metric, currency/unit, aggregate. Late or revised data, not yesterday's result."
                 continue
             if value != stable(before.get(key)):
                 delta.setdefault(section, {})[key] = value
