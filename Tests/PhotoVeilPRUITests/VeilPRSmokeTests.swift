@@ -124,13 +124,33 @@ final class VeilPRSmokeTests: XCTestCase {
         }
         XCTAssertEqual(app.otherElements["analysisCounts"].value as? String, "background=0,faces=1,plates=1,documents=1")
         let canvas = app.scrollViews["photoCanvas"]
-        canvas.pinch(withScale: 2, velocity: 1)
+        // A finished render does not imply that UIScrollView recognized the pinch.
+        canvas.pinch(withScale: 2.5, velocity: 1)
+        let zoomed = XCTNSPredicateExpectation(predicate: NSPredicate { element, _ in
+            guard let value = (element as? XCUIElement)?.value as? String,
+                  let scale = value.split(separator: ",").first.flatMap({ Double($0) }) else { return false }
+            return scale > 1.5
+        }, object: canvas)
+        XCTAssertEqual(XCTWaiter.wait(for: [zoomed], timeout: max(0, deadline - ProcessInfo.processInfo.systemUptime)),
+                       .completed, "Document drag requires a zoomed canvas")
         ready()
         let region = app.buttons["document_0"]
         let before = region.value as? String
-        let center = region.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        center.press(forDuration: 0.1, thenDragTo: center.withOffset(CGVector(dx: 20, dy: 20)))
-        ready(); XCTAssertNotEqual(region.value as? String, before)
+        // The zoomed region can extend beyond the left edge of the viewport.
+        let viewport = canvas.frame
+        let visible = viewport.intersection(region.frame)
+        XCTAssertFalse(visible.isEmpty)
+        let center = canvas.coordinate(withNormalizedOffset: .zero).withOffset(
+            CGVector(dx: visible.midX - viewport.minX, dy: visible.midY - viewport.minY))
+        center.press(forDuration: 0.1, thenDragTo: center.withOffset(CGVector(dx: 36, dy: 20)),
+                     withVelocity: .slow, thenHoldForDuration: 0)
+        ready()
+        let original = (before ?? "").split(separator: ",")
+        let moved = (region.value as? String ?? "").split(separator: ",")
+        XCTAssertEqual(original.count, 4)
+        XCTAssertEqual(moved.count, 4)
+        XCTAssertNotEqual(Array(moved.prefix(2)), Array(original.prefix(2)), "Zoomed drag changes position")
+        XCTAssertEqual(Array(moved.suffix(2)), Array(original.suffix(2)), "Zoomed drag preserves size")
         app.buttons["Undo"].tap(); ready(); XCTAssertEqual(region.value as? String, before)
         let adjusted = pixels()
         app.buttons["finalPreview"].tap()
