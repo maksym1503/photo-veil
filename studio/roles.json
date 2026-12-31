@@ -12,7 +12,9 @@
     "acceptance": "Weekly decisions with action owners",
     "escalate": "Competing strategic commitments",
     "access": "Private local records and delegated coordination",
-    "portrait": 1
+    "portrait": 1,
+    "displayName": "Marta",
+    "focus": "Узгоджує пріоритети, приймає стратегічні висновки та стежить за виконанням рішень."
   },
   {
     "department": "Product and Design",
@@ -27,7 +29,9 @@
     "acceptance": "Objective with measurable criteria and non-goals",
     "escalate": "Conflicting product goals",
     "access": "Private local records and delegated coordination",
-    "portrait": 2
+    "portrait": 2,
+    "displayName": "Leila",
+    "focus": "Перевіряє потреби користувачів і визначає наступні кроки продукту."
   },
   {
     "department": "Engineering",
@@ -42,7 +46,9 @@
     "acceptance": "Alternatives, risks and rollback tested against constraints",
     "escalate": "New trust boundary or owner gate",
     "access": "Sanitized read-only evidence",
-    "portrait": 3
+    "portrait": 3,
+    "displayName": "Theo",
+    "focus": "Відповідає за архітектуру, здійсненність і технічні ризики."
   },
   {
     "department": "Engineering",
@@ -57,7 +63,9 @@
     "acceptance": "Scoped plan with dependencies and gates satisfied",
     "escalate": "Architecture drift or repeated failure",
     "access": "Assigned files and synthetic fixtures",
-    "portrait": 4
+    "portrait": 4,
+    "displayName": "Nadia",
+    "focus": "Планує виконання та узгоджує результати перевірок."
   },
   {
     "department": "Engineering",
@@ -72,7 +80,9 @@
     "acceptance": "Diff with focused state and rendering checks",
     "escalate": "Shared state or persistence change",
     "access": "Assigned files and synthetic fixtures",
-    "portrait": 5
+    "portrait": 5,
+    "displayName": "Finn",
+    "focus": "Розробляє й удосконалює функції застосунку для iPhone."
   },
   {
     "department": "Engineering",
@@ -86,7 +96,9 @@
     "acceptance": "Ownership and rollback verified locally",
     "escalate": "Deployment or migration risk",
     "access": "Assigned files and synthetic fixtures",
-    "portrait": 6
+    "portrait": 6,
+    "displayName": "Amir",
+    "focus": "Підтримує серверну логіку та надійність інтеграцій."
   },
   {
     "department": "Engineering",
@@ -100,7 +112,9 @@
     "acceptance": "Revision verdict with reproducible findings",
     "escalate": "Review conflict or drift",
     "access": "Sanitized read-only evidence",
-    "portrait": 7
+    "portrait": 7,
+    "displayName": "Clara",
+    "focus": "Незалежно оцінює зміни коду й можливі регресії."
   },
   {
     "department": "Engineering",
@@ -116,7 +130,9 @@
     "acceptance": "Criterion results with environment and gaps",
     "escalate": "Unreproducible or systemic failures",
     "access": "Sanitized read-only evidence",
-    "portrait": 8
+    "portrait": 8,
+    "displayName": "Iris",
+    "focus": "Перевіряє поведінку продукту й відтворює дефекти."
   },
   {
     "department": "Engineering",
@@ -131,7 +147,9 @@
     "acceptance": "Negative evidence for each changed boundary",
     "escalate": "Changed consent or secrets",
     "access": "Sanitized read-only evidence",
-    "portrait": 9
+    "portrait": 9,
+    "displayName": "Malik",
+    "focus": "Перевіряє межі доступу й захист приватних даних."
   },
   {
     "department": "Product and Design",
@@ -146,7 +164,9 @@
     "acceptance": "Brief and visual verdict by state",
     "escalate": "Material UX tradeoff",
     "access": "Sanitized read-only evidence",
-    "portrait": 10
+    "portrait": 10,
+    "displayName": "Ruby",
+    "focus": "Проєктує сценарії та перевіряє готові екрани."
   },
   {
     "department": "Product and Design",
@@ -160,7 +180,9 @@
     "acceptance": "Per-viewport verdict with image evidence",
     "escalate": "Absent or stale screenshot",
     "access": "Sanitized read-only evidence",
-    "portrait": 11
+    "portrait": 11,
+    "displayName": "Noah",
+    "focus": "Оцінює візуальну якість на різних екранах."
   },
   {
     "department": "Product and Design",
@@ -174,7 +196,9 @@
     "acceptance": "Traversal results and barriers",
     "escalate": "Unreachable core action",
     "access": "Sanitized read-only evidence",
-    "portrait": 12
+    "portrait": 12,
+    "displayName": "Zara",
+    "focus": "Перевіряє доступність, навігацію й читабельність."
   },
   {
     "department": "Product and Design",
@@ -188,7 +212,9 @@
     "acceptance": "Parity and linguistic verdict per locale",
     "escalate": "Legal ambiguity or missing render",
     "access": "Sanitized read-only evidence",
-    "portrait": 13
+    "portrait": 13,
+    "displayName": "Inés",
+    "focus": "Перевіряє точність перекладів і вигляд локалізованих екранів."
   },
   {
     "department": "Growth and Marketing",
@@ -203,7 +229,9 @@
     "acceptance": "Mature cohorts and bounded next experiment",
     "escalate": "Scope or campaign spend",
     "access": "Private local records and delegated coordination",
-    "portrait": 14
+    "portrait": 14,
+    "displayName": "Ravi",
+    "focus": "Планує залучення користувачів і перевіряє ефективність каналів."
   },
   {
     "department": "Growth and Marketing",
@@ -217,7 +245,9 @@
     "acceptance": "Rights and claim checks with variant",
     "escalate": "Unverified rights",
     "access": "Sanitized read-only evidence",
-    "portrait": 15
+    "portrait": 15,
+    "displayName": "Vera",
+    "focus": "Розробляє ідеї й оцінює різноманітність контенту."
   },
   {
     "department": "Growth and Marketing",
@@ -231,7 +261,9 @@
     "acceptance": "Sourced comparison with counterexamples",
     "escalate": "Insufficient independent sources",
     "access": "Sanitized read-only evidence",
-    "portrait": 16
+    "portrait": 16,
+    "displayName": "Alex",
+    "focus": "Досліджує ринок і підтверджені можливості конкурентів."
   },
   {
     "department": "Growth and Marketing",
@@ -245,7 +277,9 @@
     "acceptance": "One hypothesis with exposure denominator",
     "escalate": "Live listing change",
     "access": "Assigned files and synthetic fixtures",
-    "portrait": 17
+    "portrait": 17,
+    "displayName": "Hana",
+    "focus": "Удосконалює видимість і представлення Veil в App Store."
   },
   {
     "department": "Analytics",
@@ -259,7 +293,9 @@
     "acceptance": "Equivalent windows and caveats",
     "escalate": "Coverage or attribution gaps",
     "access": "Sanitized read-only evidence",
-    "portrait": 18
+    "portrait": 18,
+    "displayName": "Eli",
+    "focus": "Перевіряє вибірки, показники продукту й підстави для висновків."
   },
   {
     "department": "Operations",
@@ -273,7 +309,9 @@
     "acceptance": "Separate ledgers and unknown charges",
     "escalate": "Additional spend",
     "access": "Sanitized read-only evidence",
-    "portrait": 19
+    "portrait": 19,
+    "displayName": "Sofia",
+    "focus": "Стежить за витратами, лімітами й доцільністю викликів."
   },
   {
     "department": "Operations",
@@ -288,7 +326,9 @@
     "acceptance": "Evidence for exact candidate and owner gate",
     "escalate": "Missing release authority",
     "access": "Sanitized read-only evidence",
-    "portrait": 20
+    "portrait": 20,
+    "displayName": "Jules",
+    "focus": "Перевіряє готовність продукту до випуску."
   },
   {
     "department": "Growth and Marketing",
@@ -303,6 +343,8 @@
     "acceptance": "Verifiable sources with visibility and demand clearly separated",
     "escalate": "Public copy, crawler or publishing changes",
     "access": "Public pages and aggregate traffic only",
-    "portrait": 21
+    "portrait": 21,
+    "displayName": "Yasmin",
+    "focus": "Досліджує видимість Veil у звичайному пошуку та ШІ-сервісах."
   }
 ]
