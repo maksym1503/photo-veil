@@ -224,7 +224,7 @@ function person(i) {
   show(
     r.name,
     `<div class="profile">${face(r.name)}<div><small>${e(r.department)} · AI</small><h2>${e(r.displayName)}</h2><b>${e(r.name)}</b> ${tag(badge(r.name))} ${pill(profileType(r))}</div></div><p>${e(r.focus)}</p>
- ${last ? row("Останній результат", plainSummary(last.answer.recommendation || last.answer.finding || last.answer.report, 135)) : ""}
+ ${last ? row("Останній результат", plainSummary(last.answer.recommendation || last.answer.finding || last.answer.report, 135, last.role)) : ""}
  <button class="linebutton moreProfile" data-more-profile>Модель, внески й рішення ↓</button>
  <div class="tools">${[
    ["Ask", "ask"],
@@ -1589,11 +1589,11 @@ function businessTrend() {
   });
   return `<section class="reach"><div class="overline">Threads · 72h</div><div class="reachValue"><b>${num(cur.views)}</b>${diff == null ? "" : pill((diff > 0 ? "+" : "") + diff + "% за тиждень", diff > 0 ? "ok" : "")}</div><p>Перегляди за перші 72 години · ${num(cur.valid)} з ${num(cur.posts)} дописів</p>${trend(series)}<div class="axis"><span>${shortDay(series[0][0])}</span><span>${shortDay(cur.start)}</span><span>${shortDay(cur.end)}</span></div><small>${shortDay(cur.start)} – ${shortDay(cur.end)}${diff == null ? " · недостатнє покриття для порівняння" : " · попередній тиждень " + num(prev.views)} · ${num(cur.actions)} взаємодій</small></section>`;
 }
-function plainSummary(text, n) {
+function plainSummary(text, n, author) {
   const sentence = excerpt(text, n);
   return sentence.replace(
-    /^Схвалити (?:на рівні стратегії )?/i,
-    "Команда пропонує затвердити ",
+    /^Схвалити на рівні стратегії /i,
+    () => author + " пропонує закріпити в стратегії ",
   );
 }
 function overview() {
@@ -1602,9 +1602,10 @@ function overview() {
         m.status.toLowerCase() === "completed" &&
         m.calls.some((c) => c.stage === "resolution" && c.answer),
     ),
-    res = latest?.calls.find(
+    resolution = latest?.calls.find(
       (c) => c.stage === "resolution" && c.answer,
-    )?.answer,
+    ),
+    res = resolution?.answer,
     j = planJobs()[0],
     pending = inboxRows().filter((a) => !isPostponed(a)).length,
     all = allCalls(),
@@ -1647,7 +1648,7 @@ function overview() {
       ? "Незавершені завдання (" +
         failed.length +
         "). Перегляньте причину та доступні дії."
-      : plainSummary(message, 240) ||
+      : plainSummary(message, 240, resolution?.role) ||
         "Після першої наради тут з’явиться короткий висновок команди.";
   const missingMetrics = [
     "downloads",
