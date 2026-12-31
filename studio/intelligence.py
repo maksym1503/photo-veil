@@ -134,6 +134,25 @@ def research(db):
     store_signal(db, "inventory", result)
 
 
+def unresolved(runs):
+    # A pass on a different branch cannot clear the failure. Older snapshots
+    # without branch provenance remain history, not verified open incidents.
+    current = {}
+    for run in sorted(
+        runs, key=lambda r: (r["createdAt"], r["databaseId"]), reverse=True
+    ):
+        if not run.get("headBranch") or run["conclusion"] not in (
+            "failure",
+            "success",
+            "timed_out",
+            "action_required",
+        ):
+            continue
+        key = (run["workflowName"], run["headBranch"])
+        current.setdefault(key, run)
+    return [r["databaseId"] for r in current.values() if r["conclusion"] != "success"]
+
+
 def packet(db, kind, actions):
     sig = signals(db)
 
@@ -183,6 +202,8 @@ def packet(db, kind, actions):
     pending = {}
     recent = []
     for item in actions:
+        if kind == "daily" and item.get("kind") == "brief":
+            continue
         if item.get("duplicateOf") or item["status"] in ("Reviewed", "Rejected"):
             continue
         if item["disposition"] == "private brief" and item["status"] in (
@@ -278,6 +299,7 @@ def packet(db, kind, actions):
                 if gh
                 else None
             ),
+            unresolvedChecks=unresolved(gh["runs"]) if gh else None,
             failedInPeriod=(
                 [
                     x["databaseId"]

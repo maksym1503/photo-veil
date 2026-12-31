@@ -24,6 +24,52 @@ class CouncilTests(unittest.TestCase):
             enqueue(self.db, self.slot)
         (self.m,) = councils(self.db)
 
+    def test_daily_delta_ignores_routine_updates_and_resolved_checks(self):
+        from agenda import daily_changes
+        from intelligence import unresolved
+
+        run = dict(
+            createdAt="2026-12-30",
+            headBranch="feature",
+            workflowName="CI",
+            conclusion="failure",
+            databaseId=1,
+        )
+        passed = dict(run, createdAt="2026-12-31", conclusion="success", databaseId=2)
+        self.assertEqual(unresolved([run, passed]), [])
+        self.assertEqual(unresolved([run, dict(passed, headBranch="main")]), [1])
+        old = dict(
+            period=dict(captured="2026-12-30"),
+            growth=dict(health=dict(checked="old", published=3)),
+            operations=dict(unresolvedChecks=[1]),
+            previous=dict(actions=[], ownerRequests=[], decisions=["STALE"]),
+        )
+        current = dict(
+            old,
+            period=dict(captured="2026-12-31"),
+            growth=dict(health=dict(checked="new", published=3)),
+            operations=dict(unresolvedChecks=[], last50Failed=[1]),
+            business=dict(datedDaily=[["Apple", "2026-12-25", "sales", "PLN", 0]]),
+        )
+        old["business"] = {"datedDaily": []}
+        changes = daily_changes(current, old)
+        aged = ["Apple", "2026-12-28", "sales", "PLN", 2]
+        same = dict(business=dict(datedDaily=[aged]))
+        self.assertNotIn("business", daily_changes(current | same, old | same))
+        self.assertNotIn("growth", changes)
+        self.assertEqual(
+            changes["business"]["lateReports"], current["business"]["datedDaily"]
+        )
+        self.assertEqual(changes["operations"], dict(unresolvedChecks=[]))
+        steps = agenda("daily", changes)
+        self.assertEqual(len(steps), 3)
+        prompt = assignment(
+            steps[0],
+            dict(kind="daily", evidence=current, changes=changes, calls=[], backlog=[]),
+        )[0]
+        self.assertNotIn("STALE", prompt)
+        self.assertNotIn("last50Failed", prompt)
+
     def test_blind_then_challenge(self):
         m = self.m
         self.assertEqual(

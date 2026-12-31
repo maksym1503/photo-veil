@@ -4,8 +4,8 @@ import datetime as dt
 import subprocess
 import json
 from actions import get, put, resolve, reference_conflict
-from agenda import agenda, assignment, check, proposals
-from inference import capacity, execute, preflight, route, limits
+from agenda import agenda, assignment, daily_changes, proposals
+from inference import answer_error, capacity, execute, preflight, route, limits
 from intelligence import packet
 from memory import ZONE, now, store_signal
 from specialist import catalog
@@ -103,6 +103,20 @@ def progress(db, slot=None):
             m.update(
                 evidence=packet(db, m["kind"], get(db, "actions", [])), started=now()
             )
+            if m["kind"] == "daily":
+                prior = next(
+                    (
+                        x["evidence"]
+                        for x in all_runs
+                        if x["kind"] == "daily"
+                        and x["status"] == "Completed"
+                        and x["id"] < m["id"]
+                        and x.get("evidence")
+                    ),
+                    None,
+                )
+                m["changes"] = daily_changes(m["evidence"], prior)
+                m["agenda"] = agenda("daily", m["changes"])
         step = m["agenda"][len(done)]
         failures = sum(
             1 for c in m["calls"] if c["index"] == len(done) and c["status"] == "Failed"
@@ -111,6 +125,18 @@ def progress(db, slot=None):
         if selection["status"] != "ready":
             return stop("Blocked", selection["status"])
         prompt, spec, task, fields = assignment(step, m)
+        if failures:
+            last = next(
+                c
+                for c in reversed(m["calls"])
+                if c["index"] == len(done) and c["status"] == "Failed"
+            )
+            if last.get("invalid"):
+                prompt += (
+                    "\nCorrect the previous contract violation: "
+                    + last["reason"]
+                    + ". Return a complete response."
+                )
         call = dict(
             step | selection,
             index=len(done),
@@ -133,15 +159,30 @@ def progress(db, slot=None):
         except (ValueError, TypeError, OSError, KeyError, subprocess.SubprocessError):
             return stop("Blocked", "Unknown execution outcome. Reconcile intent.")
         call.update(receipt)
-        if not error and (
-            not check(answer, spec)
-            or step["stage"] == "resolution"
-            and (
-                not answer["decisions"]
-                or any(reference_conflict(d) for d in answer["decisions"])
-            )
-        ):
-            error = "Invalid contribution"
+        issue = answer_error(answer, spec) if not error else None
+        if not error and not issue and step["stage"] == "resolution":
+            if (
+                sum(
+                    len(json.dumps(answer[k], ensure_ascii=False))
+                    for k in ("report", "dissent", "plan30", "experimentReason")
+                )
+                > 24500
+            ):
+                issue = "report, dissent, plan30, experimentReason — скоротіть сукупний запис журналу до 24 000 символів JSON"
+            elif m["kind"] != "daily" and not answer["decisions"]:
+                issue = "decisions — у стратегічному звіті потрібне рішення"
+            elif any(reference_conflict(d) for d in answer["decisions"]):
+                issue = "ownerRequest — перевірте зв’язок рішення з повноваженнями"
+            elif m.get("changes") and answer["focus"] != "hold":
+                issue = "focus — для щоденної наради оберіть hold"
+        if issue or error == "Malformed contribution":
+            error = issue or "Неможливо прочитати JSON відповіді"
+            call.update(status="Failed", reason=error, invalid=True)
+            if not failures and receipt.get("session") and receipt.get("usage"):
+                count += 1
+                m.update(status="Waiting", reason=error)
+                save(db, m)
+                continue
         if error:
             call.update(
                 status="Deferred" if error == "Resource limit" else "Failed",

@@ -107,6 +107,50 @@ def route(role, stage, available, failures=0):
     )
 
 
+def answer_error(value, schema, path=""):
+    # Validate exactly the same bounded subset sent to the structured-output provider.
+    kind = schema["type"]
+    if kind == "object":
+        if type(value) is not dict:
+            return f"{path or 'result'} — очікувався об’єкт"
+        for key in schema["required"]:
+            if key not in value:
+                return f"{path}{key} — немає обов’язкового поля"
+        if value.keys() - schema["properties"].keys():
+            return f"{path or 'result'} — зайві поля"
+        for key, prop in schema["properties"].items():
+            if key in value:
+                err = answer_error(
+                    value[key],
+                    prop,
+                    (path + "." if path and not path.endswith(".") else path) + key,
+                )
+                if err:
+                    return err
+    elif kind == "array":
+        if type(value) is not list or len(value) > schema["maxItems"]:
+            return f"{path} — очікується список до {schema['maxItems']} пунктів"
+        for i, v in enumerate(value):
+            err = answer_error(v, schema["items"], f"{path}[{i}].")
+            if err:
+                return err
+    elif kind == "integer":
+        if type(value) is not int or value not in schema["enum"]:
+            return f"{path} — число поза дозволеним переліком"
+    elif (
+        type(value) is not str
+        or not value.strip()
+        or "\x00" in value
+        or any(0xD800 <= ord(c) <= 0xDFFF for c in value)
+    ):
+        return f"{path} — потрібен непорожній коректний текст"
+    elif "enum" in schema and value not in schema["enum"]:
+        return f"{path} — недопустимий варіант"
+    elif "maxLength" in schema and len(value) > schema["maxLength"]:
+        return f"{path} — {len(value)} символів, дозволено {schema['maxLength']}"
+    return None
+
+
 def execute(prompt, schema, selection):
     with tempfile.TemporaryDirectory() as tmp:
         spec = Path(tmp) / "format.json"

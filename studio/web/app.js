@@ -41,10 +41,10 @@ const e = (v) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
-const num = (n) => (n == null ? "—" : Number(n).toLocaleString("en-US"));
+const num = (n) => (n == null ? "—" : Number(n).toLocaleString("uk-UA"));
 const date = (v) =>
   v
-    ? new Date(v).toLocaleString("en-GB", {
+    ? new Date(v).toLocaleString("uk-UA", {
         timeZone: "Europe/Warsaw",
         month: "short",
         day: "numeric",
@@ -112,7 +112,7 @@ function plot(values, label) {
     y = (n) => 154 - (136 * n) / top;
   let art = "";
   for (const n of [0, top / 2, top])
-    art += `<line x1="36" x2="506" y1="${y(n)}" y2="${y(n)}"/><text x="0" y="${y(n) + 4}">${Intl.NumberFormat("en", { notation: "compact" }).format(n)}</text>`;
+    art += `<line x1="36" x2="506" y1="${y(n)}" y2="${y(n)}"/><text x="0" y="${y(n) + 4}">${Intl.NumberFormat("uk-UA", { notation: "compact" }).format(n)}</text>`;
   let points = "";
   values.forEach(([day, n], i) => {
     if (n != null)
@@ -121,7 +121,7 @@ function plot(values, label) {
       (i % Math.ceil(values.length / 5) === 0 && i < values.length - 2) ||
       i === values.length - 1
     )
-      art += `<text x="${x(i)}" y="181" text-anchor="middle">${e(day.slice(5).replace("-", "/"))}</text>`;
+      art += `<text x="${x(i)}" y="181" text-anchor="middle">${e(day.slice(5).split("-").reverse().join("."))}</text>`;
   });
   if (values.every((r) => r[1] != null))
     art += `<path class="fill" d="${points}L506 154H36Z"/>`;
@@ -155,76 +155,183 @@ function evidence(x) {
   return `<div class="hint"><h3>${e(x.role)} · ${e(x.stage)}</h3><p>${e(x.evidence)}</p>${x.dependencies?.length ? `<small>Depends on ${e(x.dependencies.join(" · "))}</small>` : ""}<p>${e(x.kind)} · ${e(x.actor)} · ${e(x.observed)} / ${e(x.effort)} · ${num(x.seconds)}s session</p><small>${e(x.rationale)} · Requested ${e(x.requested)} · ${date(x.at)}</small>${x.digest ? `<small>Revision ${e(x.digest)}</small>` : ""}${x.finding ? `<p>${e(x.finding)}</p>` : ""}</div>`;
 }
 const current = () => D.task.find((x) => x.id === taskId) || D.task.at(-1);
+function engineeringState() {
+  const known = runs.find(
+    (x) => x.workflowName === "Veil PR Gate" && x.headBranch === "main",
+  );
+  if (!known || D.signals.github?.error)
+    return {
+      title: "Потрібні свіжі дані перевірок",
+      detail: "Оновіть зведення перед висновками про готовність змін.",
+    };
+  if (known.conclusion === "success")
+    return {
+      title: "Перевірки пройдено",
+      detail:
+        "Автоматичні перевірки завершено успішно. Реліз застосунку залишається окремим рішенням.",
+    };
+  if (known.status !== "completed")
+    return {
+      title: "Зміни проходять перевірку",
+      detail: "Дочекайтеся результату, перш ніж планувати випуск.",
+    };
+  return {
+    title: "Потрібна увага інженерів",
+    detail:
+      "Перевірити причину зупинки й вплив на користувача до наступного випуску.",
+  };
+}
 function engineering() {
+  const state = engineeringState(),
+    prs = gh.pr || [],
+    merged = gh.merged || [],
+    recent = merged.filter((x) => x.mergedAt.slice(0, 10) >= daysAgo(6)),
+    checks = runs.slice(0, 12).reverse(),
+    done = D.task.filter((t) =>
+      D.event.some(
+        (v) =>
+          v.task === t.id && v.stage === "closure" && v.outcome === "COMPLETED",
+      ),
+    ),
+    proof = (t) =>
+      D.event.filter(
+        (x) =>
+          x.task === t.id &&
+          ["design", "review", "qa", "privacy", "language", "cto"].includes(
+            x.stage,
+          ),
+      ),
+    version = signal("versions")?.find(
+      (v) => v.state === "READY_FOR_SALE",
+    )?.version;
   return (
     head(
       "Engineering",
-      "No release or merge authority is inferred from these checks.",
+      "Готовність продукту та результати роботи",
       action("factory", "View workflow"),
     ) +
+    `<div class="executive"><section><div class="overline">Veil · ${e(version || "iOS")}</div><h2>${e(state.title)}</h2><p>${e(state.detail)}</p><small>За даними GitHub · ${date(D.signals.github?.at)}</small></section>
+ <div class="checks"><div class="overline">Останні перевірки · усі гілки</div><div class="runStrip">${checks.map((r) => `<a class="${r.conclusion === "success" ? "passed" : r.conclusion ? "stopped" : "pending"}" href="https://github.com/maksym1503/photo-veil/actions/runs/${Number(r.databaseId)}" aria-label="${e(r.workflowName)} · ${date(r.createdAt)} · ${e(r.conclusion || r.status)}" title="${date(r.createdAt)} · ${e(r.conclusion || r.status)}">${r.conclusion === "success" ? "✓" : r.conclusion ? "!" : "…"}</a>`).join("")}</div><p>${checks.filter((r) => r.conclusion === "success").length} з ${checks.length} успішних · від старих до нових</p><small>Історичні помилки не означають, що проблема триває.</small></div></div>` +
+    stats([
+      ["Завершені завдання", done.length, "За журналом студії", "check"],
+      [
+        "Зміни за 7 днів",
+        gh.merged ? recent.length : null,
+        "Прийнято командою",
+        "engineering",
+      ],
+      [
+        "На розгляді",
+        gh.pr ? prs.length : null,
+        "Відкриті пропозиції",
+        "decisions",
+      ],
+      ["Версія в App Store", version, "App Store", "box"],
+    ]) +
     pair(
       box(
-        "Pull requests",
-        (gh.pr || [])
-          .map((x) =>
-            row(
-              "#" + x.number + " " + x.title,
-              date(x.updatedAt),
-              `<a class="link" href="https://github.com/maksym1503/photo-veil/pull/${Number(x.number)}">GitHub ↗</a>`,
-            ),
-          )
-          .join(""),
+        "Що завершено",
+        done
+          .slice(-4)
+          .reverse()
+          .map((t) => {
+            const result = D.decision.findLast((d) => d.id === t.id)?.outcome,
+              evidence = proof(t).filter((v) => v.outcome === "APPROVED");
+            return `<div class="workItem"><b>${e(t.title)}</b><p>${e(excerpt(result || t.objective, 190))}</p><div class="tools">${people(evidence.map((x) => x.role))}${btn("Перебіг роботи", `data-replay="${e(t.id)}"`)}</div></div>`;
+          })
+          .join("") || "Немає записів про завершення.",
       ),
       box(
-        "CI history",
-        runs
-          .slice(0, 5)
-          .map((x) =>
-            row(
-              x.workflowName,
-              x.headSha.slice(0, 8) + " · " + date(x.createdAt),
-              verdict(x.conclusion || x.status),
-            ),
-          )
-          .join(""),
+        "На що звернути увагу",
+        row(
+          !gh.pr
+            ? "Оновити перелік пропозицій"
+            : prs.length
+              ? "Оцінити відкриті пропозиції"
+              : "Нових пропозицій немає",
+          !gh.pr
+            ? "Дані GitHub недоступні."
+            : prs.length
+              ? "Зіставити цінність змін із поточними пріоритетами. Відкриті пропозиції ще не діють у продукті."
+              : "Після наступного оновлення перевірити результат за показниками Apple.",
+        ) +
+          D.task
+            .filter((t) => !done.includes(t))
+            .map((t) => row(t.title, excerpt(t.objective)))
+            .join("") +
+          (planJobs()[0] ? opportunities(planJobs()[0], 2) : "") +
+          link("decisions", "Decision journal"),
       ),
       true,
     ) +
     box(
-      "Features & acceptance",
-      D.task.map((x) => row(x.title, x.criteria, pill(x.route.tier))).join("") +
-        D.event
-          .filter((x) =>
-            ["design", "review", "qa", "privacy", "language", "cto"].includes(
-              x.stage,
-            ),
-          )
+      "Деталі перевірок",
+      expand(
+        "Відкриті пропозиції · " + prs.length,
+        prs
           .map((x) =>
-            expand(
-              x.role + " · " + x.task + " · " + x.outcome,
-              portrait(x.role) + evidence(x),
+            row(
+              x.title,
+              "#" + x.number + " · " + date(x.updatedAt),
+              `<a class="link" href="https://github.com/maksym1503/photo-veil/pull/${Number(x.number)}">GitHub ↗</a>`,
             ),
           )
           .join(""),
-    ) +
-    box(
-      "Local render evidence",
-      `<div class="shots">${D.images.map((f) => `<a href="/evidence/${e(f)}"><img loading="lazy" alt="${e(f)}" src="/evidence/${e(f)}"></a>`).join("")}</div>`,
-    ) +
-    box(
-      "Architecture decisions",
-      D.adrs
-        .map((a) =>
-          row(
-            a.title,
-            "",
-            `<a class="link" href="https://github.com/maksym1503/photo-veil/blob/${encodeURIComponent(D.revision)}/Documentation/Engineering/Decisions/${encodeURIComponent(a.name)}.md">Git ↗</a>`,
-          ),
-        )
-        .join(""),
+      ) +
+        expand(
+          "Історія перевірок",
+          runs
+            .map((x) =>
+              row(
+                x.workflowName,
+                x.headSha.slice(0, 8) + " · " + date(x.createdAt),
+                verdict(x.conclusion || x.status),
+              ),
+            )
+            .join(""),
+        ) +
+        expand(
+          "Критерії та незалежні висновки",
+          D.task
+            .slice()
+            .reverse()
+            .map((t) =>
+              expand(
+                t.title,
+                row(t.id, t.criteria, pill(t.route.tier)) +
+                  proof(t)
+                    .reverse()
+                    .map((x) =>
+                      expand(
+                        x.role + " · " + x.outcome,
+                        portrait(x.role) + evidence(x) + images(x),
+                      ),
+                    )
+                    .join(""),
+              ),
+            )
+            .join(""),
+        ) +
+        expand(
+          "Знімки інтерфейсу",
+          `<div class="shots">${D.images.map((f) => `<a href="/evidence/${e(f)}"><img loading="lazy" alt="${e(f)}" src="/evidence/${e(f)}"></a>`).join("")}</div>`,
+        ) +
+        expand(
+          "Архітектурні рішення",
+          D.adrs
+            .map((a) =>
+              row(
+                a.title,
+                "",
+                `<a class="link" href="https://github.com/maksym1503/photo-veil/blob/${encodeURIComponent(D.revision)}/Documentation/Engineering/Decisions/${encodeURIComponent(a.name)}.md">Git ↗</a>`,
+              ),
+            )
+            .join(""),
+        ),
     )
   );
 }
+
 function models() {
   const usage = signal("usage") || [],
     total = (k) =>
@@ -252,147 +359,154 @@ function models() {
         })
         .reduce((a, b) => a + b[1], 0);
   return (
-    head(
-      "AI & resources",
-      "Local sessions by start date · 30-day scan · cached input is included in input",
+    head("AI & resources", "Використання ресурсів та запас для вашої роботи") +
+    resourceDashboard() +
+    expand(
+      "Локальні сеанси · 30 днів",
+      stats([
+        [
+          "Input tokens",
+          num(total("input_tokens")),
+          "Observed sessions",
+          "models",
+        ],
+        [
+          "Cached input",
+          num(total("cached_input_tokens")),
+          "Subset of input",
+          "box",
+        ],
+        [
+          "Output tokens",
+          num(total("output_tokens")),
+          "Includes reasoning",
+          "engineering",
+        ],
+        ["Lab reservations", num(reserved), "of 950 Neurons · UTC", "growth"],
+      ]),
     ) +
-    stats([
-      [
-        "Input tokens",
-        num(total("input_tokens")),
-        "Observed sessions",
-        "models",
-      ],
-      [
-        "Cached input",
-        num(total("cached_input_tokens")),
-        "Subset of input",
-        "box",
-      ],
-      [
-        "Output tokens",
-        num(total("output_tokens")),
-        "Includes reasoning",
-        "engineering",
-      ],
-      ["Lab reservations", num(reserved), "of 950 Neurons · UTC", "growth"],
-    ]) +
-    consumption() +
-    resources() +
-    pair(
-      box(
-        "Codex subscription",
-        Object.values(signal("windows") || {})
-          .map((w) =>
-            row(
-              w.windowDurationMins / 60 + " hour window",
-              "Resets " + date(w.resetsAt * 1000),
-              pill(w.usedPercent + "% used", "note"),
-            ),
-          )
-          .join("") +
-          stamp("windows") +
-          "<p>Remaining tokens, spend and exhaustion time unavailable.</p>",
-      ),
-      box(
-        "Separate budgets",
-        row("API consumption", "No API billing feed", pill("Unavailable")) +
-          row(
-            "Workers AI",
-            "Reserved units, actual usage unavailable",
-            pill(
-              reserved == null
-                ? "Unknown"
-                : Math.round((100 * reserved) / 950) + "% reserved",
-            ),
-          ) +
-          row(
-            "Additional recurring spend",
-            "No new paid services",
-            pill("$0", "ok"),
+    expand(
+      "Розподіл за моделями, нарадами й завданнями",
+      consumption() +
+        resources() +
+        pair(
+          box(
+            "Codex subscription",
+            Object.values(signal("windows") || {})
+              .map((w) =>
+                row(
+                  w.windowDurationMins / 60 + " hour window",
+                  "Resets " + date(w.resetsAt * 1000),
+                  pill(w.usedPercent + "% used", "note"),
+                ),
+              )
+              .join("") +
+              stamp("windows") +
+              "<p>Remaining tokens, spend and exhaustion time unavailable.</p>",
           ),
-      ),
-      true,
-    ) +
-    box(
-      "Session totals by start day",
-      plot(days, "tokens") +
-        row(
-          "Seven days · " + num(week(0)),
-          "Previous seven · " + num(week(7)) + " · observed sessions only",
+          box(
+            "Separate budgets",
+            row("API consumption", "No API billing feed", pill("Unavailable")) +
+              row(
+                "Workers AI",
+                "Reserved units, actual usage unavailable",
+                pill(
+                  reserved == null
+                    ? "Unknown"
+                    : Math.round((100 * reserved) / 950) + "% reserved",
+                ),
+              ) +
+              row(
+                "Additional recurring spend",
+                "No new paid services",
+                pill("$0", "ok"),
+              ),
+          ),
+          true,
         ) +
-        row(
-          "Escalations / failed assignments",
-          "Recorded events only. Provider call failures unavailable.",
-          pill(
-            D.event.filter((x) => x.outcome === "ESCALATED").length +
-              " / " +
-              D.event.filter((x) => x.outcome === "FAILED").length,
-          ),
-        ),
-    ) +
-    box(
-      "Usage by assignment",
-      usage
-        .map((u) => {
-          const ev = D.event.filter((x) => x.session === u.session);
-          return row(
-            (ev[0]?.role || u.role) + " · " + u.model + " / " + u.effort,
-            [...new Set(ev.map((x) => x.task))].join(", ") +
-              " · " +
-              date(u.start) +
-              " · " +
-              u.session +
-              " · " +
-              num(u.cached_input_tokens) +
-              " cached",
-            pill(
-              num(u.input_tokens) + " in · " + num(u.output_tokens) + " out",
+        box(
+          "Session totals by start day",
+          plot(days, "tokens") +
+            row(
+              "Seven days · " + num(week(0)),
+              "Previous seven · " + num(week(7)) + " · observed sessions only",
+            ) +
+            row(
+              "Escalations / failed assignments",
+              "Recorded events only. Provider call failures unavailable.",
+              pill(
+                D.event.filter((x) => x.outcome === "ESCALATED").length +
+                  " / " +
+                  D.event.filter((x) => x.outcome === "FAILED").length,
+              ),
             ),
-          );
-        })
-        .join("") +
-        "<small>Shared sessions are counted once. Task splits unavailable for shared work.</small>",
-    ) +
-    box(
-      "Visible catalog",
-      Object.entries(signal("catalog") || {})
-        .map(([m, levels]) => row(m, levels.join(" · ")))
-        .join(""),
-      stamp("catalog"),
-    ) +
-    box(
-      "Configured assignments",
-      Object.entries(D.pins)
-        .map(([k, v]) => row(k, v))
-        .join(""),
-    ) +
-    box(
-      "Lab ledger",
-      history
-        .slice(0, 14)
-        .map((r) =>
-          row(
-            r.day + " · " + r.model,
-            num(r.accepted) +
-              " accepted · " +
-              num(r.declined) +
-              " declined · " +
-              num(r.input) +
-              " in / " +
-              num(r.output) +
-              " out",
-            pill(r.reserved + " reserved"),
-          ),
-        )
-        .join(""),
+        ) +
+        box(
+          "Usage by assignment",
+          usage
+            .map((u) => {
+              const ev = D.event.filter((x) => x.session === u.session);
+              return row(
+                (ev[0]?.role || u.role) + " · " + u.model + " / " + u.effort,
+                [...new Set(ev.map((x) => x.task))].join(", ") +
+                  " · " +
+                  date(u.start) +
+                  " · " +
+                  u.session +
+                  " · " +
+                  num(u.cached_input_tokens) +
+                  " cached",
+                pill(
+                  num(u.input_tokens) +
+                    " in · " +
+                    num(u.output_tokens) +
+                    " out",
+                ),
+              );
+            })
+            .join("") +
+            "<small>Shared sessions are counted once. Task splits unavailable for shared work.</small>",
+        ) +
+        box(
+          "Visible catalog",
+          Object.entries(signal("catalog") || {})
+            .map(([m, levels]) => row(m, levels.join(" · ")))
+            .join(""),
+          stamp("catalog"),
+        ) +
+        box(
+          "Configured assignments",
+          Object.entries(D.pins)
+            .map(([k, v]) => row(k, v))
+            .join(""),
+        ) +
+        box(
+          "Lab ledger",
+          history
+            .slice(0, 14)
+            .map((r) =>
+              row(
+                r.day + " · " + r.model,
+                num(r.accepted) +
+                  " accepted · " +
+                  num(r.declined) +
+                  " declined · " +
+                  num(r.input) +
+                  " in / " +
+                  num(r.output) +
+                  " out",
+                pill(r.reserved + " reserved"),
+              ),
+            )
+            .join(""),
+        ),
     )
   );
 }
 // Escape all untrusted text first. Only two inline report conventions are supported.
 function report(text) {
   return e(text)
-    .replace(/^# (.+)$/gm, "<h3>$1</h3>")
+    .replace(/^#{1,6} (.+)$/gm, "<h3>$1</h3>")
     .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
 }
 let councilId = null;
@@ -659,7 +773,10 @@ function discover() {
   if (!d) return "";
   const m = D.councils.find((m) => m.backlog.length);
   return (
-    (m ? box("Prioritized product backlog", backlog(m), pill(m.id)) : "") +
+    strategyPlans() +
+    (m
+      ? box("Prioritized product backlog", backlog(m), pill(date(m.started)))
+      : "") +
     box(
       "Product inventory",
       "<p>Source and documentation checks · " +
@@ -931,6 +1048,7 @@ function render() {
 function show(title, body) {
   $("detailtitle").textContent = title;
   $("body").innerHTML = body;
+  $("detail").scrollTop = 0;
   applyFounder();
   if (!$("detail").open) $("detail").showModal();
 }
@@ -951,8 +1069,8 @@ function search() {
         .join("") +
         D.roles
           .map((r, i) =>
-            hit(r.name)
-              ? `<button class="navbutton" data-person="${i}">${e(r.name)}</button>`
+            hit(r.name + " " + r.displayName)
+              ? `<button class="navbutton" data-person="${i}">${e(r.displayName)} · ${e(r.name)}</button>`
               : "",
           )
           .join("") || "<p>No matches</p>";

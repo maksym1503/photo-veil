@@ -74,6 +74,12 @@ const { chromium } = require("playwright"),
           "overflow " + name,
         );
         if (process.env.STUDIO_CAPTURE) {
+          // A route change can finish before the local portraits have decoded.
+          await page
+            .locator("img.face")
+            .evaluateAll((images) =>
+              Promise.all(images.map((img) => img.decode())),
+            );
           const image = await page.screenshot({
             path: path.join(
               process.env.STUDIO_CAPTURE,

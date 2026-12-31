@@ -114,7 +114,7 @@ function portrait(name, kind = "") {
 }
 function face(name) {
   let r = registry(name);
-  return `<img class="face" alt="" src="${r ? "/avatars/" + r.portrait + ".webp" : "/founder.svg"}">`;
+  return `<img class="face" decoding="sync" alt="" src="${r ? "/avatars/" + r.portrait + ".webp" : "/founder.svg"}">`;
 }
 function people(names) {
   return `<div class="people">${uniq(names)
@@ -193,7 +193,7 @@ const ownerButton = (
   );
 function profileTile(r, large = false) {
   let status = badge(r.name);
-  return `<button data-person="${D.roles.indexOf(r)}" class="member ${large ? "large" : ""}"><span class="portrait">${face(r.name)}<i class="presence ${running(status) ? "now" : canceled(status) ? "down" : ""}"></i></span><span><b>${e(r.name)}</b><small>${e(pins(r).split(" · ")[0].replace(/^gpt-/i, ""))} · ${e(status)}</small>${large ? "<small>" + e(profileType(r)) + "</small>" : ""}</span></button>`;
+  return `<button data-person="${D.roles.indexOf(r)}" class="member ${large ? "large" : ""}"><span class="portrait">${face(r.name)}<i class="presence ${running(status) ? "now" : canceled(status) ? "down" : ""}"></i></span><span><b>${e(r.displayName)}</b><span class="roleName">${e(r.name)}</span><small>${e(pins(r).split(" · ")[0].replace(/^gpt-/i, ""))} · ${e(status)}</small>${large ? "<small>" + e(profileType(r)) + "</small>" : ""}</span></button>`;
 }
 function org() {
   const departments = group((r) => r.department, D.roles),
@@ -202,7 +202,7 @@ function org() {
  <div class="orgpad" tabindex="0" aria-label="Organization. Drag or use arrow keys to pan"><div class="orgtree">
  <div class="orgtop"><button data-founder class="chief">${face("Maksym")}<span><b>Maksym</b><small>CEO & Founder</small></span></button><span class="stem"></span>
  ${profileTile(D.roles[0])}</div>
- <div class="branches ${teams.length === 1 ? "one" : ""}">${teams.map(([d, rs]) => `<section class="branch"><button class="branchTitle" aria-expanded="${!collapsed.has(d)}" data-dept="${e(d)}">${e(d)}<small>${rs.length} ${collapsed.has(d) ? "＋" : "−"}</small></button>${collapsed.has(d) ? "" : rs.map((r) => (r.name === "Studio Director" ? `<p>${e(r.authority)}</p>` : profileTile(r))).join("")}</section>`).join("")}</div>
+ <div class="branches ${teams.length === 1 ? "one" : ""}">${teams.map(([d, rs]) => `<section class="branch"><button class="branchTitle" aria-expanded="${!collapsed.has(d)}" data-dept="${e(d)}">${e(d)}<small>${rs.length} ${collapsed.has(d) ? "＋" : "−"}</small></button>${collapsed.has(d) ? "" : rs.map((r) => (r.name === "Studio Director" ? `<p>${e(r.focus)}</p>` : profileTile(r))).join("")}</section>`).join("")}</div>
  </div></div><div class="legend">${pill("Idle")} ${pill("Running", "note")} ${pill("Deferred or blocked", "warn")} Assigned profiles are defaults. Select a specialist for execution evidence.</div>`;
 }
 function gallery() {
@@ -223,7 +223,9 @@ function person(i) {
   );
   show(
     r.name,
-    `<div class="profile">${face(r.name)}<div><small>${e(r.department)}</small><h2>${e(r.name)}</h2>${tag(badge(r.name))} ${pill(profileType(r))}</div></div><p>${e(r.authority)}</p>
+    `<div class="profile">${face(r.name)}<div><small>${e(r.department)} · AI</small><h2>${e(r.displayName)}</h2><b>${e(r.name)}</b> ${tag(badge(r.name))} ${pill(profileType(r))}</div></div><p>${e(r.focus)}</p>
+ ${last ? row("Останній результат", plainSummary(last.answer.recommendation || last.answer.finding || last.answer.report, 135, last.role)) : ""}
+ <button class="linebutton moreProfile" data-more-profile>Модель, внески й рішення ↓</button>
  <div class="tools">${[
    ["Ask", "ask"],
    ["Assessment", "assessment"],
@@ -233,18 +235,32 @@ function person(i) {
  ]
    .map(([label, mode]) => ownerButton(label, r.name, mode))
    .join("")}</div>` +
-      row("Assigned profile", pins(r)) +
-      row(
-        "Last observed model",
-        observed
-          ? observed.observed + " · " + observed.effort
-          : "Serving model unavailable",
-      ) +
-      row(
-        "Meeting & command tokens",
-        calls.some((x) => x.usage)
-          ? num(sum(calls, totalTokens))
-          : "No usage reported",
+      `<div class="personStats">${[
+        ["Внески", calls.filter((c) => c.answer).length],
+        ["Рішення", decisions.length],
+        ["Схвалення", events.filter((x) => x.outcome === "APPROVED").length],
+      ]
+        .map(([k, v]) => `<span><b>${v}</b>${k}</span>`)
+        .join("")}</div>` +
+      '<div id="profile-work" tabindex="-1"></div>' +
+      expand(
+        "Модель і ресурси",
+        row("Assigned profile", pins(r)) +
+          row(
+            "Last observed model",
+            observed
+              ? observed.observed + " · " + observed.effort
+              : "Serving model unavailable",
+          ) +
+          row(
+            "Meeting & command tokens",
+            calls.some((x) => x.usage)
+              ? num(sum(calls, totalTokens))
+              : "No usage reported",
+          ) +
+          "<p>" +
+          e(routeText(last?.tier)) +
+          "</p>",
       ) +
       expand(
         "Responsibilities & skills",
@@ -292,10 +308,10 @@ function images(x) {
     .join(" ");
 }
 function callLink(c) {
-  return `<button class="linebutton" data-source="${e(c.source)}" data-idx="${c.index}"><b>${e(c.subject)}</b><small>${date(c.at)} · ${e(stageName[c.stage] || c.stage)} · ${e(c.status)}</small></button>`;
+  return `<button class="linebutton" data-source="${e(c.source)}" data-idx="${c.index}"><b>${e(subject(c.subject))}</b><small>${date(c.at)} · ${e(stageName[c.stage] || c.stage)} · ${e(c.status)}</small></button>`;
 }
 function jobLink(j) {
-  return `<button class="linebutton" data-job="${e(j.id)}"><b>${e(titleText(j.text))}</b><small>${date(j.created)} · ${e(j.results.length)} / ${j.sequence.length} · ${e(j.status)}</small></button>`;
+  return `<button class="linebutton" data-job="${e(j.id)}"><b>${e(subject(j.text))}</b><small>${date(j.created)} · ${j.results.filter((c) => c.answer).length} / ${j.sequence.length} · ${e(j.status)}</small></button>`;
 }
 function handoffs() {
   const finished = roomItems().find(
@@ -310,14 +326,15 @@ function handoffs() {
     ["resolution", "Resolution"],
   ];
   return box(
-    "Last recorded handoff",
+    "Остання передача роботи",
     '<div class="handoffs">' +
       stages
         .map(([k, label]) => {
           const roles = finished.calls
             .filter((c) => c.stage === k && c.answer)
             .map((c) => c.role);
-          return "<div><small>" + label + "</small>" + people(roles) + "</div>";
+          const done = finished.calls.filter((c) => c.stage === k && c.answer);
+          return `<div><small>${label} · ${done.length}</small>${people(roles)}<div class="phaseLinks">${done.map((c) => `<button data-source="${e(finished.id)}" data-idx="${finished.calls.indexOf(c)}">${e(alias(c.role))}</button>`).join(" · ")}</div></div>`;
         })
         .join(icon("arrow")) +
       "</div>",
@@ -328,7 +345,19 @@ function live() {
   let list = commandsList(),
     ongoing = list.filter((j) => active(j.status)),
     meetings = D.councils.filter((m) => active(m.status)),
-    calls = allCalls().filter((x) => running(x.status) || canceled(x.status));
+    calls = allCalls().filter(
+      (x) =>
+        (running(x.status) || canceled(x.status)) &&
+        (ongoing.some((j) => j.id === x.source) ||
+          meetings.some((m) => m.id === x.source)) &&
+        !allCalls().some(
+          (c) =>
+            c.source === x.source &&
+            c.role === x.role &&
+            c.stage === x.stage &&
+            c.index > x.index,
+        ),
+    );
   return (
     `<div class="toolbar"><strong id="connection" role="status">${liveConnected ? "Connected" : "Offline"} · ${date(syncedAt)}</strong>${pill("5s refresh")}</div>` +
     (ongoing.length + meetings.length
@@ -344,6 +373,15 @@ function live() {
           calls.map((c) => contribution(c, false)).join(""),
         )
       : "") +
+    list
+      .filter((j) => j.status === "failed")
+      .map((j) =>
+        box(
+          "Потрібна увага",
+          jobLink(j) + row("Причина", failureText(j.reason)) + retryButton(j),
+        ),
+      )
+      .join("") +
     handoffs() +
     box("Command history", list.map(jobLink).join("") || "No commands yet") +
     box(
@@ -360,8 +398,10 @@ function live() {
 }
 function jobPanel(j) {
   return box(
-    titleText(j.text),
-    `<div class="tagline">${tag(j.status)} ${e(j.mode)} · ${date(j.created)} · ${num(sum(j.results, totalTokens))} reported tokens</div>${j.reason ? "<p>" + e(j.reason) + "</p>" : ""}` +
+    subject(j.text),
+    expand("Запит повністю", "<article>" + e(j.text) + "</article>") +
+      retryButton(j) +
+      `<div class="tagline">${tag(j.status)} ${e(j.mode)} · ${date(j.created)} · ${num(sum(j.results, totalTokens))} reported tokens</div>${j.reason ? "<p>" + e(failureText(j.reason)) + "</p>" : ""}` +
       `<div class="steps">${j.sequence
         .map((s, i) => {
           const c =
@@ -369,7 +409,7 @@ function jobPanel(j) {
             j.results.findLast(
               (x) => x.role === s.name && x.stage === s.stage && !x.answer,
             );
-          return `<div class="stage ${running(c?.status) ? "working" : ""}" data-step="${e(j.id)}-${i}">${portrait(s.name)}<div><b>${e(s.name)}</b><small>${e(registry(s.name)?.authority)}</small><small>${e(stageName[s.stage])} · ${e(s.tier)} · ${e(s.model)} · ${e(s.effort)}</small><small>${s.stage === "analysis" ? "Independent assignment" : s.stage === "challenge" ? "After independent findings" : "After peer challenge"}</small></div>${tag(c?.status || "waiting")} ${c ? elapsed(c) : ""}</div>`;
+          return `<div class="stage ${running(c?.status) ? "working" : ""}" data-step="${e(j.id)}-${i}">${portrait(s.name)}<div><b>${e(s.name)}</b><small>${e(registry(s.name)?.focus)}</small><small>${e(stageName[s.stage])} · ${e(routeText(s.tier))} · ${e(s.model)} · ${e(s.effort)}</small><small>${s.stage === "analysis" ? "Independent assignment" : s.stage === "challenge" ? "After independent findings" : "After peer challenge"}</small></div>${tag(c?.status || "waiting")} ${c ? elapsed(c) : ""}</div>`;
         })
         .join("")}</div>` +
       j.results
@@ -380,8 +420,8 @@ function jobPanel(j) {
           ),
         )
         .join("") +
-      (j.results.at(-1)?.answer
-        ? `<article lang="uk"><h3>Рекомендація</h3>${e(j.results.at(-1).answer.recommendation)}</article>`
+      (j.status === "completed" && j.results.at(-1)?.answer
+        ? `<article lang="uk"><h3>Рекомендація</h3>${report(j.results.at(-1).answer.recommendation)}</article>`
         : "") +
       (j.transitions?.length
         ? expand("Перенесення", tree(j.transitions))
@@ -512,12 +552,12 @@ function contribution(c, actions = true) {
     .map((p) => expand(p.title, tree(p)))
     .join("");
   return `<section class="message ${c.stage === "challenge" ? "challenge" : c.stage === "resolution" ? "resolution" : ""}">
- <div class="byline">${portrait(c.role)}<div><strong>${e(c.role)}</strong><small>${date(c.at)} · ${e(c.requested || c.model || "Unreported")} · ${e(c.effort || "—")}</small></div>${pill(chip, c.stage === "resolution" ? "ok" : "note")}</div>
- <div class="messageBody" lang="uk">${a.finding ? "<p>" + e(a.finding) + "</p>" : ""}${a.report ? "<article>" + briefReport(a.report) + "</article>" : ""}${support}${proposal}
+ <div class="byline">${portrait(c.role)}<div><strong>${e(nameOf(c))}</strong><small>${date(c.at)} · ${e(c.requested || c.model || "Unreported")}</small></div>${pill(chip, c.stage === "resolution" ? "ok" : "note")}</div>
+ <div class="messageBody" lang="uk">${a.finding ? "<article>" + report(a.finding) + "</article>" : ""}${a.report ? "<article>" + briefReport(a.report) + "</article>" : ""}${support}${proposal}
  ${c.stage === "challenge" && peers.length ? expand("Попередні оцінки", peers.map((p) => `<div class="byline">${portrait(p.role)}<div><b>${e(p.role)}</b>${callLink(p)}</div></div>`).join("")) : ""}
- ${a.recommendation ? '<p class="recommend"><strong>Рекомендація</strong> ' + e(a.recommendation) + "</p>" : ""}
- ${a.uncertainty ? '<p class="limit"><strong>Межі висновку</strong> ' + e(a.uncertainty) + "</p>" : ""}
- ${a.dissent ? row("Розбіжності", a.dissent) : ""}${c.reason ? row("Execution", c.reason) : ""}
+ ${a.recommendation ? '<article class="recommend"><strong>Рекомендація</strong> ' + report(a.recommendation) + "</article>" : ""}
+ ${a.uncertainty ? '<article class="limit"><strong>Межі висновку</strong> ' + report(a.uncertainty) + "</article>" : ""}
+ ${a.dissent ? row("Розбіжності", a.dissent) : ""}${c.reason ? row("Стан виконання", failureText(c.reason)) : ""}
  ${a.marketing ? expand("Гіпотези", tree(a.marketing)) : ""}${a.briefs ? expand("Підготовлені матеріали", tree(a.briefs)) : ""}
  ${a.followups?.length ? expand("Пропозиції для CEO", tree(a.followups)) : ""}
  ${expand("Докази й виконання", row("Джерела", a.evidence || (c.source?.startsWith("cmd-") ? "Див. знімок даних" : c.fields?.join(" · ")) || "Не вказано") + row("Завдання", c.task) + row("Роль", registry(c.role)?.authority) + row("Routing", c.tier || "Not recorded") + row("Observed model", c.observed || "CLI did not attest a serving model") + row("Skills", c.skills?.join(", ") || "No invocation recorded") + row("Receipt", c.session || "Pending") + tree(c.usage || {}))}
@@ -565,10 +605,10 @@ function meetings() {
       ? box(
           "Висновок",
           resolution
-            ? `<article lang="uk">${resolution.report ? briefReport(resolution.report) : [resolution.finding, resolution.recommendation, resolution.uncertainty].map((t) => "<p>" + e(t) + "</p>").join("")}</article>` +
+            ? `<article lang="uk">${resolution.report ? briefReport(resolution.report) : report(resolution.finding) + expand("План і рекомендації", report(resolution.recommendation)) + expand("Докази й аналіз", report(resolution.evidence)) + expand("Межі висновків", report(resolution.uncertainty))}</article>` +
                 (resolution.plan30
                   ? expand(
-                      "План на 30 днів",
+                      m.changes ? "Наступна перевірка" : "План на 30 днів",
                       "<article>" + report(resolution.plan30) + "</article>",
                     )
                   : "") +
@@ -580,7 +620,7 @@ function meetings() {
                     )
                   : "") +
                 expand("Повний висновок із посиланнями", tree(resolution))
-            : `<p>${e(m.reason || "Нарада триває. Висновок директора ще не отримано.")}</p>`,
+            : `<p>${e(failureText(m.reason) || "Нарада триває. Висновок директора ще не отримано.")}</p>`,
           tag(m.status),
         )
       : roomView === "Full discussion"
@@ -611,7 +651,10 @@ function meetings() {
                 ? expand("Початкові рішення", tree(resolution.decisions))
                 : "") +
               (resolution?.plan30
-                ? expand("30 днів", report(resolution.plan30))
+                ? expand(
+                    m.changes ? "Наступна перевірка" : "30 днів",
+                    report(resolution.plan30),
+                  )
                 : ""),
           );
   return (
@@ -626,17 +669,24 @@ function meetings() {
       ]),
       m.id,
     )}</select>${btn("Show replay", `data-replay="${e(m.id)}"`)}</div>
+ ${extra ? '<p class="meetingSubject">' + e(subject(m.title)) + "</p>" : ""}
  <div class="meetinghead">${people(done.map((x) => x.role))}<div><b>${e(name(m))}</b><small>${uniq(done.map((x) => x.role)).length} participants · ${done.length} contributions · ${m.ended ? duration((Date.parse(m.ended) - Date.parse(m.started || m.queued)) / 1000) + " elapsed · " + duration(sum(calls, (c) => c.seconds)) + " active" : e(m.status)} · ${num(sum(calls, totalTokens))} tokens</small></div></div>
- ${extra ? '<p class="topicText">' + e(m.title) + "</p>" : ""}` +
+ ${extra ? expand("Початковий запит", "<article>" + e(m.title) + "</article>") + retryButton(commandsList().find((j) => j.id === m.id)) : ""}` +
     tabs(
       ["Executive summary", "Full discussion", "Decisions and follow-up"],
       roomView,
       "room",
     ) +
     `<div class="reader"><div>${panel}</div><div>${box("Participation", `<div class="tools">${ownerButton("Invite specialist", "", "assessment", m.id)}${ownerButton("Discuss", "", "discussion", m.id, "discuss")}${ownerButton("Request analysis", "", "opinion", m.id)}${ownerButton("Reconsider", "", "reconsider", m.id)}</div>`)}
- ${box("Timeline", calls.map((c) => `<div class="byline">${portrait(c.role)}<button class="linebutton" data-source="${e(m.id)}" data-idx="${c.index}"><strong>${e(c.role)}</strong><small>${e(stageName[c.stage])} · ${date(c.at)}</small></button></div>`).join(""))}
- ${box("Sources", expand("Знімок доказів", tree(m.evidence || {})) + expand("Історія збору даних", D.meeting.map((x) => row(x.title, x.date + " · " + x.source)).join("")))}</div></div>` +
+ ${box("Timeline", calls.map((c) => `<div class="byline">${portrait(c.role)}<button class="linebutton" data-source="${e(m.id)}" data-idx="${c.index}"><strong>${e(nameOf(c))}</strong><small>${e(c.answer ? stageName[c.stage] : c.status)} · ${date(c.at)}</small></button></div>`).join(""))}
+ ${box("Sources", (m.changes ? expand("Зміни від попередньої наради", tree(m.changes)) : "") + expand("Знімок доказів", tree(m.evidence || {})) + expand("Історія збору даних", D.meeting.map((x) => row(x.title, x.date + " · " + x.source)).join("")))}</div></div>` +
     (m.backlog.length ? box("Продуктові можливості", backlog(m)) : "") +
+    (resolution?.opportunities?.length
+      ? box(
+          "Пріоритети продукту",
+          opportunities(commandsList().find((j) => j.id === m.id)),
+        )
+      : "") +
     box(
       "Продовження розмови",
       commandsList()
@@ -666,14 +716,22 @@ function currentLinks(a) {
   );
 }
 function actionDetail(a) {
-  const fullTitle = titleText(a.action);
+  const fullTitle =
+    titleText(a.action)
+      .replace(/^#{1,6} .+\n+/, "")
+      .trim() || titleText(a.action);
   const title =
     fullTitle.length > 160
       ? fullTitle.slice(0, 158).replace(/ [^ ]*$/, "") + "…"
       : fullTitle;
   return (
     `<div class="ledger"><div class="byline">${portrait(a.owner)}<div><b>${e(title)}</b><small>${e(a.owner)} · ${e(groupOf(a.owner))} · ${e(a.created)} → ${e(a.due)}</small></div>${tag(a.status)}</div>` +
-    (a.reason ? "<p>" + e(titleText(a.reason)) + "</p>" : "") +
+    (a.reason ? "<p>" + e(excerpt(a.reason, 220)) + "</p>" : "") +
+    (commandsList().some(
+      (j) => j.id === a.slot && j.results.at(-1)?.stage === "resolution",
+    )
+      ? meetingLink(a.slot, "Повний висновок")
+      : "") +
     currentLinks(a) +
     expand(
       "Перебіг та докази",
@@ -721,7 +779,13 @@ function ledger() {
   if (journalSort === "Deadline")
     rows.sort((a, b) => a.due.localeCompare(b.due));
   else if (journalSort === "Newest") rows.reverse();
-  return actionList(rows);
+  const notes = rows.filter((a) => a.kind === "brief");
+  return (
+    actionList(rows.filter((a) => a.kind !== "brief")) +
+    (notes.length
+      ? expand("Архів службових звітів · " + notes.length, actionList(notes))
+      : "")
+  );
 }
 function decisions() {
   return (
@@ -842,25 +906,25 @@ function inbox() {
 const daysAgo = (n) =>
   new Date(Date.parse(D.date) - n * 86400000).toISOString().slice(0, 10);
 const metricNames = {
-  impressions: "Impressions",
-  productPageViews: "Product page views",
-  firstTimeDownloads: "First-time downloads",
-  redownloads: "Redownloads",
-  downloads: "Downloads",
-  appUnits: "App units",
-  conversionRate: "App Store conversion",
-  sales: "Sales",
-  proceeds: "Developer proceeds",
-  activeSubscriptions: "Active paid subscriptions",
-  trialStarts: "Trial starts",
-  trialConversions: "Trial conversions",
-  renewals: "Renewals",
-  cancellations: "Cancellations",
-  retention: "Retention",
-  MRR: "Monthly recurring revenue",
-  purchases: "Purchases",
-  sessions: "Sessions",
-  crashes: "Crashes",
+  impressions: "Покази",
+  productPageViews: "Перегляди сторінки",
+  firstTimeDownloads: "Перші завантаження",
+  redownloads: "Повторні завантаження",
+  downloads: "Завантаження",
+  appUnits: "Перші придбання · App Units",
+  conversionRate: "Конверсія App Store",
+  sales: "Продажі",
+  proceeds: "Надходження розробника",
+  activeSubscriptions: "Платні підписки",
+  trialStarts: "Початок пробного періоду",
+  trialConversions: "Переходи на оплату",
+  renewals: "Поновлення",
+  cancellations: "Скасування",
+  retention: "Утримання",
+  MRR: "Регулярний місячний дохід",
+  purchases: "Покупки",
+  sessions: "Сеанси",
+  crashes: "Аварійні завершення",
 };
 const rawPoints = () => D.business?.points || [];
 const periodRows = (n = range, offset = 0) =>
@@ -893,7 +957,7 @@ const currencyValue = (n, unit) =>
       : unit === "count"
         ? num(n)
         : num(n) + " " + unit;
-function trend(series) {
+function trend(series, step = 1) {
   if (series.length < 2) return "";
   let max = Math.max(1, ...series.map((p) => p[1] || 0)),
     min = Math.min(0, ...series.map((p) => p[1] || 0));
@@ -903,7 +967,7 @@ function trend(series) {
     d,
     v,
   ]);
-  return `<svg class="spark" aria-label="${e(series.map((a) => a.join(" ")).join(", "))}" viewBox="0 0 124 36" role="img"><path fill="none" stroke="currentColor" stroke-width="2" d="${points.map(([x, y, d, v], i) => (v == null ? "" : (i && points[i - 1][3] != null ? "L" : "M") + (x + 2) + "," + y)).join(" ")}"/>${points
+  return `<svg class="spark" aria-label="${e(series.map((a) => a.join(" ")).join(", "))}" viewBox="0 0 124 36" role="img"><path fill="none" stroke="currentColor" stroke-width="2" d="${points.map(([x, y, d, v], i) => (v == null ? "" : (i && points[i - 1][3] != null && (Date.parse(d) - Date.parse(points[i - 1][2])) / 86400000 <= step ? "L" : "M") + (x + 2) + "," + y)).join(" ")}"/>${points
     .filter((x) => x[3] != null)
     .map(
       ([x, y, d, v]) =>
@@ -913,7 +977,7 @@ function trend(series) {
 }
 function missing(k) {
   if (["MRR", "retention"].includes(k))
-    return "Unsupported with current evidence";
+    return "Джерела не дозволяють обчислити показник";
   const want = ["sales", "proceeds", "appUnits"].includes(k)
     ? "Sales"
     : /trial|subscription|renew|cancel/i.test(k)
@@ -926,18 +990,18 @@ function missing(k) {
             ? "Downloads"
             : "Discovery";
   const row = D.business?.sources.find((s) => s.name.includes(want));
-  if (!row) return "No data";
-  if (/denied/i.test(row.detail)) return "Permission denied";
-  if (/vendor/i.test(row.detail)) return "Vendor rejected";
+  if (!row) return "Немає даних";
+  if (/denied/i.test(row.detail)) return "Доступ обмежено";
+  if (/vendor/i.test(row.detail)) return "Apple відхилила дані постачальника";
   return (
     {
-      pending: "Pending report",
-      denied: "Permission denied",
-      unavailable: "Unavailable",
-      invalid: "Check source",
-      suppressed: "Privacy threshold",
-      failed: "Sync failed",
-    }[row.status] || "No period coverage"
+      pending: "Звіт готується",
+      denied: "Доступ обмежено",
+      unavailable: "Недоступно",
+      invalid: "Перевірте джерело",
+      suppressed: "Поріг конфіденційності",
+      failed: "Не вдалося оновити",
+    }[row.status] || "Немає даних за період"
   );
 }
 function kpi(k, n = range) {
@@ -947,7 +1011,7 @@ function kpi(k, n = range) {
   if (!daily) candidates = points.filter((p) => p.source.endsWith("Weekly"));
   if (!candidates.length)
     candidates = points.filter((p) => p.source.endsWith("Monthly"));
-  const last = candidates.at(-1),
+  const last = candidates.sort((a, b) => a.date.localeCompare(b.date)).at(-1),
     source = last?.source,
     rows = candidates.filter((p) => p.source === source),
     unit = last?.unit;
@@ -987,14 +1051,14 @@ function kpi(k, n = range) {
           )
           .join(" · ");
     note = exact.some(([, rows]) => rows.some((p) => p.value == null))
-      ? "Suppressed or missing"
+      ? "Дані приховано або їх бракує"
       : complete
-        ? n + " complete days"
+        ? n + " повних днів"
         : (daily
-            ? "Latest day · "
+            ? "Останній день · "
             : source.endsWith("Weekly")
-              ? "Week ending "
-              : "Month · ") + last.date;
+              ? "Тиждень до "
+              : "Місяць · ") + last.date;
     const before = n
       ? sameDay(
           periodRows(n, 1).filter(
@@ -1007,15 +1071,40 @@ function kpi(k, n = range) {
       diff =
         (delta > 0 ? "+" : "") +
         currencyValue(delta, unit) +
-        " vs prior " +
+        " проти попередніх " +
         n +
-        "d";
+        " дн.";
     }
   }
-  return `<div class="kpi"><small>${e(metricNames[k])}</small><strong>${e(value)}</strong><small>${e(note)}</small>${diff ? "<span>" + e(diff) + "</span>" : ""}${trend(series)}</div>`;
+  return `<div class="kpi"><small>${e(metricNames[k])}</small><strong>${e(value)}</strong><small>${e(note)}</small>${diff ? "<span>" + e(diff) + "</span>" : ""}${trend(series, daily ? 1 : source?.endsWith("Weekly") ? 7 : 31)}</div>`;
 }
-const kpis = (keys, n = range) =>
-  `<div class="metrics">${keys.map((k) => kpi(k, n)).join("")}</div>`;
+function kpis(keys, n = range) {
+  const points = periodRows(n),
+    available = keys.filter((k) =>
+      points.some((p) => p.metric === k && p.value != null),
+    ),
+    unavailable = keys.filter((k) => !available.includes(k));
+  return (
+    (available.length
+      ? `<div class="metrics">${available.map((k) => kpi(k, n)).join("")}</div>`
+      : "") +
+    (unavailable.length
+      ? expand(
+          "Без повних даних · " + unavailable.length,
+          unavailable
+            .map((k) =>
+              row(
+                metricNames[k],
+                points.some((p) => p.metric === k)
+                  ? "Приховано або неповні дані"
+                  : missing(k),
+              ),
+            )
+            .join(""),
+        )
+      : "")
+  );
+}
 function bars(entries) {
   const max = Math.max(1, ...entries.map((x) => Math.abs(x[1] || 0)));
   return (
@@ -1411,131 +1500,342 @@ function upcoming() {
   }
   return list.map((x) => row(...x)).join("");
 }
-function overview() {
-  const latest = roomItems().find((m) =>
-      m.calls.some((x) => x.stage === "resolution" && x.answer),
-    ),
-    res = latest?.calls.find(
-      (x) => x.stage === "resolution" && x.answer,
-    )?.answer,
-    back = D.councils.find((m) => m.backlog.length)?.backlog || [],
-    w = signal("windows")?.primary;
-  const weekly = sameDay(
-    rawPoints().filter(
-      (p) => p.metric === "appUnits" && p.source.endsWith("Weekly"),
-    ),
-  ).at(-1);
-  const headline = (
-    res?.recommendation ||
-    res?.report ||
-    "Перегляньте готовність звітів і поточні завдання."
-  )
-    .replace(/\[[^\]]+\]/g, "")
-    .replace(/a-[\da-f]{12}/gi, "")
+const alias = (name) => registry(name)?.displayName || name;
+const cleanText = (text) =>
+  String(text || "")
+    .replace(/^#{1,6}\s+.+$/gm, "")
+    .replace(/\*\*/g, "")
+    .replace(/\[[a-zA-Z]+\.[^\]]+\]/g, "")
+    .replace(/\ba-[0-9a-f]{12}\b|#?\b\d{10,}\b/g, "")
     .replace(/\s+/g, " ")
     .trim();
-  const cut =
-    headline.length > 300 ? headline.slice(0, 300).lastIndexOf(". ") : -1;
-  const pending = inboxRows().filter((a) => !isPostponed(a)).length;
-  const activeJobs = commandsList().filter((j) => active(j.status)),
-    activity = allCalls().slice(0, 4);
+const excerpt = (text, n = 135) => {
+  const t = cleanText(text);
+  if (t.length <= n) return t;
+  const part = t.slice(0, n);
+  const stop = part.lastIndexOf(". ");
+  return stop > n * 0.45
+    ? part.slice(0, stop + 1)
+    : part.replace(/\s+\S*$/, "") + "…";
+};
+const subject = (text) => excerpt(String(text || "").split("\n")[0], 104);
+const shortDay = (d) =>
+  new Date(d + "T12:00Z").toLocaleDateString("uk-UA", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+const nameOf = (c) => alias(c.role) + " · " + c.role;
+const planJobs = () =>
+  commandsList().filter(
+    (j) =>
+      j.status === "completed" &&
+      j.results.at(-1)?.answer?.opportunities?.length,
+  );
+function opportunities(j, limit = 10) {
+  if (!j) return "";
+  return (
+    '<ol class="opportunities">' +
+    j.results
+      .at(-1)
+      .answer.opportunities.slice(0, limit)
+      .map(
+        (p, i) =>
+          `<li><span>${String(i + 1).padStart(2, "0")}</span><div><b>${e(p.title.replace(/^\d+[.)]\s*/, ""))}</b><small>${e(p.owner)} · ${e(p.review)}</small>${limit === 10 ? expand("Критерій успіху", "<p>" + e(p.metric) + "</p>") : ""}</div>${portrait(p.owner)}</li>`,
+      )
+      .join("") +
+    "</ol>"
+  );
+}
+const meetingLink = (id, label = "Відкрити звіт") =>
+  btn(label, `data-meeting-link="${e(id)}"`);
+function strategyPlans() {
+  return planJobs()
+    .map((j) =>
+      box(
+        "Пріоритети зі стратегічної наради",
+        expand(subject(j.text), opportunities(j)),
+        meetingLink(j.id),
+      ),
+    )
+    .join("");
+}
+function routeText(tier) {
+  return (
+    {
+      L0: "Обчислення без виклику моделі",
+      L1: "Швидка перевірка вузького запиту",
+      L2: "Економна модель для фахової оцінки",
+      L3: "Поглиблений аналіз кількох залежностей",
+      L4: "Найвищий рівень перевірки для важливих рішень",
+    }[tier] || "Профіль обрано за відповідальністю фахівця"
+  );
+}
+function businessTrend() {
+  const [cur, prev] = D.cohorts.filter((c) => c.h === 72);
+  if (!cur?.valid || cur.views == null) return "";
+  const complete = (c) =>
+    c?.valid > 0 && c.valid === c.posts && c.views != null;
+  const diff =
+    complete(cur) && complete(prev) && prev.views > 0
+      ? Math.round(100 * (cur.views / prev.views - 1))
+      : null;
+  const series = Array.from({ length: 14 }, (_, i) => {
+    const day = new Date(Date.parse(cur.end) - (13 - i) * 86400000)
+        .toISOString()
+        .slice(0, 10),
+      s = lab.samples?.find((x) => x.h === 72 && x.day === day);
+    return [day, s?.n > 0 ? s.views : null];
+  });
+  return `<section class="reach"><div class="overline">Threads · 72h</div><div class="reachValue"><b>${num(cur.views)}</b>${diff == null ? "" : pill((diff > 0 ? "+" : "") + diff + "% за тиждень", diff > 0 ? "ok" : "")}</div><p>Перегляди за перші 72 години · ${num(cur.valid)} з ${num(cur.posts)} дописів</p>${trend(series)}<div class="axis"><span>${shortDay(series[0][0])}</span><span>${shortDay(cur.start)}</span><span>${shortDay(cur.end)}</span></div><small>${shortDay(cur.start)} – ${shortDay(cur.end)}${diff == null ? " · недостатнє покриття для порівняння" : " · попередній тиждень " + num(prev.views)} · ${num(cur.actions)} взаємодій</small></section>`;
+}
+function plainSummary(text, n, author) {
+  const sentence = excerpt(text, n);
+  return sentence.replace(
+    /^Схвалити на рівні стратегії /i,
+    () => author + " пропонує закріпити в стратегії ",
+  );
+}
+function overview() {
+  const latest = roomItems().find(
+      (m) =>
+        m.status.toLowerCase() === "completed" &&
+        m.calls.some((c) => c.stage === "resolution" && c.answer),
+    ),
+    resolution = latest?.calls.find(
+      (c) => c.stage === "resolution" && c.answer,
+    ),
+    res = resolution?.answer,
+    j = planJobs()[0],
+    pending = inboxRows().filter((a) => !isPostponed(a)).length,
+    all = allCalls(),
+    activity = all.filter((c) => c.answer).slice(0, 4),
+    activeJobs = commandsList().filter((j) => active(j.status)),
+    failed = commandsList().filter((j) => j.status === "failed"),
+    display = activeJobs.length ? activeJobs : failed,
+    available = signal("windows")?.primary,
+    issues = uniq(
+      D.business.sources
+        .filter((s) => ["failed", "unavailable", "denied"].includes(s.status))
+        .map((s) => s.name),
+    ),
+    statsReady = [
+      "appUnits",
+      "downloads",
+      "sales",
+      "proceeds",
+      "activeSubscriptions",
+      "trialConversions",
+      "conversionRate",
+      "redownloads",
+    ].filter((k) =>
+      periodRows(30).some((p) => p.metric === k && p.value != null),
+    ),
+    brief = res?.recommendation || res?.report || res?.finding,
+    message =
+      brief
+        ?.split(/\n\n+/)
+        .find((t) => !/^#|^\*\*/.test(t.trim()) && cleanText(t).length > 55) ||
+      brief,
+    heading = pending
+      ? "Потрібне ваше рішення"
+      : failed.length
+        ? "Команді потрібна допомога"
+        : j && j.id === latest?.id
+          ? "Стратегія розвитку Veil"
+          : "Підсумок для засновника",
+    narrative = failed.length
+      ? "Незавершені завдання (" +
+        failed.length +
+        "). Перегляньте причину та доступні дії."
+      : plainSummary(message, 240, resolution?.role) ||
+        "Після першої наради тут з’явиться короткий висновок команди.";
+  const missingMetrics = [
+    "downloads",
+    "trialConversions",
+    "activeSubscriptions",
+    "conversionRate",
+  ].filter((k) => !statsReady.includes(k));
   return (
     head(
-      "Studio overview",
-      today(D.date),
+      "CEO overview",
+      new Date(D.date + "T12:00Z").toLocaleDateString("uk-UA", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }),
       btn("Ask the team", "data-compose", true),
     ) +
-    `<div class="briefing"><div><div class="eyebrow">Veil · Executive briefing</div><h2>${e(pending ? "Потрібне ваше рішення" : "Нових погоджень немає")}</h2><p lang="uk">${e(weekly ? "За тиждень до " + weekly[0] + " Apple зафіксувала " + weekly[1] + " App Units. " : "")}${e(cut > 70 ? headline.slice(0, cut + 1) : headline.length > 300 ? headline.slice(0, 300).replace(/ [^ ]*$/, "") + "…" : headline)}</p><div class="tools">${link("inbox", "CEO inbox · " + pending)}${link("meetings", "Meeting room")}</div></div><div class="briefTeam">${people(uniq(activity.map((x) => x.role)))}<strong>${e(activeJobs.length)} open assignment${activeJobs.length === 1 ? "" : "s"}</strong><small>${e(allCalls().filter((x) => running(x.status)).length)} running · ${e(activeJobs.filter((j) => j.status === "deferred").length)} deferred</small></div></div>` +
+    `<div class="executive"><section><div class="overline">Veil · ${latest ? date(latest.started || latest.queued) : "Studio"}</div><h2>${e(heading)}</h2><p lang="uk">${e(narrative)}</p><div class="tools">${latest ? meetingLink(latest.id) : ""} ${link("inbox", "CEO inbox · " + pending)}</div></section>${businessTrend()}</div>` +
+    (statsReady.length ? kpis(statsReady, 30) : "") +
+    (missingMetrics.length
+      ? expand(
+          "Дані, яких поки бракує",
+          missingMetrics.map((k) => row(metricNames[k], missing(k))).join(""),
+        )
+      : "") +
     `<button data-compose class="commandbar">${icon("search")}<span>Доручіть команді аналіз, перевірку чи обговорення…</span>${icon("arrow")}</button>` +
-    kpis(
-      [
-        "appUnits",
-        "downloads",
-        "sales",
-        "proceeds",
-        "activeSubscriptions",
-        "trialConversions",
-        "conversionRate",
-        "redownloads",
-      ],
-      30,
-    ) +
     pair(
       box(
-        "Strategic priorities",
-        D.priority
-          .filter((p) => p.status === "open")
-          .map(
-            (p) =>
-              `<div class="byline">${portrait(p.role)}<div><b>${e(p.title)}</b><small>${e(p.role)}</small></div></div>`,
-          )
-          .join(""),
-        link("decisions", "Journal"),
+        "Що робимо далі",
+        (j ? opportunities(j, 3) : "") +
+          expand(
+            "Інші відкриті пріоритети",
+            D.priority
+              .filter((p) => p.status === "open")
+              .map((p) => row(p.title, p.role, portrait(p.role)))
+              .join("") || "Немає записів",
+          ),
+        link("analytics", "Product backlog"),
       ),
       box(
-        "Team activity",
-        activity
-          .map(
-            (c) =>
-              `<div class="byline">${portrait(c.role)}<div><b>${e(c.role)}</b>${callLink(c)}</div></div>`,
-          )
-          .join(""),
+        "Робота команди",
+        display.map(jobLink).join("") +
+          activity
+            .map(
+              (c) =>
+                `<div class="byline">${portrait(c.role)}<div><b>${e(nameOf(c))}</b><button class="linebutton" data-source="${e(c.source)}" data-idx="${c.index}">${e(excerpt(c.answer.finding || c.answer.report || c.task, 108))}<small>${date(c.at)}</small></button></div></div>`,
+            )
+            .join(""),
         link("factory", "AI factory"),
       ),
       true,
     ) +
     pair(
       box(
-        "Product & operations",
+        "Стан продукту",
         row(
-          "App Store · US",
-          D.apple.listing?.version || "Unavailable",
-          pill(
-            num(signal("reviews")?.count) + " reviews · " + (rating() || "—"),
-          ),
+          "App Store · " + (D.apple.listing?.version || "Версія невідома"),
+          "Письмові відгуки · " + num(signal("reviews")?.count),
+          pill(rating() || "—"),
         ) +
           row(
             "Threads",
             num(health.published) +
-              " published · " +
+              " опубліковано · " +
               num(health.upcoming) +
-              " upcoming",
-            pill(num(health.exceptions) + " exceptions"),
+              " заплановано",
+            link("growth", "Growth Lab"),
           ) +
           row(
-            "Codex",
-            w ? 100 - w.usedPercent + "% of short window available" : "Unknown",
-            pill("Shared"),
+            "Доступна частка ліміту Codex",
+            available && available.resetsAt * 1000 > Date.now()
+              ? 100 - available.usedPercent + "% у короткому вікні"
+              : "Потрібне оновлення",
+            link("models", "Resources"),
           ) +
-          row("CI", ci(), stamp("github")) +
-          D.business.sources
-            .filter(
-              (s) =>
-                s.status === "unavailable" ||
-                s.status === "failed" ||
-                s.status === "denied",
-            )
-            .slice(0, 3)
-            .map((s) => row(s.name, s.detail, tag(s.status)))
-            .join(""),
-        link("analytics", "View reports"),
+          row(
+            "Перевірка змін",
+            engineeringState().title,
+            link("engineering", "Engineering"),
+          ) +
+          (issues.length
+            ? row(
+                "Неповні дані Apple",
+                "Не оцінюйте продажі за відсутніми звітами. Перевірте доступність джерел.",
+                link("analytics", "Звіти"),
+              )
+            : ""),
       ),
       box(
-        "Upcoming · Warsaw",
-        upcoming() +
-          row("Останнє оновлення Apple", date(D.business.refreshedAt)),
+        "Наступні наради · Варшава",
+        upcoming() + row("Оновлення даних Apple", date(D.business.refreshedAt)),
       ),
       true,
-    ) +
-    box(
-      "Roadmap",
-      back
-        .slice(0, 4)
-        .map((p) => row(p.title, p.recommendation, pill("Estimate " + p.score)))
-        .join(""),
-      link("analytics", "Product backlog"),
     )
   );
+}
+function resourceDashboard() {
+  const calls = allCalls(),
+    paid = calls.filter((c) => c.usage),
+    spans = signal("windows") || {},
+    recent = paid.filter(
+      (c) => timestampDay(c) >= daysAgo(6) && timestampDay(c) <= D.date,
+    ),
+    days = Array.from({ length: 7 }, (_, i) => daysAgo(6 - i)).map((d) => {
+      const list = recent.filter((c) => timestampDay(c) === d);
+      return [d, list.length ? sum(list, totalTokens) : null];
+    });
+  const specialist = group((c) => c.role, recent)
+    .map(([role, items]) => [role, sum(items, totalTokens), items.length])
+    .sort((a, b) => b[1] - a[1]);
+  const total = sum(recent, totalTokens);
+  const maxDay = Math.max(1, ...days.map(([, v]) => v ?? 0));
+  const compactDays = `<div class="compactDays">${days.map(([day, n]) => `<div><span>${e(shortDay(day))}</span><svg width="100%" height="6" aria-hidden="true"><rect width="100%" height="6" rx="3"/><rect width="${(100 * (n ?? 0)) / maxDay}%" height="6" rx="3"/></svg><b>${num(n)}</b></div>`).join("")}</div>`;
+  const meter = (key, label) => {
+    const w = spans[key],
+      valid = Number.isFinite(w?.usedPercent) && w.resetsAt * 1000 > Date.now(),
+      left = valid ? 100 - w.usedPercent : null;
+    if (!valid) return row(label, "Свіжого вимірювання немає");
+    const desc = left + "% доступно · " + label;
+    return `<div class="capacity"><svg role="img" aria-label="${e(desc)}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle class="actual" stroke-dasharray="${left} 100" transform="rotate(-90 50 50)" pathLength="100" cx="50" cy="50" r="44"/><text x="50" y="56" text-anchor="middle">${left}%</text></svg><div><b>${label}</b><small>Ліміт оновиться · ${date(w.resetsAt * 1000)}</small><small>${w.usedPercent >= D.limits[key] ? "Фонові запуски на паузі" : "Фонова пауза після " + D.limits[key] + "%"}</small></div></div>`;
+  };
+  return (
+    `<div class="resourceLead"><section><div class="overline">Наради й доручення · 7 днів</div><div class="reachValue"><b>${recent.length ? num(total) : "—"}</b> токенів</div>${plot(days, "токенів")}${compactDays}<small>Час Варшави. Пропуски означають відсутність даних.</small></section>
+ <section><div class="overline">Залишок підписки Codex</div>${meter("primary", "Коротке вікно")}${meter("secondary", "Тижневе вікно")}<small>Пауза — внутрішній резерв для вашої роботи. Частки ліміту спільні для всіх сеансів. ${date(D.signals.windows?.at)}</small></section></div>` +
+    box(
+      "Витрати токенів за фахівцями",
+      `<div class="roleBars">${specialist.map(([role, t, n]) => `<button data-person="${D.roles.indexOf(registry(role))}" class="roleUsage">${face(role)}<span><b>${e(alias(role))}</b><small>${e(role)} · ${n} викл.</small><svg aria-hidden="true" width="100%" height="6"><rect width="100%" height="6" rx="3"/><rect width="${(100 * t) / Math.max(1, specialist[0][1])}%" height="6" rx="3"/></svg></span><b>${num(t)}<small>${total ? ((100 * t) / total).toLocaleString("uk-UA", { maximumFractionDigits: 1 }) + "%" : "—"}</small></b></button>`).join("")}</div>`,
+      pill("7 днів"),
+    ) +
+    expand(
+      "Як обираються моделі",
+      ["L0", "L1", "L2", "L3", "L4"]
+        .map((t) => row(routeText(t), "", pill(t)))
+        .join("") +
+        "<p>Профіль визначається за складністю й ризиками. Запитана модель може відрізнятися від фактичної. Дані показуємо лише за наявності підтвердження.</p>",
+    )
+  );
+}
+
+function failureText(reason) {
+  return (
+    {
+      "Invalid contribution":
+        "Попередню відповідь відхилено. Стара версія не зберегла назву поля.",
+      "Malformed contribution": "Не вдалося прочитати відповідь моделі.",
+      "Resource limit": "Виконання відкладено до оновлення ліміту.",
+      "Interrupted invocation requires reconciliation":
+        "Виконання перерване. Спершу потрібно перевірити, чи модель завершила роботу.",
+      "Unknown invocation outcome; no automatic replay":
+        "Результат невідомий. Повторний запуск заблоковано до перевірки.",
+      "Failed invocation":
+        "Виклик моделі не завершився успішно. Потрібна перевірка виконання.",
+    }[reason] || reason
+  );
+}
+function retryButton(j) {
+  return j?.canRetry ? btn("Retry step", `data-retry="${e(j.id)}"`, true) : "";
+}
+async function retryStep(id) {
+  const job = commandsList().find((j) => j.id === id && j.canRetry);
+  if (!job) return;
+  const payload = {
+    requestId: crypto.randomUUID(),
+    op: "preview",
+    intent: "retry",
+    context: id,
+  };
+  const title = "Retry step";
+  show(
+    title,
+    '<p role="status" id="commandStatus">Перевіряю останню невдалу спробу…</p>',
+  );
+  const sentinel = $("commandStatus");
+  try {
+    const r = await send(payload);
+    if (!sentinel.isConnected || !$("detail").open) return;
+    draft = { ...payload, op: "retry", revision: r.revision, confirm: true };
+    show(
+      title,
+      `<p>${e(subject(job.text))}</p><p>${e(failureText(job.reason))}</p><p>${r.preview.replan ? "Оновлений склад учасників. Попередній план збережено." : "Завершені етапи збережено. Продовжимо з невдалого кроку."} Виклики використовують ліміт підписки. Зовнішні дії не дозволено.</p>${r.preview.sequence.map((s) => row(s.name, stageName[s.stage] + " · " + s.model + " · " + s.effort)).join("")}<div class="tools">${btn("Cancel", "data-cancel")}${btn("Confirm retry", 'id="confirm"', true)}</div><p role="status" id="commandStatus"></p>`,
+    );
+    $("confirm").onclick = confirmDraft;
+    $("confirm").focus();
+  } catch (err) {
+    sentinel.textContent = err.message;
+  }
 }
 
 let draft = null;
@@ -1563,14 +1863,12 @@ function compose(d) {
             ? "CTO"
             : "Product Data Analyst",
         ]
-      : d.mode === "meeting"
-        ? ["Product Manager", "Growth Director"]
-        : [];
+      : [];
   show(
     action ? titleText(action.action) : "Command center",
     `<div class="compose">
  ${action ? row("Межі рішення", action.action, tag(op)) : ""}
- <label>Request <textarea id="instructions" maxlength="2200" rows="4" placeholder="Ask the team a question…" required></textarea></label>
+ <label>Request <textarea id="instructions" maxlength="2400" rows="4" placeholder="Ask the team a question…" required></textarea></label>
  ${op === "postpone" ? '<label>New date <input id="deadline" type="date" min="' + daysAgo(-1) + '" max="' + daysAgo(-90) + '"></label>' : ""}
  ${op === "run" ? `<label>Work type <select id="mode">${opts(choices, d.mode || "ask")}</select></label>` : ""}
  ${lossless ? "" : `<details ${roles.length || op === "delegate" ? "open" : ""}><summary>Specialists · ${roles.length ? roles.map(e).join(", ") : "Auto-select"}</summary><div class="pickers">${D.roles.map((r) => `<label><input type="checkbox" name="specialist" value="${e(r.name)}" ${roles.includes(r.name) ? "checked" : ""}>${face(r.name)} ${e(r.name)}</label>`).join("")}</div></details>`}
@@ -1587,13 +1885,16 @@ function compose(d) {
       mode = $("mode")?.value || d.mode || "ask";
     if (
       text.length < 3 ||
-      selected.length > (["meeting", "discussion"].includes(mode) ? 3 : 4) ||
+      selected.length >
+        (op === "discuss" || ["meeting", "discussion"].includes(mode)
+          ? 10
+          : 4) ||
       (op === "delegate" && selected.length !== 1) ||
       (action && op !== "discuss" && selected.length > 1) ||
       (op === "postpone" && !$("deadline").value)
     ) {
       $("commandStatus").textContent =
-        "Додайте пояснення. Для делегування виберіть одного учасника, для наради — до трьох.";
+        "Додайте пояснення. Для делегування виберіть одного учасника, для наради — до десяти, для звичайного завдання — до чотирьох.";
       return;
     }
     b.disabled = true;
@@ -1613,13 +1914,13 @@ function compose(d) {
       draft = { ...payload, op, revision: r.revision, confirm: true };
       show(
         "Confirm workflow",
-        `<article>${e(payload.text)}</article>${action ? row("Рішення", action.action, tag(op)) : ""}<p>${lossless ? "Запис у приватному журналі." : "Завдання обмежене аналізом і письмовою відповіддю. Не надає дозволу на витрати, реліз, публікації чи зміну облікового запису."}</p>` +
+        `<article>${e(payload.text)}</article>${lossless ? "" : row("Заплановано викликів", r.preview.sequence.length + " · кожен використовує ліміт підписки")}${action ? row("Рішення", action.action, tag(op)) : ""}<p>${lossless ? "Запис у приватному журналі." : "Завдання обмежене аналізом і письмовою відповіддю. Не надає дозволу на витрати, реліз, публікації чи зміну облікового запису."}</p>` +
           (lossless
             ? ""
             : r.preview.sequence
                 .map(
                   (s) =>
-                    `<div class="byline">${face(s.name)}<div><b>${e(s.name)}</b><small>${e(registry(s.name)?.authority)}</small><small>${e(stageName[s.stage])} · ${e(s.tier)} · ${e(s.model)} · ${e(s.effort)}</small></div>${tag(s.status)}</div>`,
+                    `<div class="byline">${face(s.name)}<div><b>${e(s.name)}</b><small>${e(registry(s.name)?.focus)}</small><small>${e(stageName[s.stage])} · ${e(routeText(s.tier))} · ${e(s.model)} · ${e(s.effort)}</small></div>${tag(s.status)}</div>`,
                 )
                 .join("")) +
           `<div class="tools">${btn("Cancel", "data-cancel")}${btn("Confirm · " + op, 'id="confirm"', true)}</div><p role="status" id="commandStatus"></p>`,
@@ -1692,6 +1993,28 @@ function replayFrame() {
 }
 function workspaceClick(b) {
   const d = b.dataset;
+  if (d.moreProfile !== undefined) {
+    const target =
+      $("profile-work")?.nextElementSibling?.querySelector("summary");
+    if (target) {
+      target.focus();
+      target.scrollIntoView({ block: "start" });
+    }
+    return true;
+  }
+  if (d.retry) {
+    retryStep(d.retry);
+    return true;
+  }
+  if (d.meetingLink) {
+    councilId = d.meetingLink;
+    thread = "";
+    roomView = "Executive summary";
+    $("detail").close();
+    location.hash = "meetings";
+    render();
+    return true;
+  }
   if (d.founder != null) {
     show(
       "Founder",

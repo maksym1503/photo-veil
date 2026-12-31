@@ -1106,3 +1106,647 @@ summary {
     align-items: center;
   }
 }
+/* Shared reading surfaces and business metrics */
+:root {
+  --surface: var(--bg);
+  --bg: #fff;
+  --rail: #f6f7f8;
+  --deep: #123a33;
+  --ink: #131719;
+  --dim: #56616a;
+  --line: #e4e8e9;
+  --soft: #f2f5f5;
+}
+:root[data-tone="dark"] {
+  --surface: var(--bg);
+  --bg: #131617;
+  --rail: #0f1213;
+  --ink: #f4f6f6;
+  --dim: #b3bfc1;
+  --line: #2c3435;
+  --soft: #202729;
+}
+body {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main {
+  padding-top: clamp(22px, 3vw, 48px);
+}
+h1 {
+  font-size: clamp(26px, 2.4vw, 36px);
+  font-weight: 620;
+  letter-spacing: -0.048em;
+}
+h2 {
+  font-size: 18px;
+  line-height: 1.32;
+}
+h3 {
+  letter-spacing: -0.02em;
+}
+.heading {
+  margin-bottom: 28px;
+}
+.heading p {
+  font-size: 14px;
+}
+.panel,
+.discussion,
+.meetinghead,
+.ledger,
+.gallery .member,
+.branch .member,
+.orgpad,
+.kpi,
+.stats {
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  border-radius: 0;
+}
+.panel,
+.reader .panel,
+.reader .discussion {
+  padding: 21px 0;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.grid {
+  gap: clamp(25px, 4vw, 64px);
+}
+.row,
+.byline,
+.member,
+.branchTitle,
+.stage,
+.message,
+.ledger,
+details,
+summary,
+.linebutton {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.panel .row,
+.byline,
+.linebutton,
+.ledger,
+.message {
+  border: 0;
+}
+.row,
+.linebutton {
+  font-size: 14px;
+}
+.row small,
+.byline small,
+.stat small {
+  line-height: 1.48;
+}
+.panel .title {
+  margin-bottom: 13px;
+}
+.ledger + .ledger,
+.message + .message,
+.workItem + .workItem {
+  border-top: 1px solid var(--line);
+}
+.ledger {
+  padding: 18px 0;
+}
+.tools {
+  gap: 10px;
+}
+.btn,
+.quiet,
+.toolbar input,
+.toolbar select,
+.seg,
+.tabs {
+  border-radius: 9px;
+}
+.commandbar {
+  background: var(--soft);
+  border: 0;
+  box-shadow: none;
+  border-radius: 12px;
+  margin: 17px 0 34px;
+}
+.executive,
+.resourceLead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 95px);
+  padding: 20px 0 38px;
+}
+.executive > *,
+.resourceLead > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.overline {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 650;
+  color: var(--green);
+}
+.executive h2 {
+  font-weight: 560;
+  font-size: clamp(28px, 2.6vw, 42px);
+  line-height: 1.12;
+  letter-spacing: -0.05em;
+  margin: 15px 0;
+}
+.executive p,
+.workItem p {
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--dim);
+  margin: 10px 0 16px;
+  max-width: 65ch;
+}
+.executive .tools {
+  margin-top: 22px;
+  gap: 18px;
+}
+.reachValue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin: 8px 0 0;
+}
+.reachValue b {
+  font-size: clamp(33px, 3.8vw, 56px);
+  letter-spacing: -0.055em;
+  font-weight: 550;
+  line-height: 1.12;
+}
+.reach p,
+.checks p {
+  font-size: 14px;
+  margin: 6px 0 14px;
+}
+.reach .spark {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 105px;
+  color: var(--green);
+  overflow: visible;
+}
+.reach .spark path {
+  stroke-width: 1;
+}
+.reach .spark circle {
+  r: 1.12;
+}
+.axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--dim);
+  margin: 4px 0 12px;
+}
+.stats,
+.metrics {
+  padding: 20px 0;
+  margin: 0 0 14px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  gap: 18px 0;
+}
+.stat,
+.kpi {
+  padding: 4px clamp(12px, 1.6vw, 26px);
+  border: 0;
+  border-left: 1px solid var(--line);
+}
+.stat:first-child,
+.kpi:nth-child(4n + 1) {
+  padding-left: 0;
+  border: 0;
+}
+.kpi strong,
+.stat strong {
+  font-weight: 560;
+  letter-spacing: -0.04em;
+  margin: 6px 0;
+  line-height: 1.18;
+}
+.kpi strong {
+  font-size: clamp(21px, 1.75vw, 29px);
+}
+.kpi small {
+  font-size: 13px;
+}
+.kpi .spark {
+  display: block;
+  margin: 10px 0 0;
+  max-height: 33px;
+  width: 115px;
+  max-width: 100%;
+}
+.kpi .spark:not(:has(circle + circle)) {
+  display: none;
+}
+.opportunities {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.opportunities li {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 14px 0;
+}
+.opportunities li > span {
+  font-size: 13px;
+  color: var(--green);
+  font-weight: 600;
+  line-height: 1.6;
+}
+.opportunities li > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.opportunities small {
+  margin-top: 5px;
+}
+.opportunities summary {
+  font-size: 13px;
+  padding: 7px 0;
+}
+.opportunities details {
+  border: 0;
+}
+.overline + div,
+.opportunities b,
+.workItem b {
+  font-weight: 580;
+}
+.workItem {
+  padding: 17px 0;
+}
+.workItem p {
+  font-size: 14px;
+}
+.runStrip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18px, 1fr));
+  gap: 5px;
+  margin: 22px 0 12px;
+}
+.runStrip a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  background: var(--soft);
+  border-radius: 6px;
+  font-weight: 630;
+}
+.runStrip a.passed {
+  background: var(--wash);
+  color: var(--green);
+}
+.runStrip a.stopped {
+  background: var(--amber);
+  color: var(--warn);
+}
+.runStrip a:hover {
+  outline: 2px solid currentColor;
+}
+.capacity,
+.roleUsage {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.capacity {
+  margin: 21px 0;
+}
+.capacity svg {
+  width: 80px;
+  flex-shrink: 0;
+}
+.capacity circle {
+  stroke: var(--soft);
+  stroke-width: 7;
+  fill: none;
+}
+.capacity circle.actual {
+  stroke: var(--plot);
+  stroke-linecap: round;
+}
+.capacity text {
+  font-weight: 600;
+  font-size: 20px;
+  fill: var(--ink);
+}
+.capacity small,
+.roleUsage small {
+  margin-top: 3px;
+  line-height: 1.38;
+}
+.roleBars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 5vw;
+  row-gap: 2px;
+}
+.roleUsage {
+  padding: 13px 0;
+  width: 100%;
+  gap: 12px;
+}
+.roleUsage > span {
+  flex: 1;
+  min-width: 0;
+}
+.roleUsage > b {
+  text-align: right;
+  align-self: flex-start;
+}
+.roleUsage svg {
+  display: block;
+  margin-top: 8px;
+  fill: var(--soft);
+}
+.roleUsage svg rect + rect {
+  fill: var(--plot);
+}
+.roleUsage .face {
+  width: 40px;
+  height: 40px;
+}
+.roleUsage small {
+  font-size: 12px;
+  font-weight: 440;
+}
+.personStats {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+  font-size: 13px;
+  color: var(--dim);
+}
+.personStats b {
+  font-size: 23px;
+  color: var(--ink);
+  display: block;
+}
+.orgpad {
+  background: none;
+  max-height: none;
+}
+.orgtree {
+  padding: 12px 0 28px;
+}
+.orgtop .member {
+  box-shadow: none;
+  background: var(--wash);
+  border-color: transparent;
+}
+.branchTitle {
+  border: none;
+  border-radius: 0;
+  border-top: 2px solid var(--hint);
+  background: none;
+  min-height: 50px;
+  padding: 12px 5px;
+}
+.branch .member {
+  padding: 9px 5px;
+  margin: 0 0 7px;
+  border-radius: 10px;
+}
+.member b {
+  font-size: 15px;
+}
+.roleName {
+  display: block;
+  line-height: 1.35;
+  font-size: 12px;
+  margin-top: 2px;
+  color: var(--dim);
+}
+.gallery {
+  gap: 22px;
+}
+.gallery .member {
+  padding: 0 0 8px;
+  gap: 12px;
+  border-radius: 12px;
+}
+.gallery .member b {
+  font-size: 17px;
+}
+.gallery .roleName {
+  font-size: 14px;
+  color: var(--ink);
+}
+.phaseLinks {
+  margin: 8px 0 0;
+  line-height: 1.7;
+  color: var(--dim);
+  font-size: 13px;
+}
+.handoffs {
+  padding: 16px 0;
+}
+.handoffs .people {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.meetinghead {
+  padding: 14px 0;
+}
+.message {
+  padding: 20px 0;
+  background: none;
+}
+.messageBody,
+.messageBody p,
+article {
+  overflow-wrap: anywhere;
+  line-height: 1.68;
+}
+article h3,
+.messageBody h3 {
+  margin-top: 18px;
+  line-height: 1.3;
+  font-size: 19px;
+}
+article h3:first-child {
+  margin-top: 0;
+}
+.reader article,
+.messageBody {
+  font-size: 15px;
+}
+.reader .discussion {
+  border-radius: 0;
+}
+.reader article details {
+  white-space: normal;
+}
+.reader article details[open] {
+  white-space: pre-line;
+}
+@media (max-width: 1100px) {
+  .kpi:nth-child(odd),
+  .stat:nth-child(odd) {
+    border: 0;
+    padding-left: 0;
+  }
+  .executive,
+  .resourceLead {
+    gap: 30px;
+  }
+  .roleBars {
+    column-gap: 30px;
+  }
+}
+@media (max-width: 840px) {
+  .grid,
+  .executive,
+  .resourceLead,
+  .roleBars {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .grid {
+    gap: 0;
+  }
+  .executive,
+  .resourceLead {
+    padding: 8px 0 26px;
+    gap: 24px;
+  }
+  .heading {
+    margin-bottom: 18px;
+  }
+  .heading p {
+    font-size: 13px;
+  }
+  .executive p {
+    font-size: 15px;
+  }
+  .resourceLead .chart {
+    max-height: 180px;
+  }
+  .reach .spark {
+    max-height: 95px;
+  }
+  .reachValue b {
+    font-size: 37px;
+  }
+  .capacity svg {
+    width: 70px;
+  }
+  .capacity {
+    margin: 18px 0;
+  }
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .kpi {
+    padding-right: 0;
+  }
+  .kpi small {
+    font-size: 12px;
+  }
+  .orgtree {
+    padding: 0;
+  }
+  .branchTitle {
+    padding: 10px 5px;
+  }
+  .runStrip {
+    gap: 3px;
+  }
+  .workItem {
+    padding: 14px 0;
+  }
+  .reader .messageBody {
+    margin-left: 0;
+  }
+}
+@media (max-width: 410px) {
+  .heading .btn {
+    min-height: 40px;
+  }
+  .stat {
+    padding-right: 0;
+  }
+  .panel .title {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .opportunities li {
+    gap: 8px;
+  }
+  .roleUsage {
+    gap: 9px;
+  }
+  .kpi strong {
+    font-size: 20px;
+  }
+  .gallery {
+    gap: 14px;
+  }
+}
+
+.moreProfile {
+  color: var(--green);
+  margin: 0 0 12px;
+  font-weight: 600;
+}
+#profile-work + details > summary {
+  scroll-margin-block-start: 18px;
+}
+.compactDays {
+  display: none;
+}
+.meetingSubject {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .resourceLead .chart {
+    display: none;
+  }
+  .compactDays {
+    display: grid;
+    gap: 9px;
+    margin: 18px 0;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .compactDays div {
+    display: grid;
+    grid-template-columns: 4.5em minmax(0, 1fr) 5.5em;
+    gap: 8px;
+    align-items: center;
+  }
+  .compactDays b {
+    text-align: right;
+  }
+  .compactDays rect {
+    fill: var(--line);
+  }
+  .compactDays rect + rect {
+    fill: var(--green);
+  }
+  dialog:has(.profile) {
+    padding: 16px;
+    max-height: 93dvh;
+    overflow-y: auto;
+  }
+}

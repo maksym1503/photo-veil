@@ -286,6 +286,29 @@ class CommandTests(unittest.TestCase):
         commands._persist_job(self.db, earlier, "completed")
         self.assertEqual(action_get(self.db, "actions", [])[0]["status"], "Assigned")
         self.assertIn("Do not execute code", result["job"]["text"])
+        import uuid
+
+        job = result["job"]
+        job["results"] = [
+            dict(
+                status="failed",
+                stage="analysis",
+                role="Product Manager",
+                invalid=True,
+                session="fixture",
+                usage=dict(input_tokens=2, output_tokens=1),
+            )
+        ]
+        commands._persist_job(self.db, job, "failed")
+        actions = action_get(self.db, "actions", [])
+        req = dict(
+            op="preview", intent="retry", requestId=str(uuid.uuid4()), context=job["id"]
+        )
+        preview = commands.submit(self.db, req)
+        confirm = dict(req, op="retry", confirm=True, revision=preview["revision"])
+        self.assertEqual(commands.submit(self.db, confirm)["status"], "queued")
+        self.assertEqual(commands.submit(self.db, confirm)["job"]["id"], job["id"])
+        self.assertEqual(action_get(self.db, "actions", []), actions)
         self.assertEqual(action_get(self.db, "actions", [])[0]["status"], "Assigned")
 
     @patch("commands.preflight", return_value={})
@@ -367,6 +390,78 @@ class CommandTests(unittest.TestCase):
         )
         self.assertEqual(commands.calls(self.db)[0]["usage"]["input_tokens"], 12)
         execute.assert_called_once()
+
+    @patch(
+        "commands.catalog",
+        return_value={
+            "gpt-6.2-sol": ["high"],
+            "gpt-6.3-astra": ["high"],
+            "gpt-6-luna": ["medium"],
+        },
+    )
+    def test_strategic_panel_and_step_recovery(self, _catalog):
+        request = self.payload(
+            text="Strategic meeting Product Manager, Growth Director, CTO, ASO Specialist, Market Research Analyst and AI Search & Discovery Specialist. Studio Director prepares SWOT.",
+            mode="discussion",
+            roles=[],
+        )
+        preview = commands.submit(self.db, request)
+        plan = preview["preview"]["sequence"]
+        self.assertEqual(
+            [x["stage"] for x in plan],
+            ["analysis"] * 6 + ["challenge"] * 2 + ["resolution"],
+        )
+        self.assertEqual(plan[-1]["name"], "Studio Director")
+        job = commands.submit(
+            self.db, dict(request, op="run", confirm=True, revision=preview["revision"])
+        )["job"]
+        receipt = dict(
+            session="fixture", usage=dict(input_tokens=2, output_tokens=4), seconds=1
+        )
+        answer = {field: "test" for field in commands.FIELDS}
+        long = dict(answer, finding="а" * 7000)
+        invalid = dict(answer, evidence=" ")
+        with patch("commands.packet", return_value={}), patch(
+            "commands.preflight", return_value={}
+        ), patch("commands.capacity", return_value=None), patch(
+            "commands.execute",
+            side_effect=[
+                (receipt, long, None),
+                (receipt, invalid, None),
+                (receipt, invalid, None),
+            ],
+        ) as execute:
+            failed = commands.progress(self.db)
+            self.assertEqual(failed["status"], "failed")
+            self.assertEqual([r["step"] for r in failed["results"]], [0, 1, 1])
+            self.assertIn("evidence", failed["reason"])
+            self.assertIn(failed["reason"], execute.call_args.args[0])
+            self.assertNotIn(long["finding"], execute.call_args.args[0])
+        import uuid
+
+        def retry():
+            q = dict(
+                op="preview",
+                intent="retry",
+                requestId=str(uuid.uuid4()),
+                context=job["id"],
+            )
+            p = commands.submit(self.db, q)
+            self.assertEqual(p["preview"]["step"], 1)
+            return dict(q, op="retry", confirm=True, revision=p["revision"])
+
+        first, stale = retry(), retry()
+        self.assertEqual(commands.submit(self.db, first)["status"], "queued")
+        self.assertEqual(commands.submit(self.db, first)["status"], "queued")
+        self.assertEqual(commands.submit(self.db, stale)["status"], "stale")
+        self.assertEqual(len(commands.calls(self.db)), 3)
+        with patch("commands.preflight", return_value={}), patch(
+            "commands.capacity", return_value=None
+        ), patch("commands.execute", return_value=(receipt, invalid, None)) as execute:
+            commands.progress(self.db)
+            execute.assert_called_once()
+        self.assertFalse(commands.snapshot(self.db)["jobs"][0]["canRetry"])
+        self.assertEqual(len(commands.calls(self.db)), 4)
 
 
 if __name__ == "__main__":
