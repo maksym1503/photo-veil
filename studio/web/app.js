@@ -226,7 +226,7 @@ function engineering() {
         "На розгляді",
         gh.pr ? prs.length : null,
         "Відкриті пропозиції",
-        "journal",
+        "decisions",
       ],
       ["Версія в App Store", version, "App Store", "box"],
     ]) +
