@@ -1,6 +1,6 @@
 {
   "base": "091046526e3c02e3b28c6ebb030d346feffee0b0",
-  "digest": "3302f8713a7fb7bda20fa7b116d66a0b47adef17b76b0c82f113650d16651ed5",
+  "digest": "7e459123618c007f453c8c7fc9419168f57fc6f4e91598149a23ba64417a1ff3",
   "scopes": [
     "architecture",
     "critical",
@@ -477,6 +477,78 @@
       "session": "9ffc786ab53bb3cd",
       "requested": "gpt-6.1-terra",
       "observed": "gpt-6.1-terra",
+      "effort": "medium"
+    },
+    {
+      "actor": "company-review7 CLI",
+      "kind": "agent",
+      "gate": "cto",
+      "digest": "7e459123618c007f453c8c7fc9419168f57fc6f4e91598149a23ba64417a1ff3",
+      "outcome": "APPROVED",
+      "evidence": "743c392 · Independent L4 review of the test-only change confirmed native zoom, visible movement, preserved size, exact Undo and existing deadlines. No changes to Studio OS or shipping sources.",
+      "session": "e73d918b70211b55",
+      "requested": "gpt-6.3-astra",
+      "observed": "gpt-6.3-astra",
+      "effort": "high"
+    },
+    {
+      "actor": "company-review7 CLI",
+      "kind": "agent",
+      "gate": "privacy",
+      "digest": "7e459123618c007f453c8c7fc9419168f57fc6f4e91598149a23ba64417a1ff3",
+      "outcome": "APPROVED",
+      "evidence": "743c392 · Independent L4 review of the test-only change confirmed native zoom, visible movement, preserved size, exact Undo and existing deadlines. No changes to Studio OS or shipping sources.",
+      "session": "e73d918b70211b55",
+      "requested": "gpt-6.3-astra",
+      "observed": "gpt-6.3-astra",
+      "effort": "high"
+    },
+    {
+      "actor": "company-review7 CLI",
+      "kind": "agent",
+      "gate": "review",
+      "digest": "7e459123618c007f453c8c7fc9419168f57fc6f4e91598149a23ba64417a1ff3",
+      "outcome": "APPROVED",
+      "evidence": "743c392 · Independent L4 review of the test-only change confirmed native zoom, visible movement, preserved size, exact Undo and existing deadlines. No changes to Studio OS or shipping sources.",
+      "session": "e73d918b70211b55",
+      "requested": "gpt-6.3-astra",
+      "observed": "gpt-6.3-astra",
+      "effort": "high"
+    },
+    {
+      "actor": "company-design9 CLI",
+      "kind": "agent",
+      "gate": "design",
+      "digest": "7e459123618c007f453c8c7fc9419168f57fc6f4e91598149a23ba64417a1ff3",
+      "outcome": "APPROVED",
+      "evidence": "743c392 · Final rendered inspection against original brief and prior full acceptance. Verified gallery-1440-light.png, factory-1440-dark.png, discussion-390-light.png, analytics-390-light.png and representative responsive states. All 30 assets unchanged.",
+      "session": "725329b232954de3",
+      "requested": "gpt-6.1-terra",
+      "observed": "gpt-6.1-terra",
+      "effort": "medium"
+    },
+    {
+      "actor": "company-design9 CLI",
+      "kind": "agent",
+      "gate": "language",
+      "digest": "7e459123618c007f453c8c7fc9419168f57fc6f4e91598149a23ba64417a1ff3",
+      "outcome": "APPROVED",
+      "evidence": "743c392 · Ukrainian discussion-390-light.png and English controls in decisions-320-dark.png meet the bilingual brief.",
+      "session": "725329b232954de3",
+      "requested": "gpt-6.1-terra",
+      "observed": "gpt-6.1-terra",
+      "effort": "medium"
+    },
+    {
+      "actor": "company-qa4 CLI",
+      "kind": "agent",
+      "gate": "qa",
+      "digest": "7e459123618c007f453c8c7fc9419168f57fc6f4e91598149a23ba64417a1ff3",
+      "outcome": "APPROVED",
+      "evidence": "743c392 · Independent delta QA verified recognition of zoom, the visible target, position change with preserved size and exact Undo. The focused case passed in 94.381 seconds. Hosted plan required separately.",
+      "session": "8a838922137aa891",
+      "requested": "gpt-6-luna",
+      "observed": "gpt-6-luna",
       "effort": "medium"
     }
   ]
